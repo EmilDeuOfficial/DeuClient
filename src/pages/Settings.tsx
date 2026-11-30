@@ -304,7 +304,7 @@ export function Settings() {
 
       <Section icon="sparkle" title={t('set.about')}>
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <Info label="DeuClient" value={`v${shortVersion(sys?.appVersion ?? '1.0.0')}`} />
+          <Info label="DeuClient" value={`v${shortVersion(sys?.appVersion ?? '1.1.0')}`} />
           <Info label="DeuCore" value={core ? `v${core.version} · MC ${core.minecraft.join(', ')}` : '-'} />
           <Info label="System" value={sys?.platform ?? '-'} />
           <Info label="Daten" value={sys?.dataDir ?? '-'} mono />

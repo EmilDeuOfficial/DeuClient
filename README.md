@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.0-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.1-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -32,6 +32,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - HUD with nine elements (coordinates, FPS, ping, speed, compass, clock, effects, armor, keystrokes), moved with the mouse (**F8**), with grid and snapping
 - Six capes and six animated 3D wings ("Mythos-Kollektion"); the wings can replace the elytra
 - Zoom with mouse wheel control, custom crosshair with its own editor
+- **Item Physics**: dropped items lie on the ground (flat items lie flat, blocks stand still) and tumble in air and water; switch and spin speed in the mod menu
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
 - **Scout**: summary card next to another player's inventory when a server lets you open it (for example `/invsee`)
 - German and English, following the Minecraft language
