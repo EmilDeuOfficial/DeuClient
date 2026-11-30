@@ -54,6 +54,13 @@ public class DeuConfig {
     /** Eigene Farbe (RGB), wird bei crosshairColor = 6 benutzt */
     public int crosshairCustomColor = 0x2EFF7A;
 
+    /** Item Physics: Gegenstaende am Boden liegen realistisch (Mod-Menue, Rechts-Shift) */
+    public boolean itemPhysics = true;
+    /** Drehung in der Luft: 0 = Aus, 1 = Langsam, 2 = Normal, 3 = Schnell */
+    public int itemPhysicsSpeed = 2;
+    /** Flache Items (Schwerter, Kohle, ...) legen sich auf den Boden */
+    public boolean itemPhysicsFlat = true;
+
     // ---- Cosmetics (für alle Deu-Spieler sichtbar, siehe DeuNetwork)
     public String cape = "";
     public String wings = "";

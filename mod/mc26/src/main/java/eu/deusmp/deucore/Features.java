@@ -173,6 +173,10 @@ public final class Features {
                 Category.CLIENT, "mod_crosshair", true, bool("customCrosshair"), setBool("customCrosshair", false), List.of(
                 cycle("Form", "crosshairStyle", Crosshair.STYLES),
                 cycle("Farbe", "crosshairColor", Crosshair.COLOR_NAMES)), p -> new eu.deusmp.deucore.screen.CrosshairEditorScreen(p)));
+        list.add(new Feature("itemphysics", "Item Physics", "Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.",
+                Category.CLIENT, "mod_item", true, bool("itemPhysics"), setBool("itemPhysics", false), List.of(
+                cycle("Drehung in der Luft", "itemPhysicsSpeed", ItemPhysics.SPEED_NAMES),
+                toggle("Flache Items liegen flach", "itemPhysicsFlat")), null));
 
 
         // ---- HUD-Anzeigen: jede Anzeige ist ein eigenes Modul mit Schalter

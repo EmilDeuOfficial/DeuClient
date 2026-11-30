@@ -2,3 +2,7 @@
 chestEquipment => chestItem
 .withShadowColor(0) =>
 "drawMultilineText" => "drawHover"
+
+# Item Physics: das Item-Modell steckt noch direkt im Render-Zustand
+state.item.usesBlockLight() => state.itemModel.isGui3d()
+renderMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;)V => renderMultipleFromCount(Lnet/minecraft/client/renderer/entity/ItemRenderer;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/resources/model/BakedModel;ZLnet/minecraft/util/RandomSource;)V

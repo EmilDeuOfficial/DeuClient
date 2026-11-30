@@ -56,3 +56,7 @@ state.lightCoords = 0xF000F0; =>
 "renderContent" => "render"
 Ljava/util/Optional;Ljava/util/List;)V => Lnet/minecraft/server/packs/resources/ResourceMetadata;)V
 java.util.Optional<?> animation, java.util.List<?> metadata, CallbackInfo ci) => net.minecraft.server.packs.resources.ResourceMetadata metadata, CallbackInfo ci)
+
+# Item Physics: bis 1.21.8 heissen die Methoden render statt submit
+method = "submit", => method = "render",
+ItemEntityRenderer;submitMultipleFromCount => ItemEntityRenderer;renderMultipleFromCount

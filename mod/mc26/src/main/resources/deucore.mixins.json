@@ -25,6 +25,7 @@
     "CameraMixin",
     "DebugEntryVersionMixin",
     "ElytraLayerMixin",
+    "ItemEntityRendererMixin",
     "ElytraModelMixin",
     "LivingEntityRendererAccessor",
     "LockIconButtonMixin",
