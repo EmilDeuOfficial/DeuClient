@@ -144,6 +144,8 @@ public final class Tr {
         p("Zoom-Stufe", "Zoom level"); p("Weicher Zoom", "Smooth zoom"); p("Taste", "Key");
         p("Fadenkreuz", "Crosshair"); p("Eigenes Fadenkreuz in DeuClient-Farben und verschiedenen Formen.", "Custom crosshair in DeuClient colors and different shapes.");
         p("Form", "Shape"); p("Farbe", "Color");
+        p("Item Physics", "Item Physics"); p("Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.", "Dropped items lie on the ground: flat items lie flat, blocks stand still, in air and water they tumble.");
+        p("Drehung in der Luft", "Spin in the air"); p("Flache Items liegen flach", "Flat items lie flat"); p("Langsam", "Slow"); p("Normal", "Normal"); p("Schnell", "Fast");
         p("Kreuz", "Cross"); p("Punkt", "Dot"); p("Kreuz + Punkt", "Cross + dot"); p("Kreis", "Circle"); p("Pfeil", "Arrow");
         p("Weiß", "White"); p("Violett", "Violet"); p("Grün", "Green"); p("Rot", "Red"); p("Rosa", "Pink"); p("Bernstein", "Amber");
         p("Hintergrund", "Background");
