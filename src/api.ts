@@ -41,6 +41,7 @@ export const api = {
     status: () => inv<UpdateStatus>('update:status'),
     check: () => inv<UpdateStatus>('update:check'),
     install: () => inv<void>('update:install'),
+    installAtStartup: () => inv<boolean>('update:installAtStartup'),
   },
   settings: {
     get: () => inv<Settings>('settings:get'),

@@ -20,7 +20,7 @@ import * as capes from './capes';
 import { fetchJson } from './util/download';
 import { friendlyMessage } from './util/errors';
 import { getSettings, saveSettings } from './settings';
-import { checkForUpdates, getUpdateStatus, initUpdater, installUpdate } from './updater';
+import { checkForUpdates, getUpdateStatus, initUpdater, installAtStartup, installUpdate } from './updater';
 import { migrateLegacyData } from './util/migrate';
 import { DATA_DIR, ensureBaseDirs, paths } from './util/paths';
 
@@ -189,6 +189,7 @@ function registerIpc() {
   handle('update:status', () => getUpdateStatus());
   handle('update:check', () => checkForUpdates());
   handle('update:install', () => installUpdate());
+  handle('update:installAtStartup', () => installAtStartup());
 
   // Einstellungen
   handle('settings:get', () => getSettings());

@@ -1,9 +1,9 @@
 /**
  * Automatische Updates ueber GitHub Releases. An einem Release haengt nur der Installer (keine latest.yml,
  * keine Blockmap): Version, Download-Adresse und SHA-256-Pruefsumme kommen aus der GitHub-API.
- * Nach dem Start und danach alle paar Stunden wird nach einer neuen Version gesucht, ein Update wird im
- * Hintergrund geladen, geprueft und beim Beenden still installiert (oder sofort per Knopf).
- * Nur in der installierten Version aktiv, nicht in der Entwicklung.
+ * Beim Start wird sofort gesucht: Der Ladebildschirm laedt ein Update, installiert es still und startet neu.
+ * Spaeter wird alle paar Stunden gesucht, im Hintergrund geladen und beim Beenden installiert (oder sofort
+ * per Knopf). Nur in der installierten Version aktiv, nicht in der Entwicklung.
  */
 import { app } from 'electron';
 import { spawn } from 'node:child_process';
@@ -13,7 +13,10 @@ import type { UpdateStatus } from '../shared/types';
 import { downloadFile, fetchJson, HttpError } from './util/download';
 import { friendlyMessage } from './util/errors';
 import { paths } from './util/paths';
+import { readJson, writeJson } from './util/store';
 
+/** So lange wird dieselbe Version beim Start nicht noch einmal automatisch installiert */
+const RETRY_MS = 60 * 60 * 1000;
 const REPO = 'EmilDeuOfficial/DeuClient';
 const INSTALLER = 'DeuClient-Setup.exe';
 const MSG_NO_INSTALLER = 'Das neue Release hat keinen prüfbaren Installer.';
@@ -157,6 +160,21 @@ export function installUpdate(): void {
   app.quit(); // laufende Server werden vorher gestoppt, installiert wird im "quit"-Ereignis
 }
 
+/**
+ * Installiert das im Ladebildschirm geladene Update und startet neu. false: nichts zu tun, weiter in den
+ * Launcher. Dieselbe Version wird nicht gleich wieder versucht: Schlaegt der Installer fehl, wuerde sich
+ * der Launcher sonst bei jedem Start sofort wieder schliessen (der Knopf in der Seitenleiste bleibt).
+ */
+export function installAtStartup(): boolean {
+  if (status.state !== 'ready' || !status.version) return false;
+  const marker = path.join(paths.cache, 'update-attempt.json');
+  const last = readJson<{ version?: string; at?: number }>(marker, {});
+  if (last.version === status.version && Date.now() - (last.at ?? 0) < RETRY_MS) return false;
+  writeJson(marker, { version: status.version, at: Date.now() });
+  installUpdate();
+  return true;
+}
+
 export function initUpdater(onStatus: (s: UpdateStatus) => void): void {
   notify = onStatus;
   if (!app.isPackaged || initialized) return;
@@ -166,6 +184,7 @@ export function initUpdater(onStatus: (s: UpdateStatus) => void): void {
     if (exitCode === 0 && installer && fs.existsSync(installer)) runInstaller(installer, restartAfterInstall);
   });
 
-  setTimeout(() => void checkForUpdates(), 6000);
+  // sofort: der Ladebildschirm wartet darauf (Zustand ist ab jetzt "checking")
+  void checkForUpdates();
   setInterval(() => void checkForUpdates(), 4 * 60 * 60 * 1000);
 }

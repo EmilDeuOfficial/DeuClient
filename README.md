@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.2.1-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.2.2-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -23,7 +23,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Host your own Paper or Vanilla server on your PC, with live console, player list and optional UPnP port forwarding
 - Theme color for launcher and game, German and English interface
 - Finds Java or downloads Eclipse Temurin, parallel downloads with checksum verification
-- NSIS installer in a dark design, automatic updates from GitHub releases
+- NSIS installer in a dark design, automatic updates from GitHub releases: a new version is downloaded and installed in the loading screen when the launcher starts
 
 ### DeuCore (Minecraft 1.21 to 26.3)
 
