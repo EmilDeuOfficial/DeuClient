@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.1-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.2-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -31,9 +31,14 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Mod menu on **Right Shift** with favorites, search and categories
 - HUD with nine elements (coordinates, FPS, ping, speed, compass, clock, effects, armor, keystrokes), moved with the mouse (**F8**), with grid and snapping
 - Six capes and six animated 3D wings ("Mythos-Kollektion"); the wings can replace the elytra
+- **Online sync**: DeuClient players see each other's name icon, wings and capes on every server, once the [cosmetics service](#online-sync-and-privacy) is set up
 - Zoom with mouse wheel control, custom crosshair with its own editor
+- **Fullbright** (key **G**), **NoFog** (distance fog, optionally under water and in lava) and the ping as a number in the player list; your own ping is measured every 10 seconds
+- **Low Fire** and **Low Shield**: fire and shield further down in first person
+- Recipe book, experience bar and level number in the client design
 - **Item Physics**: dropped items lie on the ground (flat items lie flat, blocks stand still) and tumble in air and water; switch and spin speed in the mod menu
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
+  - Discord asks for permission only when you press **Sign in** in the Discord window (Ctrl+Y), once for all modpacks; never automatically at game start
 - **Scout**: summary card next to another player's inventory when a server lets you open it (for example `/invsee`)
 - German and English, following the Minecraft language
 
@@ -42,6 +47,49 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | Full |
 | 1.21 to 1.21.11 | Full |
 | Other versions | Not available; the launcher still starts them with Fabric |
+
+## Online sync and privacy
+
+The service in `server/cosmetics` tells DeuClient players what other DeuClient players wear. Without a service address in the mod, nothing is sent.
+
+- While you are in a world, DeuCore sends your player ID, your selection and your own cape (at most 16 KB, larger ones are scaled down) and asks about the player IDs in the player list.
+- Signing in works like joining a Minecraft server: your access token goes to Mojang only, and the service asks Mojang to confirm the sign-in.
+- The service stores one entry per player. Others see it only while it is fresh (8 minutes), and it is deleted after 30 days without use.
+- Switch **Online sync** off in the mod menu to send nothing; your entry is deleted.
+
+Run it on your own server, or on Cloudflare. To try it on your own PC first, run `node server/cosmetics/local.mjs` and start the game with `-Ddeuclient.service=http://127.0.0.1:8787`. Tests: `node --test server/cosmetics/worker.test.mjs`.
+
+### Own server
+
+Needs Node.js 22.13 or newer and no packages. Copy the folder `server/cosmetics` to the server and start it:
+
+```bash
+node server.mjs
+```
+
+It listens on `127.0.0.1:8787` and keeps its database and secret in `data/`. The mod only connects over HTTPS, so put a web server with a certificate in front of it. With a domain that points to the server, [Caddy](https://caddyserver.com/) does that in one command:
+
+```bash
+caddy reverse-proxy --from cosmetics.example.com --to 127.0.0.1:8787
+```
+
+On a Windows server that already serves your domain over HTTPS with Apache, `install-windows.ps1` in that folder does everything: it starts the service at boot and adds `https://<domain>/deuclient/` to the site (run in an administrator PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Domain example.com
+```
+
+With nginx, forward to the same address and set `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without a web server, set `TLS_CERT`, `TLS_KEY` and `HOST=0.0.0.0`. Then enter the address in `mod/mc26/src/main/resources/assets/deucore/online.json` and build DeuCore and the installer.
+
+### Cloudflare
+
+Needs a free Cloudflare account and Node.js:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\deploy-cosmetics.ps1
+```
+
+The script signs you in through the browser, creates the database, uploads the service and writes its address into the mod. Build DeuCore and the installer afterwards.
 
 ## Install
 
@@ -102,6 +150,7 @@ src/         Launcher interface (React, Tailwind)
 shared/      Types shared by both
 mod/         DeuCore: one source (mc26) for Minecraft 1.21 to 26.3
 resources/   Files shipped with the launcher (DeuCore jars, default settings)
+server/      Online service for cosmetics (Cloudflare Worker)
 tools/       Build and asset scripts (icons, fonts, capes, wings)
 img/         Logo and icon sources
 installer/   NSIS installer theme

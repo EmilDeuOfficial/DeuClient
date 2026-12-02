@@ -18,9 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Deu-Cosmetics: Capes, Flügel und das Deu-Logo neben Spielernamen.
  *
- * Die eigenen Cosmetics kommen aus der Config; die anderer Deu-Spieler schickt der
- * Server (DeuBridge-Plugin) über DeuNetwork. Jeder bekannte Eintrag bedeutet auch:
- * "dieser Spieler nutzt den DeuClient" → Logo neben dem Namen.
+ * Die eigenen Cosmetics kommen aus der Config; die anderer Deu-Spieler vom Online-Dienst
+ * (OnlineCosmetics, auf jedem Server) oder vom Server-Plugin DeuBridge (DeuNetwork).
+ * Jeder bekannte Eintrag bedeutet auch: "dieser Spieler nutzt den DeuClient" → Logo neben dem Namen.
  */
 public final class Cosmetics {
     private Cosmetics() {}
@@ -52,8 +52,25 @@ public final class Cosmetics {
         public static final Loadout NONE = new Loadout("", "");
     }
 
+    /** Was ein anderer Spieler laut Online-Dienst traegt */
+    public record Online(Loadout loadout, boolean elytraWings, float wingScale) {}
+
     /** Cosmetics anderer Deu-Spieler (vom Server) */
     private static final Map<UUID, Loadout> REMOTE = new ConcurrentHashMap<>();
+    /** Cosmetics anderer Deu-Spieler (vom Online-Dienst); Angaben des Servers haben Vorrang */
+    private static final Map<UUID, Online> ONLINE = new ConcurrentHashMap<>();
+
+    public static void setOnline(UUID uuid, Online online) {
+        ONLINE.put(uuid, online);
+    }
+
+    public static void removeOnline(UUID uuid) {
+        ONLINE.remove(uuid);
+    }
+
+    public static void clearOnline() {
+        ONLINE.clear();
+    }
 
     public static void setRemote(UUID uuid, Loadout loadout) {
         REMOTE.put(uuid, loadout);
@@ -65,6 +82,7 @@ public final class Cosmetics {
 
     public static void clearRemote() {
         REMOTE.clear();
+        ONLINE.clear();
         CustomCapes.clearRemote();
     }
 
@@ -79,12 +97,22 @@ public final class Cosmetics {
 
     /** Nutzt dieser Spieler den DeuClient? (man selbst immer) */
     public static boolean isDeuUser(UUID uuid) {
-        return uuid != null && (isSelf(uuid) || REMOTE.containsKey(uuid));
+        return uuid != null && (isSelf(uuid) || REMOTE.containsKey(uuid) || ONLINE.containsKey(uuid));
     }
 
-    /** Will dieser Spieler (nur man selbst, die Einstellung ist lokal) seine Fluegel statt der Elytra sehen? */
+    /** Will dieser Spieler seine Fluegel statt der Elytra tragen? */
     public static boolean wingsInsteadOfElytra(UUID uuid) {
-        return uuid != null && isSelf(uuid) && DeuConfig.get().elytraWings;
+        if (uuid == null) return false;
+        if (isSelf(uuid)) return DeuConfig.get().elytraWings;
+        Online online = ONLINE.get(uuid);
+        return online != null && online.elytraWings() && DeuConfig.get().showCosmetics;
+    }
+
+    /** Fluegelgroesse dieses Spielers (1.0 = Modellgroesse) */
+    public static float wingScale(UUID uuid) {
+        if (uuid == null || isSelf(uuid)) return DeuConfig.get().wingScale;
+        Online online = ONLINE.get(uuid);
+        return online == null ? 1f : online.wingScale();
     }
 
     public static Loadout loadoutFor(UUID uuid) {
@@ -94,6 +122,10 @@ public final class Cosmetics {
             return new Loadout(valid(CAPES, cfg.cape), valid(WINGS, cfg.wings));
         }
         Loadout l = REMOTE.get(uuid);
+        if (l == null) {
+            Online online = ONLINE.get(uuid);
+            if (online != null) l = online.loadout();
+        }
         return l == null ? Loadout.NONE : new Loadout(valid(CAPES, l.cape()), valid(WINGS, l.wings()));
     }
 

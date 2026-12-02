@@ -40,6 +40,15 @@ extractChunksForRendering => renderChunks
 extractProgressBar => drawProgressBar
 extractTooltipBackground => renderTooltipBackground
 
+# Licht rechnet noch die LightTexture
+LightmapRenderStateExtractor => LightTexture
+UPDATE = "extract"; => UPDATE = "updateLightTexture";
+private boolean needsUpdate; => private boolean updateLightTexture;
+needsUpdate = true; => updateLightTexture = true;
+
+# Tab-Liste
+"extractPingIcon" => "renderPingIcon"
+
 # Zeichenwege, durch die die Themefarbe laeuft
 innerFill( => submitColoredRectangle(
 innerBlit( => submitBlit(
@@ -56,3 +65,6 @@ MOB_EFFECTS => STATUS_EFFECTS
 # Mauszeiger ueber Schiebereglern
 @Shadow protected abstract void handleCursor(GuiGraphics g); =>
 this.handleCursor(g) => g.requestCursor(com.mojang.blaze3d.platform.cursor.CursorTypes.POINTING_HAND)
+
+# Level-Zahl
+"extractExperienceLevel" => "renderExperienceLevel"

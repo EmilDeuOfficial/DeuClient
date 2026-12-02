@@ -33,12 +33,6 @@ const GREEN = { 50: '#f0fff6', 100: '#d4ffe4', 200: '#9fffc0', 300: '#6bff9e', 4
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const shade = (color, f) => hex(rgb(color).map((v) => v * f));
-const hash = (x, y, s) => {
-  let h = (x * 374761393 + y * 668265263 + s * 1274126177) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-const pick = (list, x, y, s) => list[Math.floor(hash(x, y, s) * list.length)];
 const uuid = (seed) => {
   const h = crypto.createHash('sha1').update(seed).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
@@ -165,30 +159,25 @@ class Model {
 /** Helligkeit je Seite: oben hell, Vorderseite mittel, die anderen Seiten dunkel */
 const BLOCK_LIGHT = { up: 1, north: 0.86, south: 0.86, east: 0.62, west: 0.62, down: 0.45 };
 
+/* Alle Motive bleiben bewusst schlicht: wenige Flaechen, flache Farben, kein Rauschen */
+
 function grass() {
   const m = new Model('grass');
-  const dirt = ['#8a5a2b', '#8a5a2b', '#7a4f29', '#9a6a3a', '#6b4423'];
-  const top = [GREEN[400], GREEN[400], GREEN[500], GREEN[300], GREEN[500]];
-  // Tiefe des herabhaengenden Grases je Spalte
-  const drip = [4, 5, 3, 3, 4, 6, 4, 3, 3, 4, 5, 3, 4, 3, 5, 4];
+  const drip = [2, 3, 2, 2, 2, 3, 2, 2];
   m.cube('block', [-8, -8, -8], [8, 8, 8], (face, x, y) => {
-    const s = FACES.indexOf(face);
     const l = BLOCK_LIGHT[face];
-    if (face === 'up') return shade(pick(top, x, y, 1), l);
-    const green = face !== 'down' && y < drip[(x + s * 5) % 16];
-    if (green) return shade(y === drip[(x + s * 5) % 16] - 1 ? GREEN[600] : pick([GREEN[500], GREEN[500], GREEN[400], GREEN[600]], x, y, s + 2), l);
-    return shade(hash(x, y, s + 9) < 0.04 ? '#a8845c' : pick(dirt, x, y, s + 3), l);
-  });
+    if (face === 'up') return shade(GREEN[400], l);
+    return shade(face !== 'down' && y < drip[x] ? GREEN[500] : '#8a5a2b', l);
+  }, 0.5);
   m.save();
 }
 
 function creeper() {
   const m = new Model('creeper');
-  const skin = [GREEN[500], GREEN[400], GREEN[600], GREEN[500], GREEN[300], GREEN[600], GREEN[700]];
   const faceRows = ['........', '........', '.##..##.', '.##..##.', '...##...', '..####..', '..####..', '..#..#..'];
   m.cube('head', [-8, -8, -8], [8, 8, 8], (face, x, y) => {
-    if (face === 'north' && faceRows[y][x] === '#') return (x + y) % 3 === 0 ? '#0e1a12' : '#07100a';
-    return shade(pick(skin, x, y, FACES.indexOf(face) + 21), BLOCK_LIGHT[face]);
+    if (face === 'north' && faceRows[y][x] === '#') return '#07100a';
+    return shade(GREEN[400], BLOCK_LIGHT[face]);
   }, 0.5);
   m.save();
 }
@@ -198,215 +187,95 @@ function tnt() {
   const letters = ['###.#..#.###', '.#..##.#..#.', '.#..#.##..#.', '.#..#..#..#.', '.#..#..#..#.'];
   m.cube('block', [-8, -8, -8], [8, 7, 8], (face, x, y) => {
     const l = BLOCK_LIGHT[face];
-    if (face === 'up' || face === 'down') {
-      const cx = x % 4, cy = y % 4;
-      const stick = cx > 0 && cx < 3 && cy > 0 && cy < 3;
-      return shade(stick ? '#e9c99b' : cx === 0 || cy === 0 ? '#a82621' : '#d83a34', l);
-    }
+    if (face === 'up' || face === 'down') return shade('#e8483f', l);
     if (y >= 4 && y <= 10) {
       const ink = y >= 5 && y <= 9 && x >= 2 && x < 14 && letters[y - 5][x - 2] === '#';
-      return shade(ink ? '#17171a' : y === 4 || y === 10 ? '#d4d4d8' : '#f8fafc', l);
+      return shade(ink ? '#17171a' : '#f4f4f5', l);
     }
-    return shade(x % 4 === 0 ? '#9c211d' : x % 4 === 2 ? '#e8483f' : '#d83a34', l);
+    return shade('#d83a34', l);
   });
-  const fuse = { up: 1, north: 0.86, east: 0.62, west: 0.62, south: 0.86, down: 0.5 };
-  m.solid('fuse', [-1, 7, -1], [1, 10, 1], '#8b8b93', fuse);
-  m.solid('fuse_tip', [0, 10, -1], [2, 11, 1], '#6b6b73', fuse);
-  m.solid('spark', [1, 11, -1.5], [3.5, 13.5, 1], '#fde047', { up: 1.1, north: 1, east: 0.85, west: 0.85 });
+  m.solid('fuse', [-1.2, 7, -1.2], [1.2, 11.5, 1.2], '#9a9aa2', { up: 1.1, north: 0.9, east: 0.65, west: 0.65, south: 0.9, down: 0.5 });
   m.save();
 }
 
 function parcel() {
   const m = new Model('package');
-  const tape = (face, x, w) => {
-    const mid = x >= w / 2 - 2 && x < w / 2 + 2;
-    return mid && ['up', 'north', 'south', 'down'].includes(face);
-  };
-  m.cube('box', [-7, -8, -7], [7, 3, 7], (face, x, y, w, h) => {
-    const l = BLOCK_LIGHT[face];
-    if (tape(face, x, w)) return shade(GREEN[100], l);
-    if (y === 0 && face !== 'up' && face !== 'down') return shade(GREEN[800], l);
-    if (x === 0 || x === w - 1 || y === h - 1) return shade(GREEN[700], l);
-    return shade(pick([GREEN[500], GREEN[500], GREEN[500], GREEN[600]], x, y, FACES.indexOf(face) + 40), l);
-  });
-  m.cube('lid', [-8, 3, -8], [8, 7, 8], (face, x, y, w, h) => {
-    const l = BLOCK_LIGHT[face];
-    if (tape(face, x, w)) return shade(GREEN[50], l);
-    if (face === 'up') return shade(x === 0 || y === 0 || x === w - 1 || y === h - 1 ? GREEN[300] : GREEN[400], l);
-    return shade(y === 0 ? GREEN[300] : y === h - 1 ? GREEN[600] : GREEN[400], l);
-  });
+  const tape = (face, x, w) => x >= w / 2 - 2 && x < w / 2 + 2 && ['up', 'north', 'south', 'down'].includes(face);
+  m.cube('box', [-7, -8, -7], [7, 3, 7], (face, x, y, w) => shade(tape(face, x, w) ? GREEN[100] : GREEN[500], BLOCK_LIGHT[face]));
+  m.cube('lid', [-8, 3, -8], [8, 7, 8], (face, x, y, w) => shade(tape(face, x, w) ? GREEN[50] : GREEN[400], BLOCK_LIGHT[face]));
   m.save();
 }
 
-/* ------------------------------------------------------------ Edelsteine (Netze) */
+/* ------------------------------------------------------------ flache Motive (Ansicht front, +X ist links) */
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const norm = (a) => a.map((v) => v / (Math.hypot(...a) || 1));
 
-/** Facette eines konvexen Koerpers: Umlaufsinn nach aussen drehen, Farbe nach dem Lichteinfall */
-function facet(points, ramp, bias = 0) {
-  const centre = points[0].map((_, i) => points.reduce((s, p) => s + p[i], 0) / points.length);
-  let n = norm(cross(sub(points[1], points[0]), sub(points[2], points[0])));
-  let list = points;
-  if (dot(n, centre) < 0) {
-    list = [...points].reverse();
-    n = n.map((v) => -v);
-  }
-  // Licht von links oben vorn (vorn = -Z)
-  const light = (dot(n, norm([-0.55, 0.65, -0.52])) + 1) / 2;
-  const i = Math.max(0, Math.min(ramp.length - 1, Math.round(light * (ramp.length - 1) + bias)));
-  return { points: list, color: ramp[i] };
-}
-
-/** Funkeln: vierzackiger Stern knapp vor dem Stein */
-function sparkle(m, name, cx, cy, z, r, color) {
-  const thin = r * 0.22;
-  const tips = [[0, r], [r, 0], [0, -r], [-r, 0]];
-  const inner = [[thin, thin], [thin, -thin], [-thin, -thin], [-thin, thin]];
-  const at = ([x, y]) => [cx + x, cy + y, z];
-  const faces = [];
-  tips.forEach((tip, i) => {
-    const a = inner[(i + 3) % 4];
-    const b = inner[i];
-    faces.push({ points: [at(tip), at(a), at([0, 0]), at(b)].reverse(), color });
-  });
-  // Rueckseite mit umgekehrtem Umlauf, damit der Stern aus jeder Ansicht sichtbar ist
-  m.mesh(name, [...faces, ...faces.map((f) => ({ points: [...f.points].reverse(), color }))]);
-}
-
-/** Das DeuClient-Emblem als geschliffener Smaragd */
-function deu() {
-  const m = new Model('deu', [-6, 16, 0]);
-  const girdle = [[0, 10, 0], [8.6, 0, 0], [0, -10, 0], [-8.6, 0, 0]];
-  const table = girdle.map(([x, y]) => [x * 0.56, y * 0.56, -3.4]);
-  const apex = [0, 0, 4];
-  // oben links, unten links, unten rechts, oben rechts (von vorn gesehen ist +X links)
-  const front = [GREEN[200], GREEN[500], GREEN[700], GREEN[300]];
-  const faces = [];
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    faces.push({ ...facet([girdle[i], girdle[j], table[j], table[i]], [GREEN[700]]), color: front[i] });
-    faces.push(facet([girdle[i], girdle[j], apex], [GREEN[900], GREEN[800], GREEN[700], GREEN[600]]));
-  }
-  faces.push({ ...facet([table[0], table[1], table[2]], [GREEN[500]]), color: GREEN[400] });
-  faces.push({ ...facet([table[0], table[2], table[3]], [GREEN[500]]), color: GREEN[500] });
-  m.mesh('gem', faces);
-  sparkle(m, 'sparkle', 0, 0, -4.2, 4.4, GREEN[50]);
-  sparkle(m, 'dot_top', -7.4, 6.6, -2, 1.6, GREEN[100]);
-  sparkle(m, 'dot_bottom', 7.2, -5.6, -2, 1.2, GREEN[200]);
-  m.save();
-}
-
-function diamond() {
-  const m = new Model('diamond', [-16, 0, 0]);
-  const ramp = ['#0f6f86', '#1792ac', '#26b3cc', '#45c8de', '#62d3e8', '#8fe6f4', '#d2f8ff'];
-  const ring = (r, y, turn) => Array.from({ length: 8 }, (_, i) => {
-    const a = ((i + turn) / 8) * Math.PI * 2;
-    return [Math.sin(a) * r, y, -Math.cos(a) * r];
-  });
-  const table = ring(5.2, 6.4, 0.5);
-  const crown = ring(8, 4.4, 0);
-  const girdle = ring(10, 1.6, 0.5);
-  const culet = [0, -9.4, 0];
-  const faces = [];
-  for (let i = 0; i < 8; i++) {
-    const j = (i + 1) % 8;
-    const k = (i + 7) % 8;
-    faces.push(facet([table[i], table[j], crown[j]], ramp, 1));
-    faces.push(facet([table[i], crown[i], crown[j]].map((p) => p), ramp, i % 2 ? 0 : 1));
-    faces.push(facet([crown[i], girdle[k], girdle[i]], ramp, i % 2 ? -1 : 0));
-    faces.push(facet([crown[i], girdle[i], crown[j]], ramp, 0));
-    faces.push(facet([girdle[i], girdle[j], culet], ramp, i % 2 ? -1 : 1));
-    faces.push({ ...facet([table[i], table[j], [0, 6.4, 0]], ramp), color: i % 2 ? '#d2f8ff' : '#aeeffa' });
-  }
-  m.mesh('gem', faces);
-  sparkle(m, 'sparkle', 6.6, 6.8, -10.5, 2.6, '#ffffff');
-  m.save();
-}
-
-/* ------------------------------------------------------------ Enderauge (Voxelkugel) */
-function ender() {
-  const m = new Model('ender', [-8, 14, 0]);
-  const R = 8;
-  const ramp = [GREEN[900], GREEN[800], GREEN[700], GREEN[600], GREEN[500], GREEN[400], GREEN[300]];
-  const inside = (x, y, z) => Math.hypot(x + 0.5, y + 0.5, z + 0.5) <= R;
-  const colorAt = (x, y, z) => {
-    const p = [x + 0.5, y + 0.5, z + 0.5];
-    const flat = Math.hypot(p[0], p[1]);
-    if (p[2] < 0) {
-      // Auge auf der Vorderseite: dunkler Ring, heller Kern, Glanzpunkt
-      if (Math.hypot(p[0] - 1.5, p[1] - 1.5) <= 0.8) return '#ffffff';
-      if (flat <= 2) return GREEN[200];
-      if (flat <= 4.6) return flat <= 3.4 ? '#05160b' : '#0a2414';
-    }
-    const light = (dot(norm(p), norm([0.5, 0.65, -0.57])) + 1) / 2;
-    return ramp[Math.min(ramp.length - 1, Math.floor(light * light * ramp.length + 0.4))];
-  };
-  const flatLight = { north: 1, south: 0.9, east: 0.8, west: 0.8, up: 1.08, down: 0.7 };
-  for (let y = -R; y < R; y++) {
-    for (let z = -R; z < R; z++) {
-      for (let x = -R; x < R; ) {
-        const surface = inside(x, y, z) && [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => !inside(x + a, y + b, z + c));
-        if (!surface) {
-          x++;
-          continue;
-        }
-        const color = colorAt(x, y, z);
-        let end = x + 1;
-        while (inside(end, y, z) && colorAt(end, y, z) === color) end++;
-        m.solid(`v_${x}_${y}_${z}`, [x, y, z], [end, y + 1, z + 1], color, flatLight);
-        x = end;
-      }
-    }
-  }
-  m.save();
-}
-
-/* ------------------------------------------------------------ Werkzeuge (aufrecht gebaut, um 45 Grad gekippt) */
 /** Netzflaeche, deren Vorderseite in Richtung out zeigt */
 function side(points, color, out) {
   const n = cross(sub(points[1], points[0]), sub(points[2], points[0]));
   return { points: dot(n, out) < 0 ? [...points].reverse() : points, color };
 }
 
+/** Flaches Vieleck (3 oder 4 Ecken als [x, y]) in der Tiefe z, von vorn sichtbar */
+const flat = (points, color, z = 0) => side(points.map(([x, y]) => [x, y, z]), color, [0, 0, -1]);
+
+/** Das DeuClient-Emblem als Smaragd aus vier Flaechen */
+function deu() {
+  const m = new Model('deu');
+  const o = [0, 0], top = [0, 10], left = [8, 0], bottom = [0, -10], right = [-8, 0];
+  m.mesh('gem', [
+    flat([top, left, o], GREEN[200]), flat([top, o, right], GREEN[400]),
+    flat([o, left, bottom], GREEN[500]), flat([right, o, bottom], GREEN[700]),
+  ]);
+  m.save();
+}
+
+function diamond() {
+  const m = new Model('diamond');
+  const a = [5, 6.5], b = [-5, 6.5], l = [10, 1.5], il = [3.5, 1.5], ir = [-3.5, 1.5], r = [-10, 1.5], tip = [0, -9];
+  m.mesh('gem', [
+    flat([a, l, il], '#8fe6f4'), flat([a, il, ir, b], '#d2f8ff'), flat([b, ir, r], '#62d3e8'),
+    flat([l, il, tip], '#45c8de'), flat([il, ir, tip], '#62d3e8'), flat([ir, r, tip], '#26a8c2'),
+  ]);
+  m.save();
+}
+
+/** Enderauge: drei Kreise und ein Glanzpunkt */
+function ender() {
+  const m = new Model('ender');
+  const disc = (name, cx, cy, r, color, z) => {
+    const at = (i) => [cx + Math.cos((i / 32) * Math.PI * 2) * r, cy + Math.sin((i / 32) * Math.PI * 2) * r];
+    m.mesh(name, Array.from({ length: 32 }, (_, i) => flat([[cx, cy], at(i), at(i + 1)], color, z)));
+  };
+  disc('eye', 0, 0, 10, GREEN[500], 0);
+  disc('iris', 0, 0, 5.4, '#06180c', -0.3);
+  disc('pupil', 0, 0, 2.4, GREEN[200], -0.6);
+  disc('glint', 1.5, 1.5, 0.9, '#ffffff', -0.9);
+  m.save();
+}
+
+/* ------------------------------------------------------------ Werkzeuge (aufrecht gebaut, um 45 Grad gekippt) */
 const TOOL_LIGHT = { north: 1, south: 0.8, east: 0.62, west: 0.78, up: 1.15, down: 0.55 };
 const WOOD = '#9a6a3a';
 
 function sword() {
-  const m = new Model('sword', [0, 24, 45]);
-  // Klinge mit Mittelgrat: links hell, rechts dunkler (von vorn gesehen ist +X links)
-  const faces = [];
-  for (const z of [-1, 1]) {
-    const out = [0, 0, z];
-    const ridge = (y) => [0, y, 1.3 * z];
-    for (const x of [2.9, -2.9]) {
-      const front = x > 0 ? '#f8fafc' : '#b6c3d4';
-      const color = z < 0 ? front : shade(front, 0.75);
-      faces.push(side([[x, -3, 0], [x, 10, 0], ridge(10), ridge(-3)], color, out));
-      faces.push(side([[x, 10, 0], [0, 15.5, 0], ridge(10)], x > 0 ? shade(color, 0.94) : shade(color, 0.9), out));
-    }
-  }
-  m.mesh('blade', faces);
-  // Parierstange, Griff mit Wicklung, Knauf
-  m.solid('guard', [-6, -5.4, -1.7], [6, -2.6, 1.7], GREEN[400], TOOL_LIGHT);
-  for (const x of [-8.2, 6]) m.solid(`guard_end_${x}`, [x, -5.8, -2], [x + 2.2, -1.4, 2], GREEN[600], TOOL_LIGHT);
-  m.solid('grip', [-1.2, -11, -1.2], [1.2, -5.4, 1.2], WOOD, TOOL_LIGHT);
-  for (const y of [-7.4, -9.6]) m.solid(`wrap_${y}`, [-1.45, y, -1.45], [1.45, y + 0.8, 1.45], '#5c3a1c', TOOL_LIGHT);
-  m.solid('pommel', [-2.2, -14.4, -1.8], [2.2, -11, 1.8], GREEN[400], TOOL_LIGHT);
-  // Edelstein in der Mitte der Parierstange
-  const gem = [[0, -2.2, -2.2], [1.8, -4, -2.2], [0, -5.8, -2.2], [-1.8, -4, -2.2]];
-  const tip = [0, -4, -3.2];
-  m.mesh('gem', [GREEN[50], GREEN[200], GREEN[500], GREEN[300]].map((color, i) => side([gem[i], gem[(i + 1) % 4], tip], color, [0, 0, -1])));
+  const m = new Model('sword', [0, 0, 45]);
+  m.mesh('blade', [
+    flat([[2.8, -3], [2.8, 10.5], [0, 15.5], [0, -3]], '#f1f5f9'),
+    flat([[0, -3], [0, 15.5], [-2.8, 10.5], [-2.8, -3]], '#c3cfdd'),
+  ]);
+  m.solid('guard', [-6.5, -5.6, -1.6], [6.5, -2.8, 1.6], GREEN[400], TOOL_LIGHT);
+  m.solid('grip', [-1.3, -11.5, -1.2], [1.3, -5.6, 1.2], WOOD, TOOL_LIGHT);
+  m.solid('pommel', [-2.2, -14.5, -1.6], [2.2, -11.5, 1.6], GREEN[400], TOOL_LIGHT);
   m.save();
 }
 
 function pickaxe() {
-  const m = new Model('pickaxe', [0, 24, 45]);
-  m.solid('handle', [-1.3, -14, -1.3], [1.3, 8, 1.3], WOOD, TOOL_LIGHT);
-  m.solid('handle_end', [-1.6, -14.6, -1.6], [1.6, -12.6, 1.6], '#5c3a1c', TOOL_LIGHT);
-  // Kopf: gebogener Balken mit spitzen Enden, oben ein heller Streifen
-  const STEPS = 14;
+  const m = new Model('pickaxe', [0, 0, 45]);
+  m.solid('handle', [-1.4, -14.5, -1.3], [1.4, 11, 1.3], WOOD, TOOL_LIGHT);
+  // Kopf: ein gebogener Balken mit spitzen Enden in zwei Farben
+  const STEPS = 12;
   const at = (i) => {
     const t = (i / STEPS) * 2 - 1;
     const top = 12.6 - 8.4 * t * t;
@@ -414,22 +283,14 @@ function pickaxe() {
     return { x: t * 13.5, top, mid: top - thick * 0.4, bottom: top - thick };
   };
   const faces = [];
-  const D = 1.7;
   for (let i = 0; i < STEPS; i++) {
     const p = at(i), q = at(i + 1);
-    for (const z of [-D, D]) {
-      const dim = z < 0 ? 1 : 0.75;
-      for (const [hi, lo, color] of [['top', 'mid', '#a6ecf8'], ['mid', 'bottom', '#3cc3dc']]) {
-        const points = [[p.x, p[hi], z], [q.x, q[hi], z], [q.x, q[lo], z], [p.x, p[lo], z]].filter((v, k, l) => l.findIndex((w) => w.join() === v.join()) === k);
-        faces.push(side(points, shade(color, dim), [0, 0, z]));
-      }
-    }
-    for (const [edge, color, out] of [['top', '#d2f8ff', [0, 1, 0]], ['bottom', '#1a8aa3', [0, -1, 0]]]) {
-      faces.push(side([[p.x, p[edge], -D], [q.x, q[edge], -D], [q.x, q[edge], D], [p.x, p[edge], D]], color, out));
+    for (const [hi, lo, color] of [['top', 'mid', '#a6ecf8'], ['mid', 'bottom', '#3cc3dc']]) {
+      const points = [[p.x, p[hi]], [q.x, q[hi]], [q.x, q[lo]], [p.x, p[lo]]].filter((v, k, list) => list.findIndex((w) => w.join() === v.join()) === k);
+      faces.push(flat(points, color, -1.7));
     }
   }
   m.mesh('head', faces);
-  m.solid('socket', [-2.1, 6.2, -2.2], [2.1, 13.4, 2.2], '#26a8c2', TOOL_LIGHT);
   m.save();
 }
 

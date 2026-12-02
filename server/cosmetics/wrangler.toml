@@ -1,0 +1,12 @@
+# Cloudflare Worker fuer DeuClient-Cosmetics; Einrichtung: tools/deploy-cosmetics.ps1
+name = "deuclient-cosmetics"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["17 4 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "deuclient-cosmetics"
+database_id = "DATABASE_ID"

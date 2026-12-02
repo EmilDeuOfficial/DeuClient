@@ -35,6 +35,7 @@ public abstract class AvatarRendererMixin {
     private void deucore$cosmetics(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
         Cosmetics.Loadout l = Cosmetics.loadoutFor(avatar.getUUID());
         ((DeuAvatarState) state).deucore$setWings(l.wings());
+        ((DeuAvatarState) state).deucore$setWingScale(Cosmetics.wingScale(avatar.getUUID()));
         boolean wingsAsElytra = state.chestEquipment.is(Items.ELYTRA) && Cosmetics.wingsInsteadOfElytra(avatar.getUUID())
                 && WingModel.get(l.wings()) != null;
         ((DeuAvatarState) state).deucore$setElytraPose(wingsAsElytra ? ElytraWings.pose(avatar) : -1);

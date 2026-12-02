@@ -38,6 +38,8 @@ public final class DiscordClient {
    private volatile Thread worker;
    private volatile boolean wantConnected;
    private volatile boolean userDisconnected;
+   /** true: selbst auf "Anmelden"/"Verbinden" geklickt - nur dann darf Discords Anfrage-Fenster aufgehen */
+   private volatile boolean interactive;
    private volatile long nextRetry;
    private volatile String subscribedChannel;
    private final long sessionStart = System.currentTimeMillis() / 1000L;
@@ -54,6 +56,13 @@ public final class DiscordClient {
 
    public boolean isRunning() {
       return this.worker != null && this.worker.isAlive() || this.state.status == DiscordState.Status.CONNECTED;
+   }
+
+   /** Vom Knopf im Menue: verbinden und, wenn noetig, in Discord um Erlaubnis fragen */
+   public synchronized void signIn() {
+      this.interactive = true;
+      this.nextRetry = 0L;
+      this.connect();
    }
 
    public synchronized void connect() {
@@ -74,6 +83,7 @@ public final class DiscordClient {
    }
 
    public synchronized void disconnect() {
+      this.interactive = false;
       this.wantConnected = false;
       this.userDisconnected = true;
       this.closePipe();
@@ -103,7 +113,7 @@ public final class DiscordClient {
       GlassConfig cfg = GlassConfig.get();
       cfg.accessToken = "";
       cfg.refreshToken = "";
-      GlassConfig.save();
+      GlassConfig.saveLogin();
       this.disconnect();
    }
 
@@ -513,7 +523,8 @@ public final class DiscordClient {
       } finally {
          this.closePipe();
          this.state.clearCall();
-         if (this.state.status != DiscordState.Status.ERROR && this.state.status != DiscordState.Status.WAITING) {
+         if (this.state.status != DiscordState.Status.ERROR && this.state.status != DiscordState.Status.WAITING
+               && this.state.status != DiscordState.Status.SIGNED_OUT) {
             this.state.status = DiscordState.Status.DISCONNECTED;
          }
 
@@ -638,8 +649,34 @@ public final class DiscordClient {
       if (!cfg.accessToken.isEmpty()) {
          this.authenticate(cfg.accessToken, true);
       } else {
-         this.authorize();
+         this.requestLogin(false);
       }
+   }
+
+   /**
+    * Ohne gueltige Anmeldung: nach Erlaubnis fragen, wenn gerade selbst geklickt wurde. Beim automatischen
+    * Verbinden bleibt es still, sonst ginge bei jedem Spielstart ein Fenster in Discord auf.
+    */
+   private synchronized void requestLogin(boolean expired) {
+      if (this.interactive) {
+         this.authorize();
+         return;
+      }
+
+      this.stop(DiscordState.Status.SIGNED_OUT, eu.deusmp.deucore.Tr.t("Klicke auf \"Anmelden\", dann fragt Discord einmal nach deiner Erlaubnis."));
+      if (expired) {
+         this.state.pushNotification(eu.deusmp.deucore.Tr.t("Discord-Anmeldung abgelaufen"), eu.deusmp.deucore.Tr.t("Im Discord-Menü neu anmelden."));
+      }
+   }
+
+   /** Verbindung beenden, ohne es gleich wieder zu versuchen */
+   private synchronized void stop(DiscordState.Status status, String detail) {
+      this.interactive = false;
+      this.wantConnected = false;
+      this.userDisconnected = true;
+      this.state.status = status;
+      this.state.statusDetail = detail;
+      this.closePipe();
    }
 
    private void authorize() {
@@ -662,8 +699,7 @@ public final class DiscordClient {
          a.add("scopes", scopes);
          this.command("AUTHORIZE", a, (d, err) -> {
             if (err) {
-               this.state.status = DiscordState.Status.ERROR;
-               this.state.statusDetail = eu.deusmp.deucore.Tr.t("Autorisierung abgelehnt") + ": " + str(d, "message");
+               this.stop(DiscordState.Status.ERROR, eu.deusmp.deucore.Tr.t("Autorisierung abgelehnt") + ": " + str(d, "message"));
             } else {
                String code = str(d, "code");
                if (own) {
@@ -696,7 +732,7 @@ public final class DiscordClient {
          cfg.accessToken = str(json, "access_token");
          cfg.refreshToken = "";
          cfg.tokenClientId = "207646673902501888";
-         GlassConfig.save();
+         GlassConfig.saveLogin();
          this.authenticate(cfg.accessToken, false);
       } catch (Exception var7) {
          this.state.status = DiscordState.Status.ERROR;
@@ -733,14 +769,14 @@ public final class DiscordClient {
          cfg.accessToken = str(json, "access_token");
          cfg.refreshToken = str(json, "refresh_token");
          cfg.tokenClientId = cfg.clientId.trim();
-         GlassConfig.save();
+         GlassConfig.saveLogin();
          this.authenticate(cfg.accessToken, false);
       } catch (Exception var8) {
          if (grant.equals("refresh_token")) {
             cfg.accessToken = "";
             cfg.refreshToken = "";
-            GlassConfig.save();
-            this.authorize();
+            GlassConfig.saveLogin();
+            this.requestLogin(true);
          } else {
             this.state.status = DiscordState.Status.ERROR;
             this.state.statusDetail = eu.deusmp.deucore.Tr.t("Token-Tausch fehlgeschlagen") + ": " + var8.getMessage();
@@ -761,6 +797,8 @@ public final class DiscordClient {
 
             this.state.status = DiscordState.Status.CONNECTED;
             this.state.statusDetail = "";
+            this.interactive = false;
+            GlassConfig.saveLogin(); // fuer die anderen Modpacks merken
             this.onAuthenticated();
          } else {
             GlassConfig cfg = GlassConfig.get();
@@ -769,8 +807,8 @@ public final class DiscordClient {
                Thread.ofVirtual().start(() -> this.exchangeToken("refresh_token", rt));
             } else {
                cfg.accessToken = "";
-               GlassConfig.save();
-               this.authorize();
+               GlassConfig.saveLogin();
+               this.requestLogin(true);
             }
          }
       });

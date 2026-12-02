@@ -32,7 +32,7 @@ export interface LaunchHooks {
   state: (s: GameState) => void;
 }
 
-const LAUNCHER_VERSION = '1.1.0';
+const LAUNCHER_VERSION = '1.2.0';
 let running: ChildProcess | null = null;
 let runningInstance: string | undefined;
 

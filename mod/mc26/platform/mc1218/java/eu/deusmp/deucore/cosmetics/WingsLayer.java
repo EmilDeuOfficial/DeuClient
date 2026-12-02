@@ -67,7 +67,7 @@ public class WingsLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
 
         pose.pushPose();
         this.getParentModel().body.translateAndRotate(pose);
-        float scale = DeuConfig.get().wingScale; // Fluegelgroesse (Einstellung im Kosmetik-Menue)
+        float scale = ((DeuAvatarState) state).deucore$getWingScale(); // Fluegelgroesse (Einstellung im Kosmetik-Menue)
         // Rueckseite des Koerpers bei z = 2/16, ein Brustpanzer traegt ein Pixel auf; jedes Modell wird mit seiner
         // eigenen Ansatztiefe genau dort angelegt (Schulterblätter, 3/16 unter dem Hals)
         float back = state.chestEquipment.isEmpty() || state.chestEquipment.is(Items.ELYTRA) ? 2f : 3f;

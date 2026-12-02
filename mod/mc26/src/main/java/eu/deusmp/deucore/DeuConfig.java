@@ -54,6 +54,25 @@ public class DeuConfig {
     /** Eigene Farbe (RGB), wird bei crosshairColor = 6 benutzt */
     public int crosshairCustomColor = 0x2EFF7A;
 
+    /** Fullbright: alles ist hell */
+    public boolean fullbright = false;
+    /** Taste, die Fullbright im Spiel umschaltet (0 = keine) */
+    public int fullbrightKey = InputConstants.KEY_G;
+    /** NoFog: Sichtweiten- und Wetternebel entfernen */
+    public boolean noFog = false;
+    /** NoFog auch unter Wasser */
+    public boolean noFogWater = false;
+    /** NoFog auch in Lava */
+    public boolean noFogLava = false;
+    /** Low Fire: Feuer vor den Augen tiefer; Stufe siehe LowView.NAMES */
+    public boolean lowFire = false;
+    public int lowFireLevel = 1;
+    /** Low Shield: Schild in der Hand tiefer */
+    public boolean lowShield = false;
+    public int lowShieldLevel = 1;
+    /** Ping in der Tab-Liste als Zahl statt als Balken */
+    public boolean tabPing = true;
+
     /** Item Physics: Gegenstaende am Boden liegen realistisch (Mod-Menue, Rechts-Shift) */
     public boolean itemPhysics = true;
     /** Drehung in der Luft: 0 = Aus, 1 = Langsam, 2 = Normal, 3 = Schnell */
@@ -61,7 +80,9 @@ public class DeuConfig {
     /** Flache Items (Schwerter, Kohle, ...) legen sich auf den Boden */
     public boolean itemPhysicsFlat = true;
 
-    // ---- Cosmetics (für alle Deu-Spieler sichtbar, siehe DeuNetwork)
+    // ---- Cosmetics (für andere Deu-Spieler sichtbar, siehe OnlineCosmetics und DeuNetwork)
+    /** Logo, Fluegel und Capes ueber den Online-Dienst teilen und sehen */
+    public boolean onlineCosmetics = true;
     public String cape = "";
     public String wings = "";
     /** Beim Tragen einer Elytra: true = die gewaehlten Fluegel statt der Elytra, false = Elytra mit Cape-Textur */

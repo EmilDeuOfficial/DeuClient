@@ -153,6 +153,7 @@ public class DiscordState {
       CONNECTING("Verbinde…", -1002958),
       AUTHORIZING("Bitte in Discord bestätigen", -1002958),
       CONNECTED("Verbunden", -14441126),
+      SIGNED_OUT("Nicht angemeldet", -7696488),
       ERROR("Fehler", -901309);
 
       public final String label;

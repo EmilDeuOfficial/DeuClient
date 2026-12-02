@@ -4,3 +4,18 @@
 mc.gameRenderer.mainRenderTarget() => mc.getMainRenderTarget()
 .gui.hud. => .gui.
 EntityTypes => EntityType
+
+# Licht
+GameRenderer;nightVisionScale( => GameRenderer;getNightVisionScale(
+GameRenderer.nightVisionScale( => GameRenderer.getNightVisionScale(
+
+# Kamera
+gameRenderer.mainCamera() => gameRenderer.getMainCamera()
+
+# Low Fire und Low Shield zeichnen noch direkt
+FIRE = "submitFire"; => FIRE = "renderFire";
+HAND = "submitArmWithItem"; => HAND = "renderArmWithItem";
+
+# Die Level-Zahl (XpLevelMixin)
+net.minecraft.client.gui.contextualbar.ContextualBar; => net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
+@Mixin(ContextualBar.class) => @Mixin(ContextualBarRenderer.class)

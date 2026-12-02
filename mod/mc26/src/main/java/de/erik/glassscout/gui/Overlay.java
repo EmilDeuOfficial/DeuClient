@@ -6,7 +6,6 @@ import de.erik.glassscout.scan.InvScan;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
@@ -84,37 +83,50 @@ public final class Overlay {
       return (extraCount(r) + 3) / 4;
    }
 
-   private static int[] place(Screen screen, int pw, int ph) {
-      int gx = (screen.width - 176) / 2;
-      int gy = 0;
-      int gw = 176;
-      int gh = 166;
+   /**
+    * Platz neben dem Menue: x, y und die Groesse, mit der der Kasten dorthin passt. Standard ist links mit etwas
+    * Abstand, sonst rechts; ist es auf beiden Seiten eng (offenes Rezeptbuch), wird der Kasten kleiner.
+    */
+   private static float[] place(Screen screen, float zoom, int ph) {
+      int top = (screen.height - 166) / 2, height = 166;
+      int left = (screen.width - 176) / 2, right = left + 176;
       if (screen instanceof AbstractContainerScreen) {
-         ScreenRectangle r = screen.getRectangle();
-         if (r.width() > 60 && r.width() < screen.width - 20) {
-            gx = r.left();
-            gw = r.width();
-            gy = r.top();
-            gh = r.height();
-         } else {
-            gy = (screen.height - 166) / 2;
+         eu.deusmp.deucore.mixin.ContainerBoundsAccessor menu = (eu.deusmp.deucore.mixin.ContainerBoundsAccessor) screen;
+         left = menu.deucore$left();
+         right = left + menu.deucore$width();
+         top = menu.deucore$top();
+         height = menu.deucore$height();
+         // offenes Rezeptbuch: das Inventar steht rechts der Mitte, links davon liegen das Buch und seine Reiter
+         if (left > (screen.width - menu.deucore$width()) / 2 + 40) {
+            left = Math.min(left, (screen.width - 147) / 2 - 86 - 30);
          }
       }
 
-      // Standard: links neben dem Menue, mit festem Abstand (klebt nicht am Menue); nur wenn links kein Platz ist, rechts daneben
       int gap = 14;
-      int x = gx - pw - gap;
-      if (x < 4) {
-         x = gx + gw + gap;
-         if (x + pw > screen.width - 4) {
-            x = Math.max(4, screen.width - pw - 4);
-         }
+      float width = PW * zoom;
+      float x;
+      if (left - gap - width >= 4) {
+         x = left - gap - width;
+      } else if (right + gap + width <= screen.width - 4) {
+         x = right + gap;
+      } else {
+         int onLeft = left - 8, onRight = screen.width - right - 8;
+         zoom = Math.max(0.55F, Math.min(zoom, Math.max(onLeft, onRight) / (float) PW));
+         width = PW * zoom;
+         x = onLeft >= onRight ? Math.max(4, left - 4 - width) : Math.min(screen.width - 4 - width, right + 4);
       }
 
       // senkrecht zum Menue zentriert (nicht buendig an der Oberkante)
-      int menuH = gh;
-      int y = Math.max(4, Math.min(screen.height - ph - 4, gy + (menuH - ph) / 2));
-      return new int[]{x, y};
+      float h = ph * zoom;
+      float y = Math.max(4, Math.min(screen.height - h - 4, top + (height - h) / 2));
+      // rechts neben dem eigenen Inventar stehen Minecrafts Effekt-Kaestchen: dann darunter
+      net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+      if (x >= right && player != null && !player.getActiveEffects().isEmpty()
+            && screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) {
+         float below = top + Math.min(166, player.getActiveEffects().size() * 33) + 4;
+         y = Math.max(y, Math.min(below, screen.height - h - 4));
+      }
+      return new float[]{Math.round(x), Math.round(y), zoom};
    }
 
    public static void draw(GuiGraphicsExtractor g, Minecraft mc, Screen screen, InvScan.Result r, String target) {
@@ -126,11 +138,10 @@ public final class Overlay {
       Font font = mc.font;
       boolean extras = cfg.showExtras && r.hasExtras();
       int ph = heightFor(r, cfg.showExtras);
-      float zoom = de.erik.glasshud.hud.HudRenderer.snapScale(cfg.scale);
-      int[] pos = place(screen, Math.round(146 * zoom), Math.round(ph * zoom));
+      float[] pos = place(screen, de.erik.glasshud.hud.HudRenderer.snapScale(cfg.scale), ph);
       g.pose().pushMatrix();
       g.pose().translate(pos[0], pos[1]);
-      g.pose().scale(zoom, zoom);
+      g.pose().scale(pos[2], pos[2]);
       int x = 0;
       int y = 0;
       float op = 1.0F - Math.max(0, Math.min(100, cfg.bgTransparency)) / 100.0F;

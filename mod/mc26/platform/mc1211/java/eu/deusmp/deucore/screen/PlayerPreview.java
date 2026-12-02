@@ -97,7 +97,7 @@ final class PlayerPreview {
         if (wings) {
             float age = (System.currentTimeMillis() % 3_600_000L) / 50f;
             // eigene Kennung: die Ueberblendung der Fluegel laeuft getrennt von der Figur in der Welt
-            WingsLayer.draw(pose, buffers, LIGHT, model.body, loadout.wings(), -1, false, false, age, Integer.MIN_VALUE, true);
+            WingsLayer.draw(pose, buffers, LIGHT, model.body, loadout.wings(), -1, false, false, age, Integer.MIN_VALUE, true, eu.deusmp.deucore.DeuConfig.get().wingScale);
         }
         graphics.flush();
         pose.popPose();

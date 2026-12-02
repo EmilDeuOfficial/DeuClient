@@ -14,6 +14,19 @@ public abstract class AvatarRenderStateMixin implements DeuAvatarState {
     @Unique
     private int deucore$elytraPose = -1;
 
+    @Unique
+    private float deucore$wingScale = 1f;
+
+    @Override
+    public float deucore$getWingScale() {
+        return deucore$wingScale;
+    }
+
+    @Override
+    public void deucore$setWingScale(float scale) {
+        this.deucore$wingScale = scale;
+    }
+
     @Override
     public int deucore$getElytraPose() {
         return deucore$elytraPose;

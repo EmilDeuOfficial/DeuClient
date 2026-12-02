@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import eu.deusmp.deucore.compat.Platform;
 import eu.deusmp.deucore.net.DeuNetwork;
+import eu.deusmp.deucore.net.OnlineCosmetics;
 import eu.deusmp.deucore.screen.DeuModMenuScreen;
 import eu.deusmp.deucore.screen.DeuTitleScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -57,6 +58,9 @@ public class DeuCore implements ClientModInitializer {
     /** Wird jeden Client-Tick aufgerufen (MinecraftMixin): Rechts-Shift öffnet das Deu-Menü. */
     public static void onClientTick(Minecraft mc) {
         Zoom.tick();
+        Fullbright.tick(mc);
+        OwnPing.tick(mc);
+        OnlineCosmetics.tick(mc);
         DemoMode.tick(mc);
         boolean down = Platform.keyDown(InputConstants.KEY_RSHIFT);
         if (down && !menuKeyWasDown) {

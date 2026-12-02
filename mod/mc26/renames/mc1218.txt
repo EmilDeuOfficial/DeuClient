@@ -60,3 +60,6 @@ java.util.Optional<?> animation, java.util.List<?> metadata, CallbackInfo ci) =>
 # Item Physics: bis 1.21.8 heissen die Methoden render statt submit
 method = "submit", => method = "render",
 ItemEntityRenderer;submitMultipleFromCount => ItemEntityRenderer;renderMultipleFromCount
+
+# Anmeldung bei Mojang (Online-Cosmetics)
+mc.services().sessionService() => mc.getMinecraftSessionService()

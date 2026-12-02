@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.cosmetics;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,7 +33,9 @@ public final class ElytraWings {
     public static int pose(Avatar avatar) {
         if (forced >= 0) return forced;
         if (!avatar.isFallFlying()) return avatar.isCrouching() ? SNEAK : STAND;
-        Vec3 v = avatar.getDeltaMovement();
+        // bei anderen Spielern kennt der Client die Geschwindigkeit nicht zuverlaessig: aus der Position ableiten
+        Vec3 v = avatar == Minecraft.getInstance().player ? avatar.getDeltaMovement()
+                : new Vec3(avatar.getX() - avatar.xo, avatar.getY() - avatar.yo, avatar.getZ() - avatar.zo);
         double speed = v.length();
         if (v.y > 0.08 || speed > 1.25) return FLAP; // Steigflug oder Raketenschub
         if (speed > 0.1 && v.y / speed < -0.6) return DIVE;

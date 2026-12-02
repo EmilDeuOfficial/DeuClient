@@ -1,0 +1,10 @@
+{
+  "name": "deuclient-cosmetics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker.test.mjs",
+    "start": "node server.mjs",
+    "local": "node local.mjs"
+  }
+}

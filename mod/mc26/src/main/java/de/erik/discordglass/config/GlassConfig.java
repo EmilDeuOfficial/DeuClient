@@ -14,6 +14,15 @@ public class GlassConfig {
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("discordglass.json");
    private static GlassConfig instance;
+   /** Anmeldung, die alle Modpacks des Launchers teilen (Datenordner kommt als -Ddeuclient.data); null = keiner */
+   private static final Path LOGIN = System.getProperty("deuclient.data", "").isEmpty() ? null
+         : Path.of(System.getProperty("deuclient.data"), "discord.json");
+
+   private static final class Login {
+      String tokenClientId = "";
+      String accessToken = "";
+      String refreshToken = "";
+   }
    public boolean useOwnApp = false;
    public String tokenClientId = "";
    public String clientId = "";
@@ -165,6 +174,7 @@ public class GlassConfig {
          instance = new GlassConfig();
       }
 
+      readLogin();
       instance.friends = instance.friends == null ? new java.util.concurrent.CopyOnWriteArrayList<>()
             : new java.util.concurrent.CopyOnWriteArrayList<>(instance.friends);
       instance.friends.removeIf(f -> f == null || f.name == null);
@@ -213,6 +223,36 @@ public class GlassConfig {
       }
 
       save();
+   }
+
+   /** Nach An- und Abmelden: zusaetzlich in die gemeinsame Datei schreiben */
+   public static synchronized void saveLogin() {
+      save();
+      if (LOGIN == null) return;
+      Login login = new Login();
+      login.tokenClientId = instance.tokenClientId;
+      login.accessToken = instance.accessToken;
+      login.refreshToken = instance.refreshToken;
+
+      try (Writer w = Files.newBufferedWriter(LOGIN, StandardCharsets.UTF_8)) {
+         GSON.toJson(login, w);
+      } catch (Exception e) {
+         System.err.println("[DiscordGlass] Konnte die Anmeldung nicht speichern: " + e);
+      }
+   }
+
+   /** Die gemeinsame Anmeldung hat Vorrang vor der im Modpack gespeicherten (auch nach dem Abmelden) */
+   private static void readLogin() {
+      if (LOGIN == null || !Files.exists(LOGIN)) return;
+      try (Reader r = Files.newBufferedReader(LOGIN, StandardCharsets.UTF_8)) {
+         Login login = GSON.fromJson(r, Login.class);
+         if (login == null || login.accessToken == null || login.refreshToken == null || login.tokenClientId == null) return;
+         instance.tokenClientId = login.tokenClientId;
+         instance.accessToken = login.accessToken;
+         instance.refreshToken = login.refreshToken;
+      } catch (Exception e) {
+         System.err.println("[DiscordGlass] Konnte die Anmeldung nicht laden: " + e);
+      }
    }
 
    public static synchronized void save() {

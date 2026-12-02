@@ -210,7 +210,7 @@ public class GlassScreen extends Screen {
       boolean running = DiscordClient.INSTANCE.isRunning();
       this.button(g, mx, my, right - 20, y + 2, 20, 20, Ui.I_POWER, "", running ? Look.ACCENT : Look.NORMAL, true, () -> {
          if (DiscordClient.INSTANCE.isRunning()) DiscordClient.INSTANCE.disconnect();
-         else DiscordClient.INSTANCE.connect();
+         else DiscordClient.INSTANCE.signIn();
       });
       right -= 28;
       String[] labels = {"Call", "Text", "Einstellungen"};
@@ -247,6 +247,7 @@ public class GlassScreen extends Screen {
          case CONNECTING -> "Verbinde mit Discord…";
          case ERROR -> "Verbindung fehlgeschlagen";
          case WAITING -> "Warte auf Discord…";
+         case SIGNED_OUT -> "Nicht angemeldet";
          default -> "Nicht verbunden";
       };
       String detail = !s.statusDetail.isEmpty() ? s.statusDetail
@@ -262,7 +263,8 @@ public class GlassScreen extends Screen {
       }
 
       if (!DiscordClient.INSTANCE.isRunning()) {
-         this.button(g, mx, my, x + w / 2 - 55, Math.min(ly + 8, y + h - 26), 110, 20, null, "Verbinden", Look.ACCENT, true, DiscordClient.INSTANCE::connect);
+         String action = s.status == DiscordState.Status.SIGNED_OUT ? "Anmelden" : "Verbinden";
+         this.button(g, mx, my, x + w / 2 - 55, Math.min(ly + 8, y + h - 26), 110, 20, null, action, Look.ACCENT, true, DiscordClient.INSTANCE::signIn);
       }
    }
 
@@ -696,7 +698,7 @@ public class GlassScreen extends Screen {
          GlassConfig.save();
          this.rebuildWidgets();
          DiscordClient.INSTANCE.disconnect();
-         DiscordClient.INSTANCE.connect();
+         DiscordClient.INSTANCE.signIn();
       });
       if (cfg.useOwnApp) {
          left.field(this.idBox);

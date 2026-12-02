@@ -435,7 +435,15 @@ public final class Ui {
             int is = icon == null ? 0 : (label.isEmpty() ? Math.min(16, Math.max(h - 8, Math.min(9, h - 4))) : Math.min(12, h - 8));
             int gap = icon != null && !label.isEmpty() ? 6 : 0;
             int sx = x + (w - (is + gap + tw)) / 2;
-            if (icon != null) icon(g, icon, sx, y + (h - is) / 2, is, ic);
+            if (icon != null && label.isEmpty()) {
+                // genau mittig, auch wenn Knopf und Icon nicht beide gerade oder ungerade gross sind
+                g.pose().pushMatrix();
+                g.pose().translate((w - is) / 2f, (h - is) / 2f);
+                icon(g, icon, x, y, is, ic);
+                g.pose().popMatrix();
+            } else if (icon != null) {
+                icon(g, icon, sx, y + (h - is) / 2, is, ic);
+            }
             if (!label.isEmpty()) g.text(font(), comp, sx + is + gap, y + (h - 8) / 2, textColor, false);
         }
     }

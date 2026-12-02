@@ -96,6 +96,9 @@ public final class Tr {
         p("Call", "Call");
         p("du", "you");
         p("Nicht verbunden", "Not connected");
+        p("Nicht angemeldet", "Not signed in"); p("Anmelden", "Sign in");
+        p("Klicke auf \"Anmelden\", dann fragt Discord einmal nach deiner Erlaubnis.", "Click \"Sign in\" and Discord asks for your permission once.");
+        p("Discord-Anmeldung abgelaufen", "Discord sign-in expired"); p("Im Discord-Menü neu anmelden.", "Sign in again in the Discord menu.");
         p("Bestätige in Discord", "Confirm in Discord");
         p("Verbinde mit Discord…", "Connecting to Discord…");
         p("Verbindung fehlgeschlagen", "Connection failed");
@@ -144,6 +147,15 @@ public final class Tr {
         p("Zoom-Stufe", "Zoom level"); p("Weicher Zoom", "Smooth zoom"); p("Taste", "Key");
         p("Fadenkreuz", "Crosshair"); p("Eigenes Fadenkreuz in DeuClient-Farben und verschiedenen Formen.", "Custom crosshair in DeuClient colors and different shapes.");
         p("Form", "Shape"); p("Farbe", "Color");
+        p("Fullbright", "Fullbright"); p("Alles ist hell, auch in Höhlen und bei Nacht. Die Taste schaltet im Spiel um.", "Everything is bright, even in caves and at night. The key toggles it in game.");
+        p("NoFog", "NoFog"); p("Entfernt den Nebel in der Ferne. Blindheit, Dunkelheit und Pulverschnee behalten ihren Nebel.", "Removes the fog in the distance. Blindness, darkness and powder snow keep their fog.");
+        p("Auch unter Wasser", "Also under water");
+        p("Auch in Lava", "Also in lava");
+        p("Low Fire", "Low fire"); p("Zeigt das Feuer vor deinen Augen weiter unten, wenn du brennst.", "Shows the fire in front of your eyes further down while you are burning.");
+        p("Low Shield", "Low shield"); p("Hält den Schild weiter unten, damit er weniger verdeckt - auch beim Blocken.", "Holds the shield further down so it covers less, also while blocking.");
+        p("Tiefer", "Lower"); p("Etwas", "A little"); p("Mittel", "Medium"); p("Stark", "A lot");
+        p("Online-Sync", "Online sync"); p("Du und andere DeuClient-Spieler seht gegenseitig Icon, Flügel und Capes. Dafür merkt sich der DeuClient-Dienst deine Spieler-ID und Auswahl.", "You and other DeuClient players see each other's icon, wings and capes. For this the DeuClient service remembers your player ID and selection.");
+        p("Tab-Ping", "Tab ping"); p("Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.", "Shows every player's ping as a number in the player list.");
         p("Item Physics", "Item Physics"); p("Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.", "Dropped items lie on the ground: flat items lie flat, blocks stand still, in air and water they tumble.");
         p("Drehung in der Luft", "Spin in the air"); p("Flache Items liegen flach", "Flat items lie flat"); p("Langsam", "Slow"); p("Normal", "Normal"); p("Schnell", "Fast");
         p("Kreuz", "Cross"); p("Punkt", "Dot"); p("Kreuz + Punkt", "Cross + dot"); p("Kreis", "Circle"); p("Pfeil", "Arrow");

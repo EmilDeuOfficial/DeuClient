@@ -149,7 +149,7 @@ public final class HudData {
          if (cp != null) {
             PlayerInfo pi = cp.getPlayerInfo(p.getUUID());
             if (pi != null) {
-               this.ping = pi.getLatency();
+               this.ping = eu.deusmp.deucore.OwnPing.latency(pi.getLatency());
             }
          }
 

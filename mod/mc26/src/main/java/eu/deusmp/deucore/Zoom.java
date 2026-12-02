@@ -46,12 +46,15 @@ public final class Zoom {
         if (Math.abs(current - target) < 0.01f) current = target;
     }
 
-    /** Faktor fuer die Mausbewegung: beim Zoomen so viel langsamer, wie das Bild vergroessert ist */
+    /** 1 = die Maus wird genau so viel langsamer, wie das Bild vergroessert ist (fein); kleiner = groeber */
+    private static final double FINENESS = 0.7;
+
+    /** Faktor fuer die Mausbewegung beim Zoomen: langsamer als normal, aber nicht so fein wie die Vergroesserung */
     public static double turnFactor() {
         float zoom = currentFactor(1f);
         if (zoom <= 1.001f) return 1;
         double half = Math.toRadians(Minecraft.getInstance().options.fov().get()) / 2;
-        return Math.tan(half / zoom) / Math.tan(half);
+        return Math.pow(Math.tan(half / zoom) / Math.tan(half), FINENESS);
     }
 
     public static float currentFactor(float partialTick) {

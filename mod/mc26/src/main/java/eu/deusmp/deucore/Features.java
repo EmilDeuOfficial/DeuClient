@@ -123,6 +123,14 @@ public final class Features {
     private static final int[] ZOOM_KEYS = {InputConstants.KEY_C, InputConstants.KEY_V, InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_B, InputConstants.KEY_LALT};
     private static final String[] ZOOM_KEY_NAMES = {"C", "V", "X", "Z", "B", "Alt"};
 
+    /** Tastenwahl aus einer festen Liste */
+    private static Setting key(String label, String name, int[] keys, String[] names) {
+        Field f = field(name);
+        return new Setting(label, Kind.CYCLE, names, 0, keys.length - 1, 1, "",
+                () -> { try { int k = f.getInt(DeuConfig.get()); for (int i = 0; i < keys.length; i++) if (keys[i] == k) return i; } catch (IllegalAccessException ignored) {} return 0; },
+                v -> { try { f.setInt(DeuConfig.get(), keys[Math.floorMod(v, keys.length)]); } catch (IllegalAccessException ignored) {} DeuConfig.save(); });
+    }
+
     private static Feature deu(String id, String name, String desc, String icon, String field, Setting... extra) {
         return new Feature(id, name, desc, Category.DEU, icon, false, bool(field), setBool(field, false), List.of(extra), null);
     }
@@ -160,19 +168,35 @@ public final class Features {
                         () -> DeuConfig.get().themeMode == Theme.CUSTOM)), null));
         list.add(new Feature("logonames", "Namensicon", "Zeigt das DeuClient-Icon neben den Namen aller Spieler, die den DeuClient nutzen - über dem Kopf und in der Tab-Liste.",
                 Category.CLIENT, "mod_emblem", false, bool("logoNames"), setBool("logoNames", false), List.of(), null));
-        Field zoomKey = field("zoomKey");
+        if (eu.deusmp.deucore.net.OnlineCosmetics.available()) {
+            list.add(new Feature("online", "Online-Sync", "Du und andere DeuClient-Spieler seht gegenseitig Icon, Flügel und Capes. Dafür merkt sich der DeuClient-Dienst deine Spieler-ID und Auswahl.",
+                    Category.CLIENT, "mod_online", false, bool("onlineCosmetics"), setBool("onlineCosmetics", false), List.of(), null));
+        }
         list.add(new Feature("zoom", "Zoom", "Taste gedrückt halten zum Heranzoomen, das Mausrad zoomt weiter.",
                 Category.CLIENT, "mod_zoom", true, bool("zoom"), setBool("zoom", false), List.of(
                 cycle("Zoom-Stufe", "zoomLevel", Zoom.LEVEL_NAMES),
                 toggle("Weicher Zoom", "zoomSmooth"),
-                new Setting("Taste", Kind.CYCLE, ZOOM_KEY_NAMES, 0, ZOOM_KEYS.length - 1, 1, "",
-                        () -> { try { int k = zoomKey.getInt(DeuConfig.get()); for (int i = 0; i < ZOOM_KEYS.length; i++) if (ZOOM_KEYS[i] == k) return i; } catch (IllegalAccessException ignored) {} return 0; },
-                        v -> { try { zoomKey.setInt(DeuConfig.get(), ZOOM_KEYS[Math.floorMod(v, ZOOM_KEYS.length)]); } catch (IllegalAccessException ignored) {} DeuConfig.save(); })),
+                key("Taste", "zoomKey", ZOOM_KEYS, ZOOM_KEY_NAMES)),
                 null));
         list.add(new Feature("crosshair", "Fadenkreuz", "Eigenes Fadenkreuz in DeuClient-Farben und verschiedenen Formen.",
                 Category.CLIENT, "mod_crosshair", true, bool("customCrosshair"), setBool("customCrosshair", false), List.of(
                 cycle("Form", "crosshairStyle", Crosshair.STYLES),
                 cycle("Farbe", "crosshairColor", Crosshair.COLOR_NAMES)), p -> new eu.deusmp.deucore.screen.CrosshairEditorScreen(p)));
+        list.add(new Feature("fullbright", "Fullbright", "Alles ist hell, auch in Höhlen und bei Nacht. Die Taste schaltet im Spiel um.",
+                Category.CLIENT, "mod_sun", true, bool("fullbright"), setBool("fullbright", false), List.of(
+                key("Taste", "fullbrightKey", Fullbright.KEYS, Fullbright.KEY_NAMES)), null));
+        list.add(new Feature("nofog", "NoFog", "Entfernt den Nebel in der Ferne. Blindheit, Dunkelheit und Pulverschnee behalten ihren Nebel.",
+                Category.CLIENT, "mod_fog", true, bool("noFog"), setBool("noFog", false), List.of(
+                toggle("Auch unter Wasser", "noFogWater"),
+                toggle("Auch in Lava", "noFogLava")), null));
+        list.add(new Feature("lowfire", "Low Fire", "Zeigt das Feuer vor deinen Augen weiter unten, wenn du brennst.",
+                Category.CLIENT, "mod_fire", true, bool("lowFire"), setBool("lowFire", false), List.of(
+                cycle("Tiefer", "lowFireLevel", LowView.NAMES)), null));
+        list.add(new Feature("lowshield", "Low Shield", "Hält den Schild weiter unten, damit er weniger verdeckt - auch beim Blocken.",
+                Category.CLIENT, "mod_shield", true, bool("lowShield"), setBool("lowShield", false), List.of(
+                cycle("Tiefer", "lowShieldLevel", LowView.NAMES)), null));
+        list.add(new Feature("tabping", "Tab-Ping", "Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.",
+                Category.CLIENT, "mod_tablist", true, bool("tabPing"), setBool("tabPing", false), List.of(), null));
         list.add(new Feature("itemphysics", "Item Physics", "Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.",
                 Category.CLIENT, "mod_item", true, bool("itemPhysics"), setBool("itemPhysics", false), List.of(
                 cycle("Drehung in der Luft", "itemPhysicsSpeed", ItemPhysics.SPEED_NAMES),

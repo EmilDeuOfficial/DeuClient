@@ -37,12 +37,12 @@ public class WingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         // mit Elytra keine zusaetzlichen Fluegel - ausser sie ersetzen die Elytra
         if (chest.is(Items.ELYTRA) && elytraPose < 0) return;
         draw(pose, buffers, light, getParentModel().body, wings, elytraPose, player.getFallFlyingTicks() > 4, player.isCrouching(),
-                ageInTicks, player.getId(), chest.isEmpty() || chest.is(Items.ELYTRA));
+                ageInTicks, player.getId(), chest.isEmpty() || chest.is(Items.ELYTRA), Cosmetics.wingScale(player.getUUID()));
     }
 
     /** Zeichnet die Fluegel an den Rumpf; auch fuer die Figur im Kosmetik-Menue */
     public static void draw(PoseStack pose, MultiBufferSource buffers, int light, ModelPart body, String wings, int elytraPose,
-                            boolean flying, boolean crouching, float t, int id, boolean bareBack) {
+                            boolean flying, boolean crouching, float t, int id, boolean bareBack, float scale) {
         WingModel model = WingModel.get(wings);
         if (model == null) return; // Modell fehlt oder ist defekt (wurde einmal gemeldet)
 
@@ -69,7 +69,6 @@ public class WingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
 
         pose.pushPose();
         body.translateAndRotate(pose);
-        float scale = DeuConfig.get().wingScale; // Fluegelgroesse (Einstellung im Kosmetik-Menue)
         // Rueckseite des Koerpers bei z = 2/16, ein Brustpanzer traegt ein Pixel auf
         float back = bareBack ? 2f : 3f;
         pose.translate(0f, 3f / 16f, (back - model.contactDepth() * scale) / 16f);
