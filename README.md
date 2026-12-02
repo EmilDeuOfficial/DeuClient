@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.2-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.2.1-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -78,6 +78,8 @@ On a Windows server that already serves your domain over HTTPS with Apache, `ins
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Domain example.com
 ```
+
+After an update of the files in `server/cosmetics`, copy them to the server again and run the script once more; it restarts the service. The mod and the service have to match: DeuClient v1.2.1 changed the sign-in, so older service files reject it. If others do not see your cosmetics, look for lines starting with `Online-Cosmetics:` in the game log (`logs/latest.log` in the modpack folder).
 
 With nginx, forward to the same address and set `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without a web server, set `TLS_CERT`, `TLS_KEY` and `HOST=0.0.0.0`. Then enter the address in `mod/mc26/src/main/resources/assets/deucore/online.json` and build DeuCore and the installer.
 

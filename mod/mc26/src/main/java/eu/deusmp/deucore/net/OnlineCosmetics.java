@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.math.BigInteger;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -24,6 +25,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -76,6 +78,9 @@ public final class OnlineCosmetics {
     private static String sentCape = "";
     private static int failures;
     private static final Map<UUID, String> capeHashes = new HashMap<>();
+    /** zuletzt gemeldeter Fehler bzw. Spielerzahl, damit das Protokoll nur Aenderungen zeigt */
+    private static String lastError = "";
+    private static int lastFound = -1;
 
     // ---- nur im Render-Thread (die "sent"-Werte setzt der Hintergrund-Thread)
     private static ClientPacketListener connection;
@@ -200,9 +205,12 @@ public final class OnlineCosmetics {
             try {
                 job.run();
                 failures = 0;
+                lastError = "";
             } catch (Exception e) {
                 retryAt = System.currentTimeMillis() + Math.min(600_000L, 15_000L << Math.min(failures++, 6));
-                DeuCore.LOGGER.debug("Online-Dienst nicht erreichbar: {}", e.toString());
+                String error = describe(e);
+                if (!error.equals(lastError)) DeuCore.LOGGER.warn("Online-Cosmetics: {}", error);
+                lastError = error;
             } finally {
                 busy = false;
             }
@@ -213,19 +221,33 @@ public final class OnlineCosmetics {
         if (token != null && System.currentTimeMillis() < tokenUntil) return;
         byte[] random = new byte[16];
         new SecureRandom().nextBytes(random);
-        String serverId = "deuclient-" + HexFormat.of().formatHex(random);
+        String nonce = HexFormat.of().formatHex(random);
+        // Mojang nimmt nur Kennungen im Format echter Server an; der Dienst bildet sie aus der Zufallszahl genauso
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(("deuclient:" + nonce).getBytes(StandardCharsets.US_ASCII));
+        String serverId = new BigInteger(Arrays.copyOf(digest, 20)).toString(16);
         try {
             mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
         } catch (Exception e) {
-            if (!LOCAL) throw e; // der Testdienst fragt nicht bei Mojang nach
+            // der Testdienst fragt nicht bei Mojang nach
+            if (!LOCAL) throw new IOException("Anmeldung bei Mojang abgelehnt: " + describe(e), e);
         }
         JsonObject body = new JsonObject();
         body.addProperty("name", mc.getUser().getName());
-        body.addProperty("serverId", serverId);
+        body.addProperty("nonce", nonce);
         token = null;
         token = json(request("POST", "/auth", body)).get("token").getAsString();
         tokenUntil = System.currentTimeMillis() + SIGN_IN_MS;
         DeuCore.LOGGER.info("Online-Cosmetics: angemeldet");
+    }
+
+    /** Fehler mit allen Ursachen in einer Zeile */
+    private static String describe(Throwable error) {
+        StringBuilder text = new StringBuilder();
+        for (Throwable t = error; t != null && text.length() < 600; t = t.getCause()) {
+            if (!text.isEmpty()) text.append(" <- ");
+            text.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage());
+        }
+        return text.toString();
     }
 
     private static void publish(Mine mine) throws Exception {
@@ -245,6 +267,7 @@ public final class OnlineCosmetics {
         body.addProperty("elytraWings", mine.elytraWings());
         body.addProperty("wingScale", mine.scale());
         request("PUT", "/me", body);
+        if (!published) DeuCore.LOGGER.info("Online-Cosmetics: eigene Auswahl gemeldet");
         published = true;
         sentState = mine.state();
         sentAt = System.currentTimeMillis();
@@ -269,6 +292,8 @@ public final class OnlineCosmetics {
                 }
             }
         }
+        if (found.size() != lastFound) DeuCore.LOGGER.info("Online-Cosmetics: {} von {} abgefragten Spielern nutzen den DeuClient", found.size(), uuids.size());
+        lastFound = found.size();
         return found;
     }
 

@@ -5,7 +5,7 @@
  * Anmeldung wie bei einem Minecraft-Server: der Client meldet sich bei Mojang mit einer eigenen Kennung an
  * ("joinServer"), der Dienst fragt Mojang, ob das stimmt. Das Zugangstoken des Spielers bleibt bei Mojang.
  *
- *   POST   /auth        { name, serverId }                      -> { uuid, token, expires }
+ *   POST   /auth        { name, nonce }                         -> { uuid, token, expires }
  *   PUT    /me          { cape, wings, elytraWings, wingScale } -> { ok }
  *   PUT    /me/cape     PNG (hoechstens 16 KB)                  -> { hash }
  *   DELETE /me                                                  -> { ok }
@@ -28,11 +28,8 @@ const CHUNK = 50;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const NAME = /^[A-Za-z0-9_]{1,16}$/;
-/**
- * Die Kennung muss so beginnen: Kennungen echter Server sind immer Hex-Zahlen. So kann ein fremder Server,
- * dem ein Spieler beitritt, diese Anmeldung nicht hier wiederverwenden.
- */
-const SERVER_ID = /^deuclient-[0-9a-f]{32}$/;
+/** Zufallszahl des Clients, aus der beide Seiten die Kennung bilden */
+const NONCE = /^[0-9a-f]{32}$/;
 const ITEM = /^[a-z0-9_-]{0,32}$/;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
@@ -90,11 +87,23 @@ export function isCape(bytes) {
   return width >= 64 && width <= 2048 && width % 64 === 0 && height === width / 2;
 }
 
+/**
+ * Kennung fuer "joinServer" aus der Zufallszahl des Clients. Mojang nimmt nur das Format echter Server an
+ * (Hex-Zahl mit Vorzeichen, wie Javas BigInteger.toString(16)). Weil der Dienst die Kennung selbst per
+ * SHA-256 bildet und keine fertige annimmt, kann ein fremder Server, dem ein Spieler beitritt, dessen
+ * Anmeldung (SHA-1 ueber den Handshake) nicht hier wiederverwenden.
+ */
+export async function serverIdFor(nonce) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`deuclient:${nonce}`))).slice(0, 20);
+  const unsigned = BigInt(`0x${hex(digest)}`);
+  return (digest[0] & 0x80 ? unsigned - (1n << 160n) : unsigned).toString(16);
+}
+
 async function auth(request, env, now) {
   const data = await jsonBody(request);
-  if (!data || !NAME.test(data.name ?? '') || !SERVER_ID.test(data.serverId ?? '')) return fail(400, 'bad request');
+  if (!data || !NAME.test(data.name ?? '') || !NONCE.test(data.nonce ?? '')) return fail(400, 'bad request');
   const base = env.SESSION_URL || 'https://sessionserver.mojang.com';
-  const url = `${base}/session/minecraft/hasJoined?username=${encodeURIComponent(data.name)}&serverId=${data.serverId}`;
+  const url = `${base}/session/minecraft/hasJoined?username=${encodeURIComponent(data.name)}&serverId=${await serverIdFor(data.nonce)}`;
   const answer = await fetch(url);
   if (answer.status !== 200) return fail(401, 'not confirmed by Mojang');
   const profile = await answer.json().catch(() => null);

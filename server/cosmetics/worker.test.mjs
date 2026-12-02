@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import { offlineId } from './local.mjs';
 import { database, serve } from './node.mjs';
-import worker, { ACTIVE_MS, handle, isCape } from './worker.js';
+import worker, { ACTIVE_MS, handle, isCape, serverIdFor } from './worker.js';
 
 let mojang;
 let env;
@@ -14,9 +14,11 @@ before(async () => {
   // Ersatz fuer Mojang: kennt nur die Spieler "Alex" und "Steve"
   mojang = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
-    asked.push(url.searchParams.get('serverId'));
+    const id = url.searchParams.get('serverId');
+    asked.push(id);
     const name = url.searchParams.get('username');
-    if (name !== 'Alex' && name !== 'Steve') return res.writeHead(204).end();
+    // wie Mojang: nur Kennungen im Format echter Server
+    if (!/^-?[0-9a-f]{1,40}$/.test(id) || (name !== 'Alex' && name !== 'Steve')) return res.writeHead(204).end();
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ id: offlineId(name), name }));
   });
@@ -25,7 +27,7 @@ before(async () => {
 });
 after(() => mojang.close());
 
-const serverId = `deuclient-${'a1'.repeat(16)}`;
+const nonce = 'a1'.repeat(16);
 const call = async (method, path, { token, body, raw, now } = {}) => {
   const headers = token ? { authorization: `Bearer ${token}` } : {};
   const request = new Request(`https://example.invalid${path}`, { method, headers, body: raw ?? (body && JSON.stringify(body)) });
@@ -33,7 +35,7 @@ const call = async (method, path, { token, body, raw, now } = {}) => {
   const type = answer.headers.get('content-type');
   return { status: answer.status, data: type === 'application/json' ? await answer.json() : new Uint8Array(await answer.arrayBuffer()) };
 };
-const signIn = async (name, now) => (await call('POST', '/auth', { body: { name, serverId }, now })).data;
+const signIn = async (name, now) => (await call('POST', '/auth', { body: { name, nonce }, now })).data;
 
 /** PNG-Kopf mit den angegebenen Massen (mehr prueft der Dienst nicht) */
 const png = (width, height, size = 64) => {
@@ -48,15 +50,24 @@ test('Anmeldung nur mit Mojang-Bestaetigung', async () => {
   const alex = await signIn('Alex');
   assert.match(alex.uuid, /^[0-9a-f]{8}-/);
   assert.equal(alex.uuid.replaceAll('-', ''), offlineId('Alex'));
-  assert.equal((await call('POST', '/auth', { body: { name: 'Fremd', serverId } })).status, 401);
+  assert.equal((await call('POST', '/auth', { body: { name: 'Fremd', nonce } })).status, 401);
 });
 
-test('Kennungen echter Server werden abgelehnt', async () => {
+test('die Kennung bildet nur der Dienst selbst: fertige Kennungen werden abgelehnt', async () => {
   const before = asked.length;
-  for (const id of ['-5a1f', 'a'.repeat(40), 'deuclient-xyz']) {
-    assert.equal((await call('POST', '/auth', { body: { name: 'Alex', serverId: id } })).status, 400);
+  for (const body of [{ serverId: '-5a1f' }, { serverId: 'a'.repeat(40) }, { nonce: 'a'.repeat(40) }, { nonce: 'xyz' }]) {
+    assert.equal((await call('POST', '/auth', { body: { name: 'Alex', ...body } })).status, 400);
   }
   assert.equal(asked.length, before, 'Mojang wird dafuer nicht gefragt');
+  await call('POST', '/auth', { body: { name: 'Alex', nonce, serverId: '-5a1f' } });
+  assert.equal(asked.at(-1), await serverIdFor(nonce));
+});
+
+test('Kennung wie in der Mod (Java: BigInteger.toString(16) ueber SHA-256)', async () => {
+  // Vergleichswerte mit Java berechnet, je eine positive und eine negative
+  assert.equal(await serverIdFor('0'.repeat(32)), '38efff66d0898736f3a435d7d2f87d0e215a4e21');
+  assert.equal(await serverIdFor('f'.repeat(32)), '-58107b1ee5bdf4c862d9c3cef0a5e4728bbccd7a');
+  assert.equal(await serverIdFor('0123456789abcdef'.repeat(2)), '-29dcef5fb7623b347727c695083517688c064762');
 });
 
 test('ohne gueltige Anmeldung geht nichts', async () => {
@@ -122,7 +133,7 @@ test('als eigener Server: antwortet, begrenzt Groesse und Anzahl', async () => {
   const from = (address, options = {}) => fetch(url + (options.path ?? '/'), { ...options, headers: { 'x-forwarded-for': address, ...options.headers } });
   try {
     assert.deepEqual(await (await from('10.0.0.1')).json(), { service: 'deuclient-cosmetics' });
-    const signedIn = await from('10.0.0.2', { path: '/auth', method: 'POST', body: JSON.stringify({ name: 'Alex', serverId }) });
+    const signedIn = await from('10.0.0.2', { path: '/auth', method: 'POST', body: JSON.stringify({ name: 'Alex', nonce }) });
     assert.equal(signedIn.status, 200);
     const { token } = await signedIn.json();
     const stored = await from('10.0.0.2', { path: '/me/cape', method: 'PUT', headers: { authorization: `Bearer ${token}` }, body: png(64, 32) });
