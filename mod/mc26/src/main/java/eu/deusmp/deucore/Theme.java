@@ -65,7 +65,7 @@ public final class Theme {
 
     /** true: dieses Bild der Oberflaeche wird beim Laden veraendert (eigene Textur oder Dark Mode) */
     public static boolean wants(String namespace, String path) {
-        return ownTexture(namespace, path) || DarkMode.applies(namespace, path);
+        return ownTexture(namespace, path) || RecipeButton.applies(namespace, path) || DarkMode.applies(namespace, path);
     }
 
     /**
@@ -74,6 +74,7 @@ public final class Theme {
      */
     public static NativeImage loaded(String namespace, String path, NativeImage img) {
         if (ownTexture(namespace, path)) recolor(img);
+        else if (RecipeButton.applies(namespace, path)) return RecipeButton.draw(img, path.endsWith("highlighted.png"));
         else if (DarkMode.applies(namespace, path)) return DarkMode.recolor(img, path);
         return img;
     }

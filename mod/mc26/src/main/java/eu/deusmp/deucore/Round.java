@@ -55,6 +55,60 @@ final class Round {
         }
     }
 
+    /** Abgerundete Flaeche mit senkrechtem Verlauf, ueber das Vorhandene gelegt */
+    void shade(float x, float y, float bw, float bh, float radius, int top, int bottom) {
+        for (int j = 0; j < h * F; j++) {
+            float v = (j + 0.5f) / F;
+            int color = mix(top, bottom, clamp((v - y) / bh));
+            for (int i = 0; i < w * F; i++) {
+                over(j * w * F + i, color, clamp(0.5f - distance((i + 0.5f) / F, v, x, y, bw, bh, radius) * F));
+            }
+        }
+    }
+
+    /** weicher Schein um eine abgerundete Flaeche, spread Punkte weit nach aussen */
+    void glow(float x, float y, float bw, float bh, float radius, float spread, int color) {
+        for (int j = 0; j < h * F; j++) {
+            for (int i = 0; i < w * F; i++) {
+                float d = distance((i + 0.5f) / F, (j + 0.5f) / F, x, y, bw, bh, radius);
+                if (d <= 0 || d >= spread) continue;
+                float t = 1 - d / spread;
+                over(j * w * F + i, color, t * t);
+            }
+        }
+    }
+
+    /** Strich mit runden Enden */
+    void line(float x1, float y1, float x2, float y2, float width, int color) {
+        float vx = x2 - x1, vy = y2 - y1, length = vx * vx + vy * vy;
+        for (int j = 0; j < h * F; j++) {
+            for (int i = 0; i < w * F; i++) {
+                float u = (i + 0.5f) / F - x1, v = (j + 0.5f) / F - y1;
+                float t = clamp((u * vx + v * vy) / length);
+                float d = (float) Math.hypot(u - t * vx, v - t * vy) - width / 2;
+                over(j * w * F + i, color, clamp(0.5f - d * F));
+            }
+        }
+    }
+
+    /** Abstand zur Kante eines Rechtecks mit runden Ecken: negativ innen */
+    private static float distance(float u, float v, float x, float y, float bw, float bh, float r) {
+        float qx = Math.abs(u - (x + bw / 2)) - bw / 2 + r, qy = Math.abs(v - (y + bh / 2)) - bh / 2 + r;
+        return (float) Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+    }
+
+    /** eine Farbe mit der Deckung cover ueber einen Punkt legen */
+    private void over(int at, int color, float cover) {
+        float top = (color >>> 24) / 255f * cover;
+        if (top <= 0) return;
+        float below = (px[at] >>> 24) / 255f * (1 - top), alpha = top + below;
+        int out = Math.round(alpha * 255) << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            out |= Math.round((((color >> shift) & 255) * top + ((px[at] >> shift) & 255) * below) / alpha) << shift;
+        }
+        px[at] = out;
+    }
+
     private static float clamp(float v) {
         return v < 0 ? 0 : v > 1 ? 1 : v;
     }

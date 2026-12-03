@@ -95,6 +95,8 @@ public class DeuConfig {
 
     /** Inventar und Behaelter im dunklen Design des Clients */
     public boolean darkMode = true;
+    /** Stil der dunklen Schnellleiste: 0 Kacheln, 1 Leiste, 2 Schlicht, 3 Mod-Menue */
+    public int hotbarStyle = 0;
     /** Inventory Tweaks: Hand nachfuellen und sortieren */
     public boolean invTweaks = true;
     public boolean invRefill = true;
@@ -180,6 +182,7 @@ public class DeuConfig {
         if (instance.favorites == null) instance.favorites = new ArrayList<>();
         if (instance.cape == null) instance.cape = "";
         if (instance.wings == null) instance.wings = "";
+        if (instance.hotbarStyle < 0 || instance.hotbarStyle > 3) instance.hotbarStyle = 0;
         if (!(instance.wingScale >= 0.3f && instance.wingScale <= 2.0f)) instance.wingScale = 1.0f;
         // entfernte Designs (alte Namen aus bestehenden Configs: "divine", "divinesmp") auf "nichts" zuruecksetzen
         if (instance.cape.equals("divine") || instance.cape.equals("divinesmp")) instance.cape = "";

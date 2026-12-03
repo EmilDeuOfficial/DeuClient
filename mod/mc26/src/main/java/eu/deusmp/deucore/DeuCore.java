@@ -62,6 +62,7 @@ public class DeuCore implements ClientModInitializer {
         OwnPing.tick(mc);
         InventoryTweaks.tick(mc);
         LightOverlay.tick(mc);
+        DarkMode.tick(mc);
         OnlineCosmetics.tick(mc);
         DemoMode.tick(mc);
         boolean down = Platform.keyDown(InputConstants.KEY_RSHIFT);

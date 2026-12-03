@@ -29,10 +29,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -40,7 +42,8 @@ import java.util.concurrent.Executors;
  * Online-Cosmetics: Logo, Fluegel und Capes anderer DeuClient-Spieler auf jedem Server
  * (Dienst in server/cosmetics, Adresse in assets/deucore/online.json; leer = ausgeschaltet).
  *
- * Solange man in einer Welt ist, meldet der Client seine Auswahl und fragt nach den Spielern der Tab-Liste.
+ * Solange man in einer Welt ist, meldet der Client eine Aenderung seiner Auswahl sofort, fragt alle zwei Sekunden
+ * nach den Spielern in Sichtweite und seltener nach dem Rest der Tab-Liste.
  * Angemeldet wird wie bei einem Minecraft-Server: joinServer bei Mojang mit einer eigenen Kennung, der Dienst
  * laesst sich das von Mojang bestaetigen. Das Zugangstoken geht nur an Mojang, nie an den Dienst.
  * Ist "Online-Cosmetics" aus, wird nichts gesendet und der eigene Eintrag geloescht.
@@ -48,6 +51,8 @@ import java.util.concurrent.Executors;
 public final class OnlineCosmetics {
     private OnlineCosmetics() {}
 
+    /** Spieler in Sichtweite so oft neu abfragen, damit neue Cosmetics und Groessen gleich erscheinen */
+    private static final long NEAR_MS = 2_000;
     /** alle Spieler der Tab-Liste so oft neu abfragen */
     private static final long QUERY_MS = 60_000;
     /** neue Spieler fruehestens so lange nach der letzten Abfrage */
@@ -78,6 +83,8 @@ public final class OnlineCosmetics {
     private static String sentCape = "";
     private static int failures;
     private static final Map<UUID, String> capeHashes = new HashMap<>();
+    /** wann ein Cape (Spieler und Pruefsumme) zuletzt geholt wurde: dasselbe nicht bei jeder Abfrage noch einmal */
+    private static final Map<String, Long> capeTried = new ConcurrentHashMap<>();
     /** zuletzt gemeldeter Fehler bzw. Spielerzahl, damit das Protokoll nur Aenderungen zeigt */
     private static String lastError = "";
     private static int lastFound = -1;
@@ -85,7 +92,7 @@ public final class OnlineCosmetics {
     // ---- nur im Render-Thread (die "sent"-Werte setzt der Hintergrund-Thread)
     private static ClientPacketListener connection;
     private static final Set<UUID> asked = new HashSet<>();
-    private static long joinedAt, fullAt, askedAt;
+    private static long joinedAt, fullAt, askedAt, nearAt;
     private static volatile String sentState = "";
     private static volatile long sentAt;
     /** beim Dienst steht ein eigener Eintrag */
@@ -117,9 +124,9 @@ public final class OnlineCosmetics {
         return ok ? url : "";
     }
 
-    /** Wird jeden Client-Tick aufgerufen, handelt einmal je Sekunde */
+    /** Wird jeden Client-Tick aufgerufen, handelt zweimal je Sekunde */
     public static void tick(Minecraft mc) {
-        if (!available() || ++ticks % 20 != 0) return;
+        if (!available() || ++ticks % 10 != 0) return;
         DeuConfig cfg = DeuConfig.get();
         long now = System.currentTimeMillis();
         if (!cfg.onlineCosmetics) {
@@ -142,6 +149,8 @@ public final class OnlineCosmetics {
             joinedAt = now;
             fullAt = 0;
             askedAt = 0;
+            nearAt = 0;
+            capeTried.clear();
             asked.clear();
             Cosmetics.clearOnline();
         }
@@ -157,22 +166,32 @@ public final class OnlineCosmetics {
             if (!id.equals(self) && (id.version() == 4 || LOCAL)) online.add(id);
         }
         boolean all = now - fullAt >= QUERY_MS;
-        List<UUID> query = new ArrayList<>(online);
+        Set<UUID> wanted = new LinkedHashSet<>(online);
         if (!all) {
-            query.removeAll(asked);
-            if (now - askedAt < NEW_MS) query.clear();
+            wanted.removeAll(asked);
+            if (now - askedAt < NEW_MS) wanted.clear();
         }
-        if (!publish && query.isEmpty()) return;
-        if (!query.isEmpty()) {
+        if (!wanted.isEmpty()) {
             askedAt = now;
             if (all) fullAt = now;
         }
+        if (now - nearAt >= NEAR_MS) {
+            for (var other : mc.level.players()) {
+                UUID id = other.getUUID();
+                if (!id.equals(self) && (id.version() == 4 || LOCAL)) wanted.add(id);
+            }
+            nearAt = now;
+        }
+        if (!publish && wanted.isEmpty()) return;
+        List<UUID> query = new ArrayList<>(wanted);
+        // nur die grossen Abfragen im Protokoll zaehlen, sonst wechselt die Zahl alle zwei Sekunden
+        boolean report = all;
 
         run(() -> {
             signIn(mc);
             if (publish) publish(mine);
             if (!query.isEmpty()) {
-                Map<UUID, Cosmetics.Online> found = query(query);
+                Map<UUID, Cosmetics.Online> found = query(query, report);
                 mc.execute(() -> {
                     if (connection != current || !DeuConfig.get().onlineCosmetics) return;
                     for (UUID id : query) {
@@ -273,7 +292,7 @@ public final class OnlineCosmetics {
         sentAt = System.currentTimeMillis();
     }
 
-    private static Map<UUID, Cosmetics.Online> query(List<UUID> uuids) throws Exception {
+    private static Map<UUID, Cosmetics.Online> query(List<UUID> uuids, boolean report) throws Exception {
         Map<UUID, Cosmetics.Online> found = new HashMap<>();
         for (int from = 0; from < uuids.size(); from += QUERY_LIMIT) {
             JsonArray ids = new JsonArray();
@@ -292,13 +311,19 @@ public final class OnlineCosmetics {
                 }
             }
         }
-        if (found.size() != lastFound) DeuCore.LOGGER.info("Online-Cosmetics: {} von {} abgefragten Spielern nutzen den DeuClient", found.size(), uuids.size());
-        lastFound = found.size();
+        if (report) {
+            if (found.size() != lastFound) DeuCore.LOGGER.info("Online-Cosmetics: {} von {} abgefragten Spielern nutzen den DeuClient", found.size(), uuids.size());
+            lastFound = found.size();
+        }
         return found;
     }
 
     /** Eigenes Cape eines anderen Spielers holen; klappt das nicht, bleibt er ohne Cape */
     private static void loadCape(UUID id, String hash) {
+        long now = System.currentTimeMillis();
+        String key = id + ":" + hash;
+        if (now - capeTried.getOrDefault(key, 0L) < QUERY_MS) return;
+        capeTried.put(key, now);
         try {
             CustomCapes.receive(id, request("GET", "/cape/" + id, null));
             capeHashes.put(id, hash);

@@ -40,6 +40,7 @@ public class GlassScreen extends Screen {
    private GlassScreen.Page page = lastPage;
    private final List<Hit> hits = new ArrayList<>();
    private final List<Scroll> scrolls = new ArrayList<>();
+   private final eu.deusmp.deucore.screen.ScrollBars bars = new eu.deusmp.deucore.screen.ScrollBars();
    private Hotkey capturing;
    private String selectedGuild;
    private String filter = "";
@@ -176,6 +177,7 @@ public class GlassScreen extends Screen {
    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
       this.hits.clear();
       this.scrolls.clear();
+      this.bars.clear();
       this.tip = null;
       if (this.demoMouse != null) {
          mx = px() + this.demoMouse[0];
@@ -352,7 +354,10 @@ public class GlassScreen extends Screen {
          }
       }
 
-      this.scrollbar(g, x + w - 4, top, visible * ROW - 2, entries.size(), visible, offset);
+      this.scrollbar(g, mx, my, x + w - 4, top, visible * ROW - 2, entries.size(), visible, offset, v -> {
+         if (text) this.textListScroll = v;
+         else this.listScroll = v;
+      });
    }
 
    private void friendRow(GuiGraphicsExtractor g, int mx, int my, DiscordState s, GlassConfig.Friend f, boolean text, int x, int ry, int w) {
@@ -441,7 +446,7 @@ public class GlassScreen extends Screen {
          }
       }
 
-      this.scrollbar(g, x + w - 4, top, visible * ROW - 2, channels.size(), visible, this.listScroll);
+      this.scrollbar(g, mx, my, x + w - 4, top, visible * ROW - 2, channels.size(), visible, this.listScroll, v -> this.listScroll = v);
    }
 
    private void callPanel(GuiGraphicsExtractor g, int mx, int my, DiscordState s, int x, int y, int w, int h) {
@@ -484,7 +489,7 @@ public class GlassScreen extends Screen {
             this.userText(g, name, x + 29, ry + 5, rx - (x + 29) - 4, m.muted() || m.deafened() ? Ui.TEXT_DIM : Ui.TEXT);
          }
 
-         this.scrollbar(g, x + w - 4, top, visible * ROW - 2, members.size(), visible, this.memberScroll);
+         this.scrollbar(g, mx, my, x + w - 4, top, visible * ROW - 2, members.size(), visible, this.memberScroll, v -> this.memberScroll = v);
       }
 
       // Steuerleiste
@@ -531,7 +536,7 @@ public class GlassScreen extends Screen {
          this.hit(x + 4, ry, w - 10, ROW - 2, () -> this.openChat(c.id(), c.name(), guild.id()));
       }
 
-      this.scrollbar(g, x + w - 4, top, visible * ROW - 2, channels.size(), visible, this.textListScroll);
+      this.scrollbar(g, mx, my, x + w - 4, top, visible * ROW - 2, channels.size(), visible, this.textListScroll, v -> this.textListScroll = v);
    }
 
    private void openChat(String id, String name, String guild) {
@@ -708,7 +713,7 @@ public class GlassScreen extends Screen {
       }
 
       left.action("Anmeldung zurücksetzen", DiscordClient.INSTANCE::forgetLogin);
-      this.leftScroll = left.finish(d -> this.leftScroll += d);
+      this.leftScroll = left.finish(d -> this.leftScroll += d, v -> this.leftScroll = v);
 
       // rechts: Tasten
       Column right = new Column(g, mx, my, rx, y, cw() - w - 6, h, this.rightScroll);
@@ -719,7 +724,7 @@ public class GlassScreen extends Screen {
       right.key("HUD ein/aus", cfg.hudKey, true);
       right.key("Call verlassen", cfg.leaveKey, true);
       right.hint("Rechtsklick entfernt eine Taste.");
-      this.rightScroll = right.finish(d -> this.rightScroll += d);
+      this.rightScroll = right.finish(d -> this.rightScroll += d, v -> this.rightScroll = v);
    }
 
    private void openAppearance() {
@@ -835,14 +840,14 @@ public class GlassScreen extends Screen {
       }
 
       /** Schliesst die Spalte ab und liefert den auf den Inhalt begrenzten Scroll-Stand */
-      int finish(Consumer<Integer> scrollBy) {
+      int finish(Consumer<Integer> scrollBy, java.util.function.IntConsumer set) {
          this.g.disableScissor();
          int content = this.y + this.offset - this.top + 3;
          int max = Math.max(0, content - this.h);
          if (max > 0) {
             GlassScreen.this.scrolls.add(new Scroll(this.x, this.top, this.w, this.h, d -> scrollBy.accept(d * 20)));
             int bar = Math.max(16, (this.h - 8) * this.h / content);
-            DeuRender.roundRect(this.g, this.x + this.w - 3, this.top + 4 + (this.h - 8 - bar) * Math.min(this.offset, max) / max, 2, bar, 1, 0x55FFFFFF);
+            GlassScreen.this.bars.add(this.g, this.mx, this.my, this.x + this.w - 3, this.top + 4, this.h - 8, bar, max, Math.min(this.offset, max), set);
          }
 
          return Mth.clamp(this.offset, 0, max);
@@ -908,10 +913,9 @@ public class GlassScreen extends Screen {
       g.text(this.font, Ui.raw(shown), x, y, color, false);
    }
 
-   private void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, int total, int visible, int offset) {
+   private void scrollbar(GuiGraphicsExtractor g, int mx, int my, int x, int y, int h, int total, int visible, int offset, java.util.function.IntConsumer set) {
       if (total > visible) {
-         int bar = Math.max(12, h * visible / total);
-         DeuRender.roundRect(g, x, y + (h - bar) * offset / (total - visible), 2, bar, 1, 0x55FFFFFF);
+         this.bars.add(g, mx, my, x, y, h, Math.max(12, h * visible / total), total - visible, offset, set);
       }
    }
 
@@ -933,6 +937,7 @@ public class GlassScreen extends Screen {
       }
 
       this.setFocused(null);
+      if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && this.bars.press(e.x(), e.y())) return true;
       for (int i = this.hits.size() - 1; i >= 0; i--) {
          Hit h = this.hits.get(i);
          if (in(e.x(), e.y(), h.x(), h.y(), h.w(), h.h())) {
@@ -948,6 +953,17 @@ public class GlassScreen extends Screen {
 
       this.capturing = null;
       return false;
+   }
+
+   @Override
+   public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+      return this.bars.drag(e.y()) || super.mouseDragged(e, dx, dy);
+   }
+
+   @Override
+   public boolean mouseReleased(MouseButtonEvent e) {
+      this.bars.release();
+      return super.mouseReleased(e);
    }
 
    @Override

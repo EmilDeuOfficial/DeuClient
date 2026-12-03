@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.3-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.3.1-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -31,13 +31,13 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Mod menu on **Right Shift** with favorites, search and categories
 - HUD with nine elements (coordinates, FPS, ping, speed, compass, clock, effects, armor, keystrokes), moved with the mouse (**F8**), with grid and snapping
 - Six capes and six animated 3D wings ("Mythos-Kollektion"); the wings can replace the elytra
-- **Online sync**: DeuClient players see each other's name icon, wings and capes on every server, once the [cosmetics service](#online-sync-and-privacy) is set up
+- **Online sync**: DeuClient players see each other's name icon, wings and capes on every server, changes within a few seconds, once the [cosmetics service](#online-sync-and-privacy) is set up
 - Zoom with mouse wheel control, custom crosshair with its own editor
 - **Fullbright** (key **G**), **NoFog** (distance fog, optionally under water and in lava) and the ping as a number in the player list; your own ping is measured every 10 seconds
 - **Low Fire** and **Low Shield**: fire and shield further down in first person
 - Recipe book, experience bar and level number in the client design
 - **Item Physics**: dropped items lie on the ground (flat items lie flat, blocks stand still) and tumble in air and water; switch and spin speed in the mod menu
-- **Dark mode** (on by default): inventory, chests, other containers and the hotbar in the dark DeuClient design with round corners and your theme color; switch it off in the mod menu
+- **Dark mode** (on by default): inventory, chests, other containers and the hotbar in the dark DeuClient design with round corners and your theme color, with four hotbar styles to choose from; switch it off in the mod menu
 - **Light overlay** (key **F7**): crosses on the floor show where monsters can spawn (red: any time, yellow: at night, green: never)
 - **Mouse Tweaks**: drag with the right button to place single items, drag with the left button to collect or move stacks, move single items with the mouse wheel (behaves like the mod of the same name by YaLTeR, own implementation)
 - **Inventory Tweaks**: refills your hand when blocks, food or a tool run out, and sorts inventories and chests with sort buttons or the middle mouse button (by category, name, amount or ID; continuous, in rows or in columns)

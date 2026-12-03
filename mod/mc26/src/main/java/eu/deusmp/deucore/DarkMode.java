@@ -21,6 +21,9 @@ public final class DarkMode {
     /** Pergament von Verzauberungstisch, Steinsaege und Webstuhl; Platzhalterrot unter dem Namensfeld des Amboss */
     private static final int[] PARCHMENT = {0x51493A, 0x6B614C, 0x211D17, 0xA09172, 0xE0CA9F, 0x544C3B};
     private static final int PLACEHOLDER = 0xFF0000;
+    /** Fach zum Loeschen im Kreativinventar: Flaeche in diesem Rot */
+    private static final int DELETE = 0xAB7F7F;
+    private static final int DELETE_FILL = 0x35191F, DELETE_LINE = 0x7E3A45, DELETE_CROSS = 0xF0707E;
     /** Runenschrift am Verzauberungstisch, waehlbar und nicht waehlbar */
     private static final int RUNES = 0x685E4A, RUNES_OFF = 0x342F25;
     // Farben des Clients; die Gruentoene werden in die Themefarbe gedreht
@@ -40,6 +43,24 @@ public final class DarkMode {
         cfg.darkMode = on;
         DeuConfig.save();
         Minecraft.getInstance().reloadResourcePacks();
+    }
+
+    /** der Stil der Schnellleiste wurde geaendert, die Grafiken sind noch die alten */
+    private static boolean stale;
+
+    public static void setHotbarStyle(int style) {
+        DeuConfig cfg = DeuConfig.get();
+        if (cfg.hotbarStyle == style) return;
+        cfg.hotbarStyle = style;
+        DeuConfig.save();
+        stale = true;
+    }
+
+    /** erst beim Verlassen der Einstellungen neu laden, damit man ohne Pausen durch die Stile klicken kann */
+    public static void tick(Minecraft mc) {
+        if (!stale || mc.gui.screen() instanceof eu.deusmp.deucore.screen.FeatureSettingsScreen) return;
+        stale = false;
+        mc.reloadResourcePacks();
     }
 
     /** Die dunkle Beschriftung der Behaelter und die Runenschrift werden auf dunklem Grund hell */
@@ -132,11 +153,15 @@ public final class DarkMode {
     /** eine runde Flaeche, die erst im vergroesserten Bild gezeichnet wird */
     private record Shape(float x, float y, float w, float h, float[] radii, int fill, int border, Integer outside, boolean[] only) {}
 
+    /** Strich mit runden Enden, ueber die Flaechen gezeichnet */
+    private record Stroke(float x1, float y1, float x2, float y2, int color) {}
+
     /** Ein Bild waehrend des Umfaerbens */
     private static final class Image {
         private final int[] src, out;
         private final int w, h;
         private final List<Shape> shapes = new ArrayList<>();
+        private final List<Stroke> strokes = new ArrayList<>();
 
         Image(int[] src, int w, int h) {
             this.src = src;
@@ -188,25 +213,13 @@ public final class DarkMode {
                     return r;
                 }
                 case HOTBAR -> {
-                    if (w != 182 || h != 22) return null;
-                    Round r = new Round(w, h);
-                    r.box(0, 0, 182, 22, 7, alpha(0xE6, PANEL), solid(LINE), 1);
-                    for (int i = 0; i < 9; i++) r.box(2 + 20 * i, 2, 18, 18, 5, solid(FIELD), solid(TILE), 1);
-                    return r;
+                    return w == 182 && h == 22 ? HotbarArt.bar(DeuConfig.get().hotbarStyle) : null;
                 }
                 case SELECTION -> {
-                    if (w != 24 || h < 23) return null;
-                    Round r = new Round(w, h);
-                    r.box(1.5f, 1.5f, 21, 21, 6, CLEAR, solid(ACCENT), 1.5f);
-                    return r;
+                    return w == 24 && h >= 23 ? HotbarArt.selection(DeuConfig.get().hotbarStyle, h, solid(ACCENT)) : null;
                 }
                 case OFFHAND -> {
-                    if (w != 29 || h != 24) return null;
-                    int x = path.contains("left") ? 0 : 7;
-                    Round r = new Round(w, h);
-                    r.box(x, 1, 22, 22, 7, alpha(0xE6, PANEL), solid(LINE), 1);
-                    r.box(x + 2, 3, 18, 18, 5, solid(FIELD), solid(TILE), 1);
-                    return r;
+                    return w == 29 && h == 24 ? HotbarArt.offhand(DeuConfig.get().hotbarStyle, path.contains("left") ? 0 : 7) : null;
                 }
                 default -> {
                     window(kind);
@@ -223,6 +236,7 @@ public final class DarkMode {
                             }
                         }
                         slots();
+                        if (path.endsWith("container/creative_inventory/tab_item_search.png")) fields();
                         if (path.startsWith("textures/gui/container/")) corners(kind, path.contains("creative_inventory") ? 4 : 7, 40, true, true);
                     } else if (kind == Kind.EFFECT) {
                         corners(kind, 4, 16, true, true);
@@ -244,6 +258,7 @@ public final class DarkMode {
             }
             Round r = new Round(base, w, h);
             for (Shape s : shapes) r.box(s.x, s.y, s.w, s.h, s.radii, s.fill, s.border, 1, s.outside, s.only);
+            for (Stroke s : strokes) r.line(s.x1, s.y1, s.x2, s.y2, 1.5f, s.color);
             return r;
         }
 
@@ -552,6 +567,10 @@ public final class DarkMode {
         private void slots() {
             for (int[] s : find()) {
                 int x = s[0], y = s[1], sw = s[2], sh = s[3];
+                if (at(x + 1, y + 1) == DELETE) {
+                    deleteSlot(x, y, sw, sh);
+                    continue;
+                }
                 boolean[] only = new boolean[src.length];
                 for (int j = 0; j < sh; j++) {
                     for (int i = 0; i < sw; i++) {
@@ -566,6 +585,45 @@ public final class DarkMode {
                     }
                 }
                 shapes.add(tile(x + 1, y + 1, sw - 2, sh - 2, only));
+            }
+        }
+
+        /** Muelleimer des Kreativinventars: runde rote Kachel mit weichem Kreuz */
+        private void deleteSlot(int x, int y, int sw, int sh) {
+            boolean[] only = new boolean[src.length];
+            for (int j = 0; j < sh; j++) {
+                for (int i = 0; i < sw; i++) {
+                    if (i > 0 && j > 0 && i < sw - 1 && j < sh - 1) only[(y + j) * w + x + i] = true;
+                    put(x + i, y + j, PANEL);
+                }
+            }
+            shapes.add(new Shape(x + 1, y + 1, sw - 2, sh - 2, new float[]{4, 4, 4, 4}, solid(DELETE_FILL), solid(DELETE_LINE), null, only));
+            float left = x + 6, right = x + sw - 6, up = y + 6, down = y + sh - 6;
+            strokes.add(new Stroke(left, up, right, down, solid(DELETE_CROSS)));
+            strokes.add(new Stroke(right, up, left, down, solid(DELETE_CROSS)));
+        }
+
+        /** Eingabefelder, die Teil der Grafik sind (Suche im Kreativinventar): dunkle Kante oben/links, helle unten/rechts */
+        private void fields() {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    if (at(x, y) != MID || at(x - 1, y) == MID || at(x, y - 1) == MID) continue;
+                    int fw = 1;
+                    while (at(x + fw, y) == MID) fw++;
+                    int fh = 1;
+                    while (at(x, y + fh) == MID) fh++;
+                    fw++;
+                    fh++;
+                    if (fw < 40 || fh < 8 || fh > 16 || at(x + fw - 1, y + fh - 2) != WHITE || at(x + fw - 2, y + fh - 1) != WHITE) continue;
+                    boolean[] only = new boolean[src.length];
+                    for (int j = 0; j < fh; j++) {
+                        for (int i = 0; i < fw; i++) {
+                            only[(y + j) * w + x + i] = true;
+                            put(x + i, y + j, PANEL);
+                        }
+                    }
+                    shapes.add(new Shape(x, y, fw, fh, new float[]{4.5f, 4.5f, 4.5f, 4.5f}, solid(DEEP), solid(TILE), solid(PANEL), only));
+                }
             }
         }
 

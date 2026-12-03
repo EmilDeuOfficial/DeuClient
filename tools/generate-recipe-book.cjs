@@ -112,24 +112,7 @@ const sprite = (name, w, h, draw) => {
   img.save('recipe_book');
 }
 
-/* ---------------- Knopf neben dem Inventar ---------------- */
-for (const [name, hover] of [['button', false], ['button_highlighted', true]]) {
-  sprite(name, 20, 18, (img) => {
-    img.box(0, 0, 20, 18, 3, hover ? C.hover : C.field, hover ? C.accent : C.line);
-    // Buch mit Ruecken, Funkeln auf dem Deckel und Seiten unten
-    img.art(4, 4, [
-      '..########..',
-      '.#ssgggggg#.',
-      '.#ssgggwgg#.',
-      '.#ssggwwwg#.',
-      '.#ssgggwgg#.',
-      '.#ssgggggg#.',
-      '.#ss#######.',
-      '.#sstttttt#.',
-      '..########..',
-    ], { '#': C.deep, s: C.edge, g: hover ? C.accent : C.mid, w: C.text, t: C.text });
-  });
-}
+/* Der Knopf neben dem Inventar hat keine eigene Grafik: die Mod faerbt beim Laden das Buch von Minecraft ein */
 
 /* ---------------- Rezept-Felder ---------------- */
 for (const [name, fill, border, many] of [
@@ -205,7 +188,7 @@ for (const [name, mirror] of [['page_forward', false], ['page_backward', true]])
 sprite('tab', 35, 27, (img) => img.box(0, 0, 33, 27, [6, 2, 2, 6], C.deep, C.line));
 sprite('tab_selected', 35, 27, (img) => {
   img.box(0, 0, 38, 27, [6, 0, 0, 6], C.panel, C.edge); // rechts offen: geht in das Fenster ueber
-  img.rect(1, 5, 2, 17, C.accent);
+  img.round(1.5, 6, 2, 15, 1, C.accent); // Strich mit runden Enden
 });
 
 console.log('Rezeptbuch-Grafiken geschrieben:', fs.readdirSync(path.join(GUI, 'sprites', 'recipe_book')).length, 'Sprites + recipe_book.png');

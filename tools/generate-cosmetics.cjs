@@ -109,10 +109,13 @@ for (const [id, design] of Object.entries(capes.CAPES)) index.capes.push({ id, n
 for (const [id, w] of Object.entries(WINGS)) index.wings.push({ id, name: w.name });
 // Namensicon = das DeuClient-Emblem (hochaufloesend, wird im Spiel auf Textgroesse skaliert), auf das D zugeschnitten
 const EMBLEM_SVG = fs.readFileSync(path.resolve(__dirname, '..', 'img', 'emblem.svg'), 'utf8');
-write('textures/font/logo.png', cropToAlpha(pngSmooth(EMBLEM_SVG, 128), 7, 6));
+// so hoch wie die Grossbuchstaben (7 Punkte) und auf ihrer Grundlinie: die Glyphe ist 8 hoch, die unterste Zeile bleibt frei
+const GLYPH = pngSmooth(EMBLEM_SVG, 128);
+const visible = require('pngjs').PNG.sync.read(cropToAlpha(GLYPH)).height;
+write('textures/font/logo.png', cropToAlpha(GLYPH, 0, Math.round(visible / 7)));
 write(
   'font/logo.json',
-  Buffer.from(JSON.stringify({ providers: [{ type: 'bitmap', file: 'deucore:font/logo.png', ascent: 8, height: 10, chars: [''] }, { type: 'space', advances: { ' ': 1 } }] }, null, 2)),
+  Buffer.from(JSON.stringify({ providers: [{ type: 'bitmap', file: 'deucore:font/logo.png', ascent: 7, height: 8, chars: [''] }, { type: 'space', advances: { ' ': 1 } }] }, null, 2)),
 );
 write('cosmetics.json', Buffer.from(JSON.stringify(index, null, 2)));
 console.log('Fertig.');

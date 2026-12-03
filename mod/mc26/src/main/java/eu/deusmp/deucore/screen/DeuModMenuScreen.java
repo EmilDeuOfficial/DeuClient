@@ -44,6 +44,7 @@ public class DeuModMenuScreen extends Screen {
     private int scrollRow;
     private boolean wingsTab;
     private int cosmeticScroll; // erste sichtbare Zeile der Kollektionen
+    private final ScrollBars bars = new ScrollBars();
     private EditBox search;
     private final List<AbstractWidget> dynamic = new ArrayList<>();
     private final List<Tip> tabTips = new ArrayList<>();
@@ -285,13 +286,16 @@ public class DeuModMenuScreen extends Screen {
             Ui.iconCentered(g, f.icon(), x + cw / 2, (areaTop + areaBottom) / 2, is, on ? 0xFFFFFFFF : 0xFF62666E);
             if (mouseX >= x && mouseX < x + cw && mouseY >= areaTop && mouseY < areaBottom) tipText = f.description();
         }
-        // Scroll-Anzeige
+        // Rollbalken
         int rows = (list.size() + cols - 1) / cols;
         if (rows > rows()) {
             int trackH = gridH();
-            int barH = Math.max(16, trackH * rows() / rows);
-            int barY = gridTop() + (trackH - barH) * scrollRow / Math.max(1, rows - rows());
-            DeuRender.roundRect(g, panelX() + panelW() - pad() / 2 - 2, barY, 2, barH, 1, 0x55FFFFFF);
+            bars.add(g, mouseX, mouseY, panelX() + panelW() - pad() / 2 - 2, gridTop(), trackH, Math.max(16, trackH * rows() / rows),
+                    rows - rows(), scrollRow, v -> {
+                        if (v == scrollRow) return;
+                        scrollRow = v;
+                        layoutCards();
+                    });
         }
     }
 
@@ -469,12 +473,15 @@ public class DeuModMenuScreen extends Screen {
                 Ui.centered(g, Ui.ellipsize(it.name(), tw - 6), x + tw / 2, y + th - 12, sel ? Ui.GOLD : Ui.TEXT);
             }
         }
-        // Scroll-Anzeige
+        // Rollbalken
         if (layout.maxScroll() > 0) {
             int trackH = tileBottom() - gridTop(), total = layout.rows().size();
-            int barH = Math.max(16, trackH * (total - layout.maxScroll()) / total);
-            int barY = gridTop() + (trackH - barH) * cosmeticScroll / layout.maxScroll();
-            DeuRender.roundRect(g, innerX() + listW() - 2, barY, 2, barH, 1, 0x55FFFFFF);
+            bars.add(g, mouseX, mouseY, innerX() + listW() - 2, gridTop(), trackH, Math.max(16, trackH * (total - layout.maxScroll()) / total),
+                    layout.maxScroll(), cosmeticScroll, v -> {
+                        if (v == cosmeticScroll) return;
+                        cosmeticScroll = v;
+                        rebuildWidgets();
+                    });
         }
         if (wingsTab) {
             int ty = sizeRowY() + (chipH() - 8) / 2, bw = chipH() + 4, bx = sizeButtonsX();
@@ -498,6 +505,7 @@ public class DeuModMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
+        if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && bars.press(e.x(), e.y())) return true;
         if (overPreview(e.x(), e.y())) {
             turning = true;
             return true;
@@ -507,6 +515,7 @@ public class DeuModMenuScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+        if (bars.drag(e.y())) return true;
         if (!turning) return super.mouseDragged(e, dx, dy);
         previewYaw = (previewYaw + (float) dx * 2f) % 360f;
         return true;
@@ -514,6 +523,7 @@ public class DeuModMenuScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent e) {
+        bars.release();
         turning = false;
         return super.mouseReleased(e);
     }
@@ -568,6 +578,7 @@ public class DeuModMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         tipText = null;
+        bars.clear();
         drawHeader(g);
         DeuRender.roundRect(g, panelX(), panelY(), panelW(), panelH(), 7, Ui.BG);
         if (tab == Tab.MODS) drawCards(g, mouseX, mouseY);

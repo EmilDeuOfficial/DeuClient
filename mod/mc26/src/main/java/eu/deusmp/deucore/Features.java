@@ -153,7 +153,9 @@ public final class Features {
     public static List<Feature> all(Function<Screen, Screen> cosmeticsScreen) {
         List<Feature> list = new ArrayList<>();
         list.add(new Feature("darkmode", "Dark Mode", "Inventar, Kisten, andere Behälter und die Schnellleiste im dunklen Design des DeuClients, mit runden Ecken und deiner Themefarbe.",
-                Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(), null));
+                Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(
+                new Setting("Schnellleiste", Kind.CYCLE, HotbarArt.NAMES, 0, HotbarArt.NAMES.length - 1, 1, "",
+                        () -> DeuConfig.get().hotbarStyle, DarkMode::setHotbarStyle, () -> DeuConfig.get().darkMode)), null));
         // ---- Client
         list.add(new Feature("f3name", "F3-Name", "Zeigt \"DeuClient\" und deinen Spielernamen oben im F3-Bildschirm.",
                 Category.CLIENT, "mod_info", true, bool("f3Name"), setBool("f3Name", false), List.of(), null));

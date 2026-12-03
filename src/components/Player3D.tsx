@@ -5,7 +5,7 @@
  * Ziehen mit der Maus dreht den Spieler. Nur Anzeige - nichts wird angelegt.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { WingRenderer, fitWingZoom, loadWingAssets, type WingAssets, type WingLayout } from './wingRenderer';
+import { WingRenderer, fitWingZoom, loadWingAssets, wingExtent, type WingAssets, type WingLayout } from './wingRenderer';
 
 const S = 5; // Pixel pro Skin-Pixel
 const TEX = 8; // Aufloesung der Flaechen-Bilder pro Skin-Pixel
@@ -157,12 +157,12 @@ function capeFaces(urls: CapeImages) {
 }
 
 /** Zeichnet die 3D-Fluegel als transparentes Canvas ueber der CSS-Szene (siehe wingRenderer.ts). Ohne WebGL bleibt es leer. */
-function WingsCanvas({ assets, angle, zoom, cape }: { assets: WingAssets; angle: number; zoom: number; cape: boolean }) {
+function WingsCanvas({ assets, angle, zoom, cape, originY }: { assets: WingAssets; angle: number; zoom: number; cape: boolean; originY: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WingRenderer | null>(null);
   // aktueller Zustand fuer die Animationsschleife, ohne sie bei jeder Drehung neu zu starten
-  const live = useRef({ angle, zoom, cape });
-  useEffect(() => { live.current = { angle, zoom, cape }; });
+  const live = useRef({ angle, zoom, cape, originY });
+  useEffect(() => { live.current = { angle, zoom, cape, originY }; });
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -187,7 +187,7 @@ function WingsCanvas({ assets, angle, zoom, cape }: { assets: WingAssets; angle:
   return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />;
 }
 
-export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare = false, spin = false, startAngle = 200 }: {
+export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare = false, spin = false, startAngle = 200, reserve, shadow = false }: {
   skinUrl?: string; cape: string; wings: string;
   /** Hoehe der Buehne in Pixeln */
   height?: number;
@@ -198,6 +198,10 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
   /** dreht sich langsam, solange niemand zieht */
   spin?: boolean;
   startAngle?: number;
+  /** mit Fluegeln: oben und unten so viele Pixel freihalten und Spieler samt Fluegeln dazwischen einpassen */
+  reserve?: { top: number; bottom: number };
+  /** weicher Schatten unter den Fuessen */
+  shadow?: boolean;
 }) {
   const [faces, setFaces] = useState<Record<string, string>>({});
   const [capeTex, setCapeTex] = useState<CapeImages | null>(null);
@@ -223,11 +227,18 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
     return () => ro.disconnect();
   }, []);
 
-  // Fluegel sind breiter und hoeher als der Spieler: die ganze Szene wird verkleinert, bis alles in den Container passt
-  const zoom = useMemo(
-    () => (wingAssets ? fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale) * scale : scale),
-    [wingAssets, box, scale],
-  );
+  // Fluegel sind breiter und hoeher als der Spieler: die ganze Szene wird verkleinert, bis alles in den Container passt.
+  // Sie ragen vor allem nach oben, darum rueckt die Szenenmitte mit freizuhaltendem Rand nach unten.
+  const { zoom, originY } = useMemo(() => {
+    if (!wingAssets) return { zoom: scale, originY: SCENE.originY };
+    if (!reserve) return { zoom: fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale) * scale, originY: SCENE.originY };
+    const { needX, up, down } = wingExtent(wingAssets.data, WING_LAYOUT);
+    const room = Math.max(1, box.h - reserve.top - reserve.bottom);
+    const k = Math.max(0.3, Math.min(scale, room / (up + down), (box.w / 2) * 0.92 / needX));
+    return { zoom: k, originY: (reserve.top + (room - (up + down) * k) / 2 + up * k) / box.h };
+  }, [wingAssets, box, scale, reserve?.top, reserve?.bottom]);
+  /** Fuesse des Spielers (16 Skin-Pixel unter der Mitte) in Pixeln von oben */
+  const feet = originY * box.h + 16 * S * zoom;
 
   // langsames Drehen der Startseite (pausiert beim Ziehen und wenn das Fenster nicht sichtbar ist)
   useEffect(() => {
@@ -277,7 +288,8 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}
       >
-        <div style={{ position: 'absolute', left: '50%', top: `${SCENE.originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>
+        {shadow && <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: feet + 9, width: 210, height: 30 }} />}
+        <div style={{ position: 'absolute', left: '50%', top: `${originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>
           {PARTS.map((p) => (
             <div key={p.id} style={{ position: 'absolute', left: p.x * S, top: p.y * S, width: 0, height: 0, transformStyle: 'preserve-3d' }}>
               {FACES.map((f) => (
@@ -291,7 +303,7 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
             </div>
           )}
         </div>
-        {wingAssets && <WingsCanvas assets={wingAssets} angle={angle} zoom={zoom} cape={!!capeTex} />}
+        {wingAssets && <WingsCanvas assets={wingAssets} angle={angle} zoom={zoom} originY={originY} cape={!!capeTex} />}
       </div>
       {!bare && (
         <div className="flex justify-center gap-2">

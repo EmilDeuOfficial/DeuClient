@@ -46,6 +46,8 @@ export interface WingFrame {
   cape: boolean;
   /** Zeit in Spiel-Ticks (20 pro Sekunde) */
   ticks: number;
+  /** Lage der Szenenmitte von oben, wenn sie von der des Layouts abweicht */
+  originY?: number;
 }
 
 /** Ansatz der Fluegel am Ruecken wie im Spiel (WingsLayer): 3 Pixel unter der Schulter, 0.4 Pixel hinter dem Ruecken, 1 Pixel von der Wirbelsaeule */
@@ -56,8 +58,8 @@ export function wingMount(layout: WingLayout, cape: boolean): { rootY: number; s
   return { rootY: body.y - body.h / 2 + 3, spineX: 1, backZ };
 }
 
-/** Zoom der ganzen Szene, damit Spieler und Fluegel in den Container (CSS-Pixel) passen; nie groesser als 1 */
-export function fitWingZoom(data: WingModelData, layout: WingLayout, width: number, height: number): number {
+/** Ausdehnung von Spieler und Fluegeln um die Szenenmitte in CSS-Pixeln (ohne Zoom): halbe Breite, nach oben, nach unten */
+export function wingExtent(data: WingModelData, layout: WingLayout): { needX: number; up: number; down: number } {
   const { unit: u } = layout;
   const m = wingMount(layout, false);
   const { min, max } = data.bounds;
@@ -65,6 +67,12 @@ export function fitWingZoom(data: WingModelData, layout: WingLayout, width: numb
   // Blockbench y (hoch) -> Szene y = (rootY - y) * unit (nach unten); der Spieler selbst ist 16 Pixel ueber/unter der Mitte
   const up = Math.max(16 * u, (max[1] - m.rootY) * u);
   const down = Math.max(16 * u, (m.rootY - min[1]) * u);
+  return { needX, up, down };
+}
+
+/** Zoom der ganzen Szene, damit Spieler und Fluegel in den Container (CSS-Pixel) passen; nie groesser als 1 */
+export function fitWingZoom(data: WingModelData, layout: WingLayout, width: number, height: number): number {
+  const { needX, up, down } = wingExtent(data, layout);
   const k = Math.min(
     (width / 2) / needX,
     (height * layout.originY) / up,
@@ -275,7 +283,7 @@ export class WingRenderer {
     gl.viewport(0, 0, pw, ph);
 
     // Kamera wie CSS: perspective(d) um die Containermitte, Szenenmitte bei originY, transform: scale3d rotateX rotateY
-    const d = L.perspective, oy = (L.originY - 0.5) * ch;
+    const d = L.perspective, oy = ((f.originY ?? L.originY) - 0.5) * ch;
     const A = (FAR + NEAR) / (FAR - NEAR), B = (-2 * FAR * NEAR) / (FAR - NEAR);
     const p = this.proj;
     p.fill(0);

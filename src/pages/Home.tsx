@@ -99,8 +99,8 @@ export function Home() {
         {/* Spieler mit Namensschild */}
         <div className="absolute inset-x-0 top-6 flex justify-center" style={{ height: playerH }}>
           <div className="relative h-full w-full max-w-[560px]">
-            <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ bottom: playerH * 0.08, width: 210, height: 30 }} />
-            <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare spin startAngle={24} />
+            {/* mit Fluegeln bleiben oben die Kennzahlen und unten das Namensschild frei */}
+            <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={24} reserve={{ top: 66, bottom: 30 }} />
           </div>
         </div>
         {/* Namensschild ueber dem Start-Knopf */}
