@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Beim Zoomen: das Mausrad veraendert die Zoomstufe statt die Schnellleiste, die Maus dreht entsprechend feiner. */
+/** Mausrad fuer Zoom und Mouse Tweaks; beim Zoomen dreht die Maus entsprechend feiner. */
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void deucore$zoomScroll(long window, double x, double y, CallbackInfo ci) {
-        if (Zoom.scroll(y)) ci.cancel();
+        if (Zoom.scroll(y) || eu.deusmp.deucore.MouseTweaks.scroll(y)) ci.cancel();
     }
 
     @ModifyArg(method = "turnPlayer", index = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))

@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 57" width="150" height="57">
   <!-- Header image of the setup installer (top right of the inner pages) -->
   <defs>
-    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d4ffe4"/>
-      <stop offset="0.45" stop-color="#2eff7a"/>
-      <stop offset="1" stop-color="#0f6b34"/>
+    <linearGradient id="mark" x1="150" y1="110" x2="360" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4ffda"/>
+      <stop offset="0.42" stop-color="#2eff7a"/>
+      <stop offset="1" stop-color="#12ad50"/>
     </linearGradient>
   </defs>
   <rect width="150" height="57" fill="#1e1f22"/>
-  <g transform="translate(6,6) scale(0.09)">
-    <polygon points="256,62 424,232 256,446 88,232" fill="url(#accent)"/>
-    <polygon points="256,128 362,234 256,374 150,234" fill="#1fd35f"/>
+  <g transform="translate(29 28.5) scale(0.12) translate(-264 -256)">
+    <path fill="url(#mark)" fill-rule="evenodd" d="M148 108 H258 C346 108 406 170 406 256 C406 342 346 404 258 404 H148 Q122 404 122 378 V134 Q122 108 148 108 Z M196 180 Q188 180 188 188 V324 Q188 332 196 332 H256 C305 332 338 301 338 256 C338 211 305 180 256 180 Z"/>
+    <path fill="#d9ffe8" stroke="#d9ffe8" stroke-width="12" stroke-linejoin="round" d="M257 215 L290 256 L257 297 L224 256 Z"/>
   </g>
   <text x="52" y="33" font-family="Segoe UI" font-weight="bold" font-size="13" letter-spacing="1.5" fill="#e8e9ec">DEUCLIENT</text>
 </svg>

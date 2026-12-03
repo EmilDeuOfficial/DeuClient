@@ -152,6 +152,8 @@ public final class Features {
     /** Baut die Liste aller Funktionen (Glass-Mods nur, wenn installiert) */
     public static List<Feature> all(Function<Screen, Screen> cosmeticsScreen) {
         List<Feature> list = new ArrayList<>();
+        list.add(new Feature("darkmode", "Dark Mode", "Inventar, Kisten, andere Behälter und die Schnellleiste im dunklen Design des DeuClients, mit runden Ecken und deiner Themefarbe.",
+                Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(), null));
         // ---- Client
         list.add(new Feature("f3name", "F3-Name", "Zeigt \"DeuClient\" und deinen Spielernamen oben im F3-Bildschirm.",
                 Category.CLIENT, "mod_info", true, bool("f3Name"), setBool("f3Name", false), List.of(), null));
@@ -197,6 +199,34 @@ public final class Features {
                 cycle("Tiefer", "lowShieldLevel", LowView.NAMES)), null));
         list.add(new Feature("tabping", "Tab-Ping", "Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.",
                 Category.CLIENT, "mod_tablist", true, bool("tabPing"), setBool("tabPing", false), List.of(), null));
+        list.add(new Feature("lightoverlay", "Light Overlay", "Kreuze am Boden zeigen, wo Monster spawnen: Rot immer, Gelb nur nachts, Grün nie. Die Taste schaltet im Spiel um.",
+                Category.CLIENT, "mod_light", true, bool("lightOverlay"), setBool("lightOverlay", false), List.of(
+                cycle("Reichweite", "lightRadius", LightOverlay.RADIUS_NAMES),
+                toggle("Sichere Flächen grün zeigen", "lightSafe"),
+                key("Taste", "lightKey", LightOverlay.KEYS, LightOverlay.KEY_NAMES)), null));
+        list.add(new Feature("mousetweaks", "Mouse Tweaks", "Im Inventar: mit rechter Taste ziehen verteilt einzeln, mit linker Taste ziehen sammelt oder verschiebt, das Mausrad bewegt einzelne Gegenstände."
+                + (MouseTweaks.REPLACED ? Tr.REPLACED : ""),
+                Category.CLIENT, "mod_mouse", true, bool("mouseTweaks"), setBool("mouseTweaks", false), List.of(
+                toggle("Rechte Taste ziehen: je eins ablegen", "mtRight"),
+                toggle("Linke Taste ziehen: einsammeln", "mtLeft"),
+                toggle("Shift und ziehen: verschieben", "mtShift"),
+                toggle("Mausrad bewegt Gegenstände", "mtWheel"),
+                cycle("Mausrad-Richtung", "mtDirection", MouseTweaks.DIRECTION),
+                cycle("Holen aus dem Inventar", "mtOrder", MouseTweaks.SEARCH_ORDER),
+                cycle("Menge je Raste", "mtScaling", MouseTweaks.SCALING)), null));
+        list.add(new Feature("invtweaks", "Inventory Tweaks", "Füllt die Hand aus dem Inventar nach, wenn Blöcke, Essen oder ein Werkzeug aufgebraucht sind. Sortiert Inventar und Behälter per Knopf oder mittlerer Maustaste."
+                + (InventoryTweaks.REPLACED ? Tr.REPLACED : ""),
+                Category.CLIENT, "mod_restock", true, bool("invTweaks"), setBool("invTweaks", false), List.of(
+                toggle("Hand nachfüllen", "invRefill").in("Nachfüllen"),
+                toggle("Blöcke und Gegenstände", "invStacks").in("Nachfüllen"),
+                toggle("Essen und Tränke", "invFood").in("Nachfüllen"),
+                toggle("Zerbrochenes Werkzeug", "invTools").in("Nachfüllen"),
+                toggle("Sonst anderes Essen nehmen", "invAnyFood").in("Nachfüllen"),
+                cycle("Sortieren nach", "invSortBy", InventoryTweaks.SORT_BY).in("Sortieren"),
+                toggle("Reihenfolge umkehren", "invSortReverse").in("Sortieren"),
+                toggle("Sortier-Knöpfe anzeigen", "invButtons").in("Sortieren"),
+                toggle("Mit mittlerer Maustaste sortieren", "invSort").in("Sortieren"),
+                cycle("Anordnung der mittleren Taste", "invSortLayout", InventoryTweaks.LAYOUTS).in("Sortieren")), null));
         list.add(new Feature("itemphysics", "Item Physics", "Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.",
                 Category.CLIENT, "mod_item", true, bool("itemPhysics"), setBool("itemPhysics", false), List.of(
                 cycle("Drehung in der Luft", "itemPhysicsSpeed", ItemPhysics.SPEED_NAMES),

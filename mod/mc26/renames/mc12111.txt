@@ -9,6 +9,10 @@ getOverworldClockTime() => getDayTime()
 g.item( => g.renderItem(
 g.entity( => g.submitEntityRenderState(
 
+# Inventar-Klicks
+handleContainerInput( => handleInventoryMouseClick(
+ContainerInput => ClickType
+
 # Zeichnen
 .centeredText( => .drawCenteredString(
 g.text( => g.drawString(

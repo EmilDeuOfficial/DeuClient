@@ -14,3 +14,6 @@ MobEffects.JUMP_BOOST => MobEffects.JUMP
 
 # Item Physics: bis 1.21.4 hat renderMultipleFromCount keine Box
 Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V => Lnet/minecraft/util/RandomSource;)V
+
+# Gewaehlter Platz der Schnellleiste
+getInventory().getSelectedSlot() => getInventory().selected

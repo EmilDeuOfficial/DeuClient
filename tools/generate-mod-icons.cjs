@@ -9,7 +9,7 @@ const { PNG } = require('pngjs');
 
 const img = path.resolve(__dirname, '..', 'img');
 const out = path.resolve(__dirname, '..', 'mod', 'mc26', 'src', 'main', 'resources', 'assets', 'deucore', 'textures', 'gui', 'icons_hd');
-const NAMES = ['armor', 'call', 'cape', 'color-palette', 'compass', 'crosshair', 'eye', 'fire', 'fog', 'fps', 'hangup', 'headphones', 'headphones-off', 'info', 'item', 'keyboard', 'mic', 'mic-off', 'volume', 'location', 'online', 'ping', 'shield', 'speed', 'sun', 'tablist', 'tag', 'time', 'wings', 'zoom'];
+const NAMES = ['armor', 'call', 'cape', 'color-palette', 'compass', 'crosshair', 'darkmode', 'eye', 'fire', 'fog', 'fps', 'hangup', 'headphones', 'headphones-off', 'info', 'item', 'keyboard', 'light', 'mic', 'mic-off', 'volume', 'location', 'mouse', 'online', 'ping', 'restock', 'shield', 'speed', 'sun', 'tablist', 'tag', 'time', 'wings', 'zoom'];
 
 /** img/wing.svg zeigt nur einen Fluegel: das Icon "wings" setzt ihn und sein Spiegelbild nebeneinander */
 function source(name) {

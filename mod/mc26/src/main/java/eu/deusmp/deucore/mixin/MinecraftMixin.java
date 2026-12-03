@@ -2,6 +2,7 @@ package eu.deusmp.deucore.mixin;
 
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuCore;
+import eu.deusmp.deucore.InventoryTweaks;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.main.GameConfig;
@@ -24,6 +25,16 @@ public abstract class MinecraftMixin {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void deucore$icon(GameConfig config, CallbackInfo ci) {
         DeuCore.applyWindowIcon(((Minecraft) (Object) this).getWindow());
+    }
+
+    @Inject(method = "startUseItem", at = @At("HEAD"))
+    private void deucore$use(CallbackInfo ci) {
+        InventoryTweaks.noteAction();
+    }
+
+    @Inject(method = "startAttack", at = @At("HEAD"))
+    private void deucore$attack(CallbackInfoReturnable<Boolean> cir) {
+        InventoryTweaks.noteAction();
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

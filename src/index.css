@@ -100,16 +100,6 @@ body,
   }
 
   /* Buehne der Startseite: Lichtschein und Rasterboden in der Themefarbe (statisch, sehr dezent) */
-  /* Pixel-Text als Maske (Minecraft-Schrift): scharf vergroessert */
-  .mc-text {
-    width: 408px;
-    height: 64px;
-    image-rendering: pixelated;
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
   .stage {
     background: linear-gradient(180deg, rgb(var(--c-accent-700) / 0.10), rgba(0, 0, 0, 0.35));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -16px rgba(0, 0, 0, 0.7);

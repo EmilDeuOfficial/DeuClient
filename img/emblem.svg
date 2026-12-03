@@ -1,46 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- DeuClient-Emblem: gruener Edelstein mit gruenem Kern und funkelndem Stern (✦) -->
+  <!-- DeuClient-Emblem: gruenes D mit Edelstein in der Mitte, ohne Hintergrund. Der dunkle Rand haelt es auch auf hellem Grund lesbar. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#112f1d"/>
-      <stop offset="0.55" stop-color="#0c2016"/>
-      <stop offset="1" stop-color="#050706"/>
+    <linearGradient id="mark" x1="150" y1="110" x2="360" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4ffda"/>
+      <stop offset="0.42" stop-color="#2eff7a"/>
+      <stop offset="1" stop-color="#12ad50"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5">
-      <stop offset="0" stop-color="#2eff7a" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#2eff7a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d4ffe4"/>
-      <stop offset="0.45" stop-color="#2eff7a"/>
-      <stop offset="1" stop-color="#0f6b34"/>
-    </linearGradient>
-    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9fffc0"/>
-      <stop offset="1" stop-color="#0f6b34"/>
-    </linearGradient>
-    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6bff9e"/>
-      <stop offset="0.5" stop-color="#1fd35f"/>
-      <stop offset="1" stop-color="#0b2014"/>
-    </linearGradient>
-    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#9fffc0"/>
+    <!-- Edelstein: oben heller als unten, kraeftig genug auch auf hellem Grund -->
+    <linearGradient id="gem" x1="0" y1="209" x2="0" y2="303" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e2ffee"/>
+      <stop offset="0.5" stop-color="#9dffc1"/>
+      <stop offset="0.5" stop-color="#4cf58c"/>
+      <stop offset="1" stop-color="#1fcf64"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="#2eff7a" stroke-opacity="0.55" stroke-width="6"/>
-  <circle cx="256" cy="240" r="230" fill="url(#glow)"/>
-  <!-- Edelstein-Außenform -->
-  <polygon points="256,62 424,232 256,446 88,232" fill="url(#gold)"/>
-  <polygon points="256,62 424,232 256,232" fill="url(#goldSide)" opacity="0.55"/>
-  <polygon points="88,232 256,446 256,232" fill="#0f7a35" opacity="0.25"/>
-  <!-- violetter Kern -->
-  <polygon points="256,128 362,234 256,374 150,234" fill="url(#core)"/>
-  <polygon points="256,128 362,234 256,234" fill="#ffffff" opacity="0.12"/>
-  <!-- Stern ✦ -->
-  <path d="M256 168 Q263 222 316 234 Q263 246 256 302 Q249 246 196 234 Q249 222 256 168 Z" fill="url(#star)"/>
-  <circle cx="352" cy="128" r="9" fill="#d4ffe4"/>
-  <circle cx="150" cy="370" r="6" fill="#d4ffe4" opacity="0.8"/>
+  <g transform="translate(256 256) scale(1.5) translate(-264 -256)">
+    <!-- Rand: liegt hinter den Flaechen, sichtbar bleibt die aeussere Haelfte -->
+    <g fill="none" stroke="#06301a" stroke-linejoin="round">
+      <path stroke-width="16" d="M148 108 H258 C346 108 406 170 406 256 C406 342 346 404 258 404 H148 Q122 404 122 378 V134 Q122 108 148 108 Z M196 180 Q188 180 188 188 V324 Q188 332 196 332 H256 C305 332 338 301 338 256 C338 211 305 180 256 180 Z"/>
+      <path stroke-width="28" d="M257 215 L290 256 L257 297 L224 256 Z"/>
+    </g>
+    <path fill="url(#mark)" fill-rule="evenodd" d="M148 108 H258 C346 108 406 170 406 256 C406 342 346 404 258 404 H148 Q122 404 122 378 V134 Q122 108 148 108 Z M196 180 Q188 180 188 188 V324 Q188 332 196 332 H256 C305 332 338 301 338 256 C338 211 305 180 256 180 Z"/>
+    <path fill="url(#gem)" stroke="url(#gem)" stroke-width="12" stroke-linejoin="round" d="M257 215 L290 256 L257 297 L224 256 Z"/>
+  </g>
 </svg>

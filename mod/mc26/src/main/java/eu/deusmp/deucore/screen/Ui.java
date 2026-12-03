@@ -99,7 +99,10 @@ public final class Ui {
 
     /** Kartentitel: etwas groesser und in normaler Staerke, besser lesbar als die fette kleine Schrift */
     public static MutableComponent heading(String s) {
-        int q = guiQuarter();
+        return heading(s, guiQuarter());
+    }
+
+    private static MutableComponent heading(String s, int q) {
         if (TITLE_STYLES[q] == null) {
             TITLE_STYLES[q] = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(DeuCore.MOD_ID, "ui_title_x" + q)));
         }
@@ -297,6 +300,30 @@ public final class Ui {
 
     public static void headingText(GuiGraphicsExtractor g, String s, int x, int y, int color) {
         g.text(font(), heading(s), x, y, color, false);
+    }
+
+    /** Kartentitel in hoechstens maxW: passt er nicht, etwas kleiner (mit passender Schriftaufloesung), erst dann gekuerzt */
+    public static void headingFit(GuiGraphicsExtractor g, String s, int x, int y, int maxW, int color) {
+        s = Tr.t(s);
+        if (headingWidth(s) <= maxW) {
+            headingText(g, s, x, y, color);
+            return;
+        }
+        int full = guiQuarter();
+        int smallest = Math.max(MIN_Q, (full * 3 + 3) / 4);
+        int q = full - 1;
+        while (q > smallest && font().width(heading(s, q)) * q > maxW * full) q--;
+        q = Math.max(q, smallest);
+        float k = q / (float) full;
+        if (font().width(heading(s, q)) * k > maxW) {
+            while (s.length() > 1 && font().width(heading(s + "…", q)) * k > maxW) s = s.substring(0, s.length() - 1);
+            s = s + "…";
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(x, y + (1 - k) * 5);
+        g.pose().scale(k, k);
+        g.text(font(), heading(s, q), 0, 0, color, false);
+        g.pose().popMatrix();
     }
 
     public static void centered(GuiGraphicsExtractor g, String s, int cx, int y, int color) {

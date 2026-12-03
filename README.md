@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.2.3-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.3-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -37,6 +37,10 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Low Fire** and **Low Shield**: fire and shield further down in first person
 - Recipe book, experience bar and level number in the client design
 - **Item Physics**: dropped items lie on the ground (flat items lie flat, blocks stand still) and tumble in air and water; switch and spin speed in the mod menu
+- **Dark mode** (on by default): inventory, chests, other containers and the hotbar in the dark DeuClient design with round corners and your theme color; switch it off in the mod menu
+- **Light overlay** (key **F7**): crosses on the floor show where monsters can spawn (red: any time, yellow: at night, green: never)
+- **Mouse Tweaks**: drag with the right button to place single items, drag with the left button to collect or move stacks, move single items with the mouse wheel (behaves like the mod of the same name by YaLTeR, own implementation)
+- **Inventory Tweaks**: refills your hand when blocks, food or a tool run out, and sorts inventories and chests with sort buttons or the middle mouse button (by category, name, amount or ID; continuous, in rows or in columns)
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
   - Discord asks for permission only when you press **Sign in** in the Discord window (Ctrl+Y), once for all modpacks; never automatically at game start
 - **Scout**: summary card next to another player's inventory when a server lets you open it (for example `/invsee`)

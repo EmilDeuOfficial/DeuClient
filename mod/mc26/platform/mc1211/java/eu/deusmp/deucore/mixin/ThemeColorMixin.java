@@ -31,6 +31,6 @@ public abstract class ThemeColorMixin {
 
     @ModifyVariable(method = {TEXT, PLAIN}, at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int deucore$textColor(int color) {
-        return Theme.c(color);
+        return eu.deusmp.deucore.DarkMode.text(Theme.c(color));
     }
 }

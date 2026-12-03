@@ -9,22 +9,17 @@
       <stop offset="0" stop-color="#2eff7a" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#2eff7a" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d4ffe4"/>
-      <stop offset="0.45" stop-color="#2eff7a"/>
-      <stop offset="1" stop-color="#0f6b34"/>
-    </linearGradient>
-    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6bff9e"/>
-      <stop offset="1" stop-color="#1e1f22"/>
+    <linearGradient id="mark" x1="150" y1="110" x2="360" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4ffda"/>
+      <stop offset="0.42" stop-color="#2eff7a"/>
+      <stop offset="1" stop-color="#12ad50"/>
     </linearGradient>
   </defs>
   <rect width="164" height="314" fill="url(#bg)"/>
   <rect width="164" height="314" fill="url(#glow)"/>
-  <g transform="translate(-8,22) scale(0.35)">
-    <polygon points="256,62 424,232 256,446 88,232" fill="url(#gold)"/>
-    <polygon points="256,128 362,234 256,374 150,234" fill="url(#core)"/>
-    <path d="M256 168 Q263 222 316 234 Q263 246 256 302 Q249 246 196 234 Q249 222 256 168 Z" fill="#e6fff0"/>
+  <g transform="translate(82 112) scale(0.34) translate(-264 -256)">
+    <path fill="url(#mark)" fill-rule="evenodd" d="M148 108 H258 C346 108 406 170 406 256 C406 342 346 404 258 404 H148 Q122 404 122 378 V134 Q122 108 148 108 Z M196 180 Q188 180 188 188 V324 Q188 332 196 332 H256 C305 332 338 301 338 256 C338 211 305 180 256 180 Z"/>
+    <path fill="#d9ffe8" stroke="#d9ffe8" stroke-width="12" stroke-linejoin="round" d="M257 215 L290 256 L257 297 L224 256 Z"/>
   </g>
   <text x="82" y="214" text-anchor="middle" font-family="Segoe UI" font-weight="bold" font-size="20" letter-spacing="2" fill="#e8e9ec">DEUCLIENT</text>
   <rect x="42" y="232" width="80" height="2" rx="1" fill="#2eff7a" opacity="0.6"/>

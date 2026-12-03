@@ -20,6 +20,9 @@ public final class Tr {
     private static final Pattern RULE_HOTKEY = Pattern.compile("(.*) Taste: (.*)");
     private static final Pattern RULE_VERSION = Pattern.compile("DeuClient (.*) · Rechts-Shift: Mod-Menü");
 
+    /** Zusatz an Beschreibungen, wenn eine andere Mod die Funktion schon uebernimmt */
+    static final String REPLACED = " Aus, weil dafür schon eine andere Mod installiert ist.";
+
     private static void p(String de, String en) {
         EN.put(de, en);
     }
@@ -156,6 +159,18 @@ public final class Tr {
         p("Tiefer", "Lower"); p("Etwas", "A little"); p("Mittel", "Medium"); p("Stark", "A lot");
         p("Online-Sync", "Online sync"); p("Du und andere DeuClient-Spieler seht gegenseitig Icon, Flügel und Capes. Dafür merkt sich der DeuClient-Dienst deine Spieler-ID und Auswahl.", "You and other DeuClient players see each other's icon, wings and capes. For this the DeuClient service remembers your player ID and selection.");
         p("Tab-Ping", "Tab ping"); p("Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.", "Shows every player's ping as a number in the player list.");
+        p("Light Overlay", "Light overlay"); p("Kreuze am Boden zeigen, wo Monster spawnen: Rot immer, Gelb nur nachts, Grün nie. Die Taste schaltet im Spiel um.", "Crosses on the ground show where monsters spawn: red any time, yellow only at night, green never. The key toggles it in game.");
+        p("Reichweite", "Range"); p("8 Blöcke", "8 blocks"); p("16 Blöcke", "16 blocks"); p("24 Blöcke", "24 blocks"); p("32 Blöcke", "32 blocks"); p("Sichere Flächen grün zeigen", "Show safe spots in green");
+        p("Mouse Tweaks", "Mouse Tweaks"); p("Im Inventar: mit rechter Taste ziehen verteilt einzeln, mit linker Taste ziehen sammelt oder verschiebt, das Mausrad bewegt einzelne Gegenstände.", "In inventories: dragging with the right button places single items, dragging with the left button collects or moves, the mouse wheel moves single items.");
+        p("Rechte Taste ziehen: je eins ablegen", "Right drag: place one each"); p("Linke Taste ziehen: einsammeln", "Left drag: collect"); p("Shift und ziehen: verschieben", "Shift drag: move"); p("Mausrad bewegt Gegenstände", "Mouse wheel moves items");
+        p("Mausrad-Richtung", "Wheel direction"); p("Umgekehrt", "Inverted"); p("Nach Lage", "Position aware"); p("Holen aus dem Inventar", "Take from the inventory"); p("Von vorne", "From the start"); p("Von hinten", "From the end");
+        p("Menge je Raste", "Amount per notch"); p("Wie das Mausrad", "Like the wheel"); p("Immer eins", "Always one");
+        p("Inventory Tweaks", "Inventory Tweaks"); p("Füllt die Hand aus dem Inventar nach, wenn Blöcke, Essen oder ein Werkzeug aufgebraucht sind. Sortiert Inventar und Behälter per Knopf oder mittlerer Maustaste.", "Refills your hand from the inventory when blocks, food or a tool run out. Sorts inventory and containers with a button or the middle mouse button.");
+        p("Hand nachfüllen", "Refill the hand"); p("Blöcke und Gegenstände", "Blocks and items"); p("Essen und Tränke", "Food and potions"); p("Zerbrochenes Werkzeug", "Broken tools"); p("Sonst anderes Essen nehmen", "Otherwise take other food"); p("Mit mittlerer Maustaste sortieren", "Sort with the middle mouse button");
+        p("Nachfüllen", "Refill"); p("Sortieren", "Sort"); p("Sortieren nach", "Sort by"); p("Kategorie", "Category"); p("Name", "Name"); p("Menge", "Amount"); p("ID", "ID");
+        p("Reihenfolge umkehren", "Reverse order"); p("Sortier-Knöpfe anzeigen", "Show sort buttons"); p("Anordnung der mittleren Taste", "Middle button layout");
+        p("Fortlaufend", "Continuous"); p("In Reihen", "In rows"); p("In Spalten", "In columns"); p("In Reihen sortieren", "Sort in rows"); p("In Spalten sortieren", "Sort in columns");
+        p("Dark Mode", "Dark mode"); p("Inventar, Kisten, andere Behälter und die Schnellleiste im dunklen Design des DeuClients, mit runden Ecken und deiner Themefarbe.", "Inventory, chests, other containers and the hotbar in the dark DeuClient design, with round corners and your theme color.");
         p("Item Physics", "Item Physics"); p("Gegenstände auf dem Boden liegen realistisch: flache Items legen sich hin, Blöcke stehen ruhig, in der Luft und im Wasser taumeln sie.", "Dropped items lie on the ground: flat items lie flat, blocks stand still, in air and water they tumble.");
         p("Drehung in der Luft", "Spin in the air"); p("Flache Items liegen flach", "Flat items lie flat"); p("Langsam", "Slow"); p("Normal", "Normal"); p("Schnell", "Fast");
         p("Kreuz", "Cross"); p("Punkt", "Dot"); p("Kreuz + Punkt", "Cross + dot"); p("Kreis", "Circle"); p("Pfeil", "Arrow");
@@ -236,6 +251,7 @@ public final class Tr {
         if (m.matches()) return "visible · " + m.group(1) + " online";
         m = RULE_VERSION.matcher(de);
         if (m.matches()) return "DeuClient " + m.group(1) + " · Right Shift: Mod menu";
+        if (de.endsWith(REPLACED)) return t(de.substring(0, de.length() - REPLACED.length())) + " Off because another mod for this is already installed.";
         m = RULE_HOTKEY.matcher(de);
         if (m.matches()) return t(m.group(1)) + " Key: " + m.group(2).replace("Strg", "Ctrl");
         return de;

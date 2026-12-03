@@ -53,10 +53,29 @@ public final class Theme {
         }
     }
 
+    private static final java.util.Map<String, Boolean> OWN = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** true: die Minecraft-Textur wird vom DeuClient ersetzt (nur diese werden umgefaerbt, nicht das Server-Platzhalterbild) */
     public static boolean ownTexture(String namespace, String path) {
+        // im JAR der Mod suchen: ueber den Klassenpfad faende man auch die Grafiken von Minecraft selbst
         return namespace.equals("minecraft") && path.startsWith("textures/gui/")
-                && Theme.class.getResource("/assets/minecraft/" + path) != null;
+                && OWN.computeIfAbsent(path, p -> net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("deucore")
+                        .flatMap(mod -> mod.findPath("assets/minecraft/" + p)).isPresent());
+    }
+
+    /** true: dieses Bild der Oberflaeche wird beim Laden veraendert (eigene Textur oder Dark Mode) */
+    public static boolean wants(String namespace, String path) {
+        return ownTexture(namespace, path) || DarkMode.applies(namespace, path);
+    }
+
+    /**
+     * Ein geladenes Bild: eigene Texturen in die Themefarbe, Inventar, Behaelter und Schnellleiste im Dark Mode.
+     * @return das zu verwendende Bild; ist es ein anderes, muss der Aufrufer das alte schliessen
+     */
+    public static NativeImage loaded(String namespace, String path, NativeImage img) {
+        if (ownTexture(namespace, path)) recolor(img);
+        else if (DarkMode.applies(namespace, path)) return DarkMode.recolor(img, path);
+        return img;
     }
 
     private static int launcherColor() {

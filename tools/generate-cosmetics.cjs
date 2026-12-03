@@ -107,13 +107,8 @@ capes.build();
 for (const [id, design] of Object.entries(capes.CAPES)) index.capes.push({ id, name: design.name });
 // Flügel-Texturen erzeugt generate-ingame-ui.cjs (zweistufige Galaxie-Flügel)
 for (const [id, w] of Object.entries(WINGS)) index.wings.push({ id, name: w.name });
-// Namensicon = das neue DeuClient-Emblem (hochaufloesend, wird im Spiel auf Textgroesse skaliert)
-// nur der Smaragd: Kachel-Hintergrund, Rahmen und Schein werden entfernt, Ausschnitt auf den Stein
-const EMBLEM_SVG = fs
-  .readFileSync(path.resolve(__dirname, '..', 'img', 'emblem.svg'), 'utf8')
-  .replace(/<rect[^>]*rx="112"[^>]*\/>\s*/g, '')
-  .replace(/<circle cx="256" cy="240" r="230"[^>]*\/>\s*/, '')
-  .replace('viewBox="0 0 512 512"', 'viewBox="46 44 420 420"');
+// Namensicon = das DeuClient-Emblem (hochaufloesend, wird im Spiel auf Textgroesse skaliert), auf das D zugeschnitten
+const EMBLEM_SVG = fs.readFileSync(path.resolve(__dirname, '..', 'img', 'emblem.svg'), 'utf8');
 write('textures/font/logo.png', cropToAlpha(pngSmooth(EMBLEM_SVG, 128), 7, 6));
 write(
   'font/logo.json',

@@ -80,6 +80,47 @@ public class DeuConfig {
     /** Flache Items (Schwerter, Kohle, ...) legen sich auf den Boden */
     public boolean itemPhysicsFlat = true;
 
+    /** Mouse Tweaks: Ziehen und Mausrad im Inventar */
+    public boolean mouseTweaks = true;
+    public boolean mtRight = true;
+    public boolean mtLeft = true;
+    public boolean mtShift = true;
+    public boolean mtWheel = true;
+    /** Beim Holen mit dem Mausrad: 0 = von vorne suchen, 1 = von hinten */
+    public int mtOrder = 1;
+    /** Mausrad-Richtung: 0 = normal, 1 = umgekehrt, 2 = nach Lage des anderen Inventars */
+    public int mtDirection = 0;
+    /** 0 = Schritte wie das Mausrad, 1 = immer ein Gegenstand */
+    public int mtScaling = 0;
+
+    /** Inventar und Behaelter im dunklen Design des Clients */
+    public boolean darkMode = true;
+    /** Inventory Tweaks: Hand nachfuellen und sortieren */
+    public boolean invTweaks = true;
+    public boolean invRefill = true;
+    public boolean invStacks = true;
+    public boolean invFood = true;
+    public boolean invTools = true;
+    /** Ist das gleiche Essen aus: anderes nehmen */
+    public boolean invAnyFood = false;
+    /** mit der mittleren Maustaste sortieren */
+    public boolean invSort = true;
+    /** Sortier-Knoepfe an Inventar und Behaeltern */
+    public boolean invButtons = true;
+    /** Sortieren nach: siehe InventoryTweaks.SORT_BY */
+    public int invSortBy = 0;
+    public boolean invSortReverse = false;
+    /** Anordnung bei der mittleren Taste: siehe InventoryTweaks.LAYOUTS */
+    public int invSortLayout = 0;
+
+    /** Light Overlay: zeigt, wo Monster spawnen koennen */
+    public boolean lightOverlay = false;
+    public int lightKey = InputConstants.KEY_F7;
+    /** Reichweite, siehe LightOverlay.RADIUS_NAMES */
+    public int lightRadius = 1;
+    /** auch sichere Flaechen (gruen) zeigen */
+    public boolean lightSafe = true;
+
     // ---- Cosmetics (für andere Deu-Spieler sichtbar, siehe OnlineCosmetics und DeuNetwork)
     /** Logo, Fluegel und Capes ueber den Online-Dienst teilen und sehen */
     public boolean onlineCosmetics = true;

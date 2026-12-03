@@ -279,7 +279,7 @@ public class DeuModMenuScreen extends Screen {
             boolean on = !f.hasToggle() || f.isOn().getAsBoolean();
             DeuRender.roundRect(g, x, y, cw, cardH(), 5, hover ? Ui.CARD_HOVER : Ui.CARD);
             // Name oben links, Icon in der Mitte
-            Ui.headingText(g, ellipsizeHeading(f.name(), cw - in - 22), x + in + 1, y + 5, on ? 0xFFFFFFFF : 0xFFB4B9C2);
+            Ui.headingFit(g, f.name(), x + in + 1, y + 5, cw - in - 19, on ? 0xFFFFFFFF : 0xFFB4B9C2);
             int areaTop = y + 17, areaBottom = y + cardH() - bh - in - 2;
             int is = Math.max(10, Math.min(compact() ? 22 : 30, areaBottom - areaTop - 4));
             Ui.iconCentered(g, f.icon(), x + cw / 2, (areaTop + areaBottom) / 2, is, on ? 0xFFFFFFFF : 0xFF62666E);
@@ -293,13 +293,6 @@ public class DeuModMenuScreen extends Screen {
             int barY = gridTop() + (trackH - barH) * scrollRow / Math.max(1, rows - rows());
             DeuRender.roundRect(g, panelX() + panelW() - pad() / 2 - 2, barY, 2, barH, 1, 0x55FFFFFF);
         }
-    }
-
-    private static String ellipsizeHeading(String s, int maxW) {
-        s = Tr.t(s);
-        if (Ui.headingWidth(s) <= maxW) return s;
-        while (s.length() > 1 && Ui.headingWidth(s + "…") > maxW) s = s.substring(0, s.length() - 1);
-        return s + "…";
     }
 
     /* ================= Tab: Kosmetik ================= */
