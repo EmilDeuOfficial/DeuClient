@@ -49,10 +49,16 @@ dependencies {
     add mod, "net.fabricmc.fabric-api:fabric-api:${conf.getProperty('fabric_api_version')}"
 }
 
+// JVM-Optionen, die Launcher aus Mojangs Versions-JSON uebernehmen, Loom beim Test-Start aber nicht
+def gameJvmArgs = list('jvm_args', ' ')
+
 // Jede Version hat ihren eigenen Ordner fuer den Entwicklungs-Client
 loom {
     runs {
-        configureEach { runDir testRun ? "run/${testRun}" : target == '26.3' ? 'run' : "run/${target}" }
+        configureEach {
+            runDir testRun ? "run/${testRun}" : target == '26.3' ? 'run' : "run/${target}"
+            gameJvmArgs.each { vmArg it }
+        }
     }
 }
 
@@ -118,6 +124,7 @@ dependencies {
 }
 tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     runDir = layout.projectDirectory.dir("run/prod-${testRun ?: target}")
+    jvmArgs.addAll(gameJvmArgs)
     // -PprodJar=<pfad>: ein schon gebautes JAR pruefen, z. B. das 26.1-JAR auf 26.1.1
     def prodJar = providers.gradleProperty("prodJar").getOrNull()
     if (prodJar) mods.setFrom(file(prodJar), configurations.productionRuntimeMods)
