@@ -7,7 +7,7 @@ export function TitleBar({ title = 'DeuClient', subtitle }: { title?: string; su
   return (
     <header className="drag relative z-50 flex h-10 shrink-0 items-center justify-between border-b border-white/[0.06] bg-ink-950/70 pl-3">
       <div className="flex items-center gap-2.5">
-        <img src={emblem} alt="" className="h-6 w-6" draggable={false} />
+        <img src={emblem} alt="" className="h-6 w-6 rounded-[5px]" draggable={false} />
         <span className="font-display text-[13px] font-bold tracking-[0.18em] text-accent-gradient">{title.toUpperCase()}</span>
         {subtitle && <span className="text-xs text-ink-200/50">· {subtitle}</span>}
       </div>

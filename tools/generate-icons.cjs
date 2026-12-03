@@ -6,9 +6,36 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { Resvg } = require('@resvg/resvg-js');
+const { PNG } = require('pngjs');
 const pngToIco = require('png-to-ico').default ?? require('png-to-ico');
 
 const root = path.resolve(__dirname, '..');
+
+/** Skaliert das Pixel-Emblem (img/emblem-tile.png): hoch = scharf (nearest), runter = gemittelt */
+function scaleEmblem(size) {
+  const src = PNG.sync.read(fs.readFileSync(path.join(root, 'img', 'emblem-tile.png')));
+  const out = new PNG({ width: size, height: size });
+  const k = src.width / size;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      if (k <= 1) {
+        const i = (Math.min(src.height - 1, Math.floor(y * k)) * src.width + Math.min(src.width - 1, Math.floor(x * k))) * 4;
+        for (let c = 0; c < 4; c++) out.data[o + c] = src.data[i + c];
+      } else {
+        const x0 = Math.floor(x * k), x1 = Math.max(x0 + 1, Math.floor((x + 1) * k)), y0 = Math.floor(y * k), y1 = Math.max(y0 + 1, Math.floor((y + 1) * k));
+        let r = 0, g = 0, b = 0, a = 0, n = 0;
+        for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * src.width + xx) * 4;
+          const al = src.data[i + 3];
+          r += src.data[i] * al; g += src.data[i + 1] * al; b += src.data[i + 2] * al; a += al; n++;
+        }
+        out.data[o] = a ? r / a : 0; out.data[o + 1] = a ? g / a : 0; out.data[o + 2] = a ? b / a : 0; out.data[o + 3] = a / n;
+      }
+    }
+  }
+  return PNG.sync.write(out);
+}
 
 function render(svgFile, width) {
   const svg = fs.readFileSync(path.join(root, 'img', svgFile), 'utf8');
@@ -56,12 +83,12 @@ function write(file, buf) {
 
 (async () => {
   console.log('Erzeuge DeuClient-Icons ...');
-  const icon256 = render('emblem.svg', 256);
-  write(path.join(root, 'build', 'icon.png'), render('emblem.svg', 512));
-  write(path.join(root, 'public', 'icon.png'), render('emblem.svg', 256));
+  const icon256 = scaleEmblem(256);
+  write(path.join(root, 'build', 'icon.png'), scaleEmblem(512));
+  write(path.join(root, 'public', 'icon.png'), scaleEmblem(256));
   write(path.join(root, 'src', 'assets', 'emblem.png'), icon256);
   // ICO mit mehreren Größen für Explorer/Taskleiste
-  const ico = await pngToIco([16, 24, 32, 48, 64, 128, 256].map((s) => render('emblem.svg', s)));
+  const ico = await pngToIco([16, 24, 32, 48, 64, 128, 256].map((s) => scaleEmblem(s)));
   write(path.join(root, 'build', 'icon.ico'), ico);
   // Bilder für den Setup-Installer
   write(path.join(root, 'build', 'installerSidebar.bmp'), renderBmp('installer-sidebar.svg', 164));

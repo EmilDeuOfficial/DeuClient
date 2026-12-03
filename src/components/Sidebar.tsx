@@ -1,4 +1,4 @@
-/** Seitenleiste mit Navigation: Home, Instanzen, Mods, Einstellungen. */
+/** Schmale Navigationsleiste mit Icons (Name als Tooltip), unten Spielstatus, Update und Version. */
 import { useApp, type Page } from '../store';
 import { api } from '../api';
 import { APP_VERSION, shortVersion } from '../version';
@@ -10,68 +10,80 @@ const ITEMS: { page: Page; icon: IconName; key: 'nav.home' | 'nav.modpacks' | 'n
   { page: 'servers', icon: 'globe', key: 'nav.servers' },
   { page: 'shop', icon: 'bag', key: 'nav.shop' },
   { page: 'extras', icon: 'bolt', key: 'nav.extras' },
-  { page: 'settings', icon: 'settings', key: 'nav.settings' },
 ];
+
+/** Kleine Beschriftung rechts neben dem Icon, erscheint beim Darueberfahren */
+function Tip({ children }: { children: string }) {
+  return (
+    <span className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-ink-900 px-2.5 py-1.5 text-xs font-semibold text-ink-100 opacity-0 shadow-card transition-opacity duration-150 group-hover:opacity-100">
+      {children}
+    </span>
+  );
+}
+
+function RailButton({ icon, label, active, onClick }: { icon: IconName; label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className={`group relative flex h-11 w-11 items-center justify-center rounded-2xl border transition duration-200 ${
+        active
+          ? 'border-accent-400/25 bg-accent-400/[0.12] text-accent-300'
+          : 'border-transparent text-ink-100/55 hover:bg-white/[0.06] hover:text-white'
+      }`}
+    >
+      {/* Markierung am linken Rand */}
+      <span className={`absolute -left-[14px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-accent-400 transition-all duration-200 ${active ? 'opacity-100' : 'scale-y-0 opacity-0'}`} />
+      <Icon name={icon} size={20} />
+      <Tip>{label}</Tip>
+    </button>
+  );
+}
 
 export function Sidebar() {
   const { page, setPage, t, game, update } = useApp();
   return (
-    <nav className="flex w-[220px] shrink-0 flex-col border-r border-white/[0.06] bg-ink-950/55 px-3 py-5">
-      <div className="mb-6 px-3">
-        <div className="font-display text-[11px] font-bold uppercase tracking-[0.35em] text-ink-200/50">Menü</div>
-      </div>
-      <ul className="flex flex-col gap-1.5">
-        {ITEMS.map((item) => {
-          const active = page === item.page;
-          return (
-            <li key={item.page}>
-              <button
-                onClick={() => setPage(item.page)}
-                className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-sm font-semibold transition-all duration-300 ${
-                  active
-                    ? 'bg-white/[0.07] text-white'
-                    : 'text-ink-100/70 hover:bg-white/[0.05] hover:text-white'
-                }`}
-              >
-                {/* gruene Markierung links */}
-                <span
-                  className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent-400 transition-all duration-300 ${
-                    active ? 'opacity-100' : 'scale-y-0 opacity-0'
-                  }`}
-                />
-                <Icon
-                  name={item.icon}
-                  size={19}
-                  className={`transition-transform duration-300 ${active ? 'text-accent-300' : 'group-hover:scale-110 group-hover:text-accent-200'}`}
-                />
-                {t(item.key)}
-              </button>
-            </li>
-          );
-        })}
+    <nav className="flex w-[76px] shrink-0 flex-col items-center border-r border-white/[0.06] bg-ink-950/50 pb-4 pt-5">
+      <ul className="flex flex-col items-center gap-2">
+        {ITEMS.map((item) => (
+          <li key={item.page}>
+            <RailButton icon={item.icon} label={t(item.key)} active={page === item.page} onClick={() => setPage(item.page)} />
+          </li>
+        ))}
       </ul>
 
-      <div className="mt-auto space-y-3 px-1">
+      <div className="mt-auto flex flex-col items-center gap-2">
         {game.running && (
-          <button onClick={() => api.console.open()} className="flex w-full items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20">
-            <span className="relative flex h-2 w-2">
+          <button
+            onClick={() => api.console.open()}
+            aria-label={t('launch.console')}
+            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-200 transition hover:bg-emerald-500/20"
+          >
+            <Icon name="terminal" size={19} />
+            <span className="absolute right-2 top-2 flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            Minecraft läuft · {t('launch.console')}
+            <Tip>{`Minecraft läuft · ${t('launch.console')}`}</Tip>
           </button>
         )}
         {update.state === 'downloading' && (
-          <div className="rounded-xl border border-white/10 px-3 py-2.5 text-xs text-ink-100/80">
-            {t('update.downloading')} {update.percent ?? 0}%
+          <div className="flex h-11 w-11 flex-col items-center justify-center rounded-2xl border border-white/10 text-[10px] font-bold text-ink-100/80" title={t('update.downloading')}>
+            {update.percent ?? 0}%
           </div>
         )}
         {update.state === 'ready' && (
-          <button onClick={() => void api.update.install()} className="btn-accent w-full !py-2 text-xs">
-            {t('update.install')} {shortVersion(update.version ?? '')}
+          <button
+            onClick={() => void api.update.install()}
+            aria-label={t('update.install')}
+            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-400 text-ink-950 transition hover:bg-accent-300"
+          >
+            <Icon name="download" size={19} />
+            <Tip>{`${t('update.install')} ${shortVersion(update.version ?? '')}`}</Tip>
           </button>
         )}
-        <div className="text-center text-[10px] tracking-wider text-ink-200/35">DeuClient v{APP_VERSION}</div>
+        <RailButton icon="settings" label={t('nav.settings')} active={page === 'settings'} onClick={() => setPage('settings')} />
+        <div className="pt-1 text-[9px] font-semibold tracking-wider text-ink-200/35">v{APP_VERSION}</div>
       </div>
     </nav>
   );

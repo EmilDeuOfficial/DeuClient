@@ -73,6 +73,14 @@ function makeSkin(img: HTMLImageElement | null): HTMLCanvasElement {
   } else {
     const fill = (col: string, x: number, y: number, w: number, h: number) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
     fill('#c58d6a', 0, 0, 32, 16);
+    // Gesicht und Haare, damit der Platzhalter nicht wie ein leerer Klotz aussieht
+    fill('#3b2a1c', 8, 0, 8, 8);
+    fill('#3b2a1c', 0, 8, 32, 3);
+    fill('#ffffff', 9, 11, 2, 1);
+    fill('#ffffff', 13, 11, 2, 1);
+    fill('#4b3bb0', 10, 11, 1, 1);
+    fill('#4b3bb0', 13, 11, 1, 1);
+    fill('#8a5a44', 11, 14, 2, 1);
     fill('#2a7f9e', 16, 16, 24, 16);
     fill('#c58d6a', 40, 16, 16, 16);
     fill('#243b5e', 0, 16, 16, 16);
@@ -179,10 +187,21 @@ function WingsCanvas({ assets, angle, zoom, cape }: { assets: WingAssets; angle:
   return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />;
 }
 
-export function Player3D({ skinUrl, cape, wings }: { skinUrl?: string; cape: string; wings: string }) {
+export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare = false, spin = false, startAngle = 200 }: {
+  skinUrl?: string; cape: string; wings: string;
+  /** Hoehe der Buehne in Pixeln */
+  height?: number;
+  /** Vergroesserung des Spielers (die Buehne muss entsprechend hoch sein) */
+  scale?: number;
+  /** ohne Hintergrund und Knoepfe (Startseite) */
+  bare?: boolean;
+  /** dreht sich langsam, solange niemand zieht */
+  spin?: boolean;
+  startAngle?: number;
+}) {
   const [faces, setFaces] = useState<Record<string, string>>({});
   const [capeTex, setCapeTex] = useState<CapeImages | null>(null);
-  const [angle, setAngle] = useState(200);
+  const [angle, setAngle] = useState(startAngle);
   const [wingAssets, setWingAssets] = useState<WingAssets | null>(null);
   const [box, setBox] = useState({ w: 268, h: 230 });
   const boxRef = useRef<HTMLDivElement>(null);
@@ -205,7 +224,25 @@ export function Player3D({ skinUrl, cape, wings }: { skinUrl?: string; cape: str
   }, []);
 
   // Fluegel sind breiter und hoeher als der Spieler: die ganze Szene wird verkleinert, bis alles in den Container passt
-  const zoom = useMemo(() => (wingAssets ? fitWingZoom(wingAssets.data, WING_LAYOUT, box.w, box.h) : 1), [wingAssets, box]);
+  const zoom = useMemo(
+    () => (wingAssets ? fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale) * scale : scale),
+    [wingAssets, box, scale],
+  );
+
+  // langsames Drehen der Startseite (pausiert beim Ziehen und wenn das Fenster nicht sichtbar ist)
+  useEffect(() => {
+    if (!spin) return;
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (!drag.current && !document.hidden) setAngle((a) => a + dt * 0.012);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [spin]);
 
   useEffect(() => {
     let off = false;
@@ -233,8 +270,8 @@ export function Player3D({ skinUrl, cape, wings }: { skinUrl?: string; cape: str
     <div className="space-y-2">
       <div
         ref={boxRef}
-        className="relative h-[230px] cursor-grab select-none overflow-hidden rounded-xl bg-ink-950/60 active:cursor-grabbing"
-        style={{ perspective: SCENE.perspective }}
+        className={`relative cursor-grab select-none overflow-hidden active:cursor-grabbing ${bare ? '' : 'rounded-xl bg-ink-950/60'}`}
+        style={{ perspective: SCENE.perspective, height }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, a: angle }; }}
         onPointerMove={(e) => { if (drag.current) setAngle(drag.current.a + (e.clientX - drag.current.x) * 0.8); }}
         onPointerUp={() => { drag.current = null; }}
@@ -256,10 +293,12 @@ export function Player3D({ skinUrl, cape, wings }: { skinUrl?: string; cape: str
         </div>
         {wingAssets && <WingsCanvas assets={wingAssets} angle={angle} zoom={zoom} cape={!!capeTex} />}
       </div>
-      <div className="flex justify-center gap-2">
-        <button className="btn-ghost !px-3 !py-1 text-xs" onClick={() => setAngle(0)}>Vorne</button>
-        <button className="btn-ghost !px-3 !py-1 text-xs" onClick={() => setAngle(180)}>Hinten</button>
-      </div>
+      {!bare && (
+        <div className="flex justify-center gap-2">
+          <button className="btn-ghost !px-3 !py-1 text-xs" onClick={() => setAngle(0)}>Vorne</button>
+          <button className="btn-ghost !px-3 !py-1 text-xs" onClick={() => setAngle(180)}>Hinten</button>
+        </div>
+      )}
     </div>
   );
 }

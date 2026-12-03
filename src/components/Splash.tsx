@@ -4,7 +4,7 @@
  * Initialisierungsschritte aus (Update laden, Online-Prüfung, Accounts auffrischen, Standard-Instanz anlegen).
  */
 import { useEffect, useRef, useState } from 'react';
-import emblem from '../assets/emblem.png';
+import wordmark from '../assets/mc-deuclient.png';
 import { api } from '../api';
 import { translate, type TKey } from '../i18n';
 import { shortVersion } from '../version';
@@ -95,9 +95,11 @@ export function Splash({ onDone }: { onDone: () => void }) {
         leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <img src={emblem} alt="DeuClient" className="relative mb-8 h-28 w-28" draggable={false} />
-
-      <h1 className="relative font-display text-4xl font-black tracking-[0.18em] text-accent-gradient">DEUCLIENT</h1>
+      {/* DeuClient in der Minecraft-Schrift (Pixel-Text, 51x8, 8-fach vergroessert) mit Schlagschatten wie im Spiel */}
+      <div className="relative h-16 w-[408px]" role="img" aria-label="DeuClient">
+        <div className="mc-text absolute left-2 top-2 bg-accent-700/70" style={{ maskImage: `url(${wordmark})`, WebkitMaskImage: `url(${wordmark})` }} />
+        <div className="mc-text absolute inset-0 bg-gradient-to-b from-white to-accent-300" style={{ maskImage: `url(${wordmark})`, WebkitMaskImage: `url(${wordmark})` }} />
+      </div>
 
       {/* Fortschritt */}
       <div className="relative mt-12 w-[380px]">
