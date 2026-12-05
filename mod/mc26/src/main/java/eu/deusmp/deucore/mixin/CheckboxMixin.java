@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
@@ -20,7 +21,7 @@ public abstract class CheckboxMixin {
     @Redirect(method = "extractContents", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
     private void deucore$box(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, int color) {
-        if (!DeuConfig.get().customButtons) {
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/checkbox")) {
             g.blitSprite(pipeline, sprite, x, y, w, h, color);
             return;
         }

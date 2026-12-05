@@ -35,6 +35,14 @@ public final class Zoom {
         return cfg.zoom && mc.player != null && mc.gui.screen() == null && eu.deusmp.deucore.compat.Platform.keyDown(cfg.zoomKey);
     }
 
+    /** zuletzt benutztes Sichtfeld der Welt; bis 1.21.11 merkt es sich CameraMixin */
+    public static float seenFov = 70;
+
+    /** senkrechtes Sichtfeld der Kamera, mit Zoom */
+    public static float worldFov(net.minecraft.client.Camera camera) {
+        return camera.getFov();
+    }
+
     /** jeden Client-Tick */
     public static void tick() {
         DeuConfig cfg = DeuConfig.get();

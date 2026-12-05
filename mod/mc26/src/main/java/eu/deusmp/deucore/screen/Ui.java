@@ -219,6 +219,29 @@ public final class Ui {
         iconCentered(g, I_PLAY, x + w / 2, y + h / 2, 12, 0xFF0A0D0F);
     }
 
+    /**
+     * Serverliste: Start-Knopf in der rechten Haelfte des Server-Icons (w x h = Icon-Flaeche), links bleiben die
+     * Pfeile zum Umsortieren. Die Trefferflaechen sind die des Spiels.
+     */
+    public static void serverJoin(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hi) {
+        DeuRender.roundRect(g, x, y, w, h, 6, 0xB00C0D10);
+        int bw = w / 2 - 2, bx = x + w / 2 + 1, bh = 20, by = y + (h - bh) / 2;
+        DeuRender.roundRect(g, bx, by, bw, bh, 5, hi ? 0xFF2EFF7A : 0xFF1FD35F);
+        iconCentered(g, I_PLAY, bx + bw / 2, by + bh / 2, 10, 0xFF0A0D0F);
+    }
+
+    /** Pfeil zum Umsortieren eines Servers: oben bzw. unten in der linken Haelfte des Icons */
+    public static void serverMove(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean up, boolean hi) {
+        int size = w / 2 - 3, bx = x + 2, by = up ? y + 2 : y + h - 2 - size;
+        DeuRender.roundRect(g, bx, by, size, size, 4, hi ? 0xFF2EFF7A : 0xF0171A20);
+        if (!hi) DeuRender.roundOutline(g, bx, by, size, size, 4, 0x802EFF7A);
+        g.pose().pushMatrix();
+        g.pose().translate(bx + size / 2f, by + size / 2f);
+        g.pose().rotate((float) (up ? -Math.PI / 2 : Math.PI / 2));
+        icon(g, I_CHEV_R, -4, -4, 8, hi ? 0xFF0A0D0F : 0xFFE8ECEF);
+        g.pose().popMatrix();
+    }
+
     /** Tab-Knopf im DeuClient-Stil (selected = gruener Rand, hover = heller) */
     public static void themedTab(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean selected, boolean hover) {
         DeuRender.roundRect(g, x + 1, y, w - 2, h, 4, selected ? 0xF220232A : hover ? 0xF21E2127 : 0xE6121418);

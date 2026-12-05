@@ -97,6 +97,105 @@ public class DeuConfig {
     public boolean darkMode = true;
     /** Stil der dunklen Schnellleiste: 0 Kacheln, 1 Leiste, 2 Schlicht, 3 Mod-Menue */
     public int hotbarStyle = 0;
+    /** Hunger-Anzeige: Saettigung, Erschoepfung, Vorschau beim Essen, Werte im Tooltip */
+    public boolean foodHud = true;
+    public boolean foodHudSaturation = true;
+    public boolean foodHudExhaustion = true;
+    public boolean foodHudPreview = true;
+    public boolean foodHudHealth = true;
+    public boolean foodHudTooltip = true;
+    /** Werte im Tooltip nur, solange Umschalt gedrueckt ist */
+    public boolean foodHudTooltipShift = false;
+    /** Raster statt Textliste im Tooltip von Shulkerkisten */
+    public boolean shulkerPreview = true;
+    /** Kopf des Absenders vor Chatnachrichten */
+    public boolean chatHeads = true;
+    /** zweite Skin-Schicht mit Dicke */
+    public boolean skinLayers = true;
+    /** Minimap: Groesse (klein, mittel, gross), Ecke (oben rechts, oben links, unten rechts, unten links), Zoom */
+    public boolean minimap = true;
+    public int minimapSize = 1;
+    public int minimapCorner = 0;
+    public int minimapZoom = 1;
+    /** 0 eckig, 1 rund */
+    public int minimapShape = 0;
+    /** sonst dreht sich die Karte mit dem Blick, wie bei Xaero */
+    public boolean minimapNorthUp = false;
+    public boolean minimapCompass = true;
+    public boolean minimapCave = true;
+    /** Karte mit Angaben unter der Minimap */
+    public boolean minimapInfo = true;
+    public boolean minimapCoords = true;
+    public boolean minimapBiome = true;
+    public boolean minimapTime = false;
+    public boolean minimapLight = false;
+    /** Radar: was die Karte an Wesen zeigt; auf Servern nur, wenn ausdruecklich erlaubt */
+    public boolean radarPlayers = true;
+    public boolean radarHostile = true;
+    public boolean radarAnimals = true;
+    public boolean radarItems = false;
+    public boolean radarServers = false;
+    /** Koepfe statt Punkte: 0 solange Tab gedrueckt ist, 1 immer, 2 nie */
+    public int radarHeads = 0;
+    /** auch Pfeile, Rahmen und anderes zeigen */
+    public boolean radarOther = false;
+    /** Chunk-Gitter und Schleim-Chunks auf beiden Karten, Spur und Wegpunktnamen auf der Weltkarte */
+    public boolean mapGrid = false;
+    public boolean mapSlime = false;
+    public boolean mapTrail = true;
+    public boolean mapNames = true;
+    /** Grenzen zwischen den Biomen auf beiden Karten */
+    public boolean mapBiomes = false;
+    /** Seiten von Gras, Pfad, Podsol und Myzel wie die Oberseite */
+    public boolean betterGrass = true;
+    /** farbiger Rand um Erze */
+    public boolean oreOutlines = true;
+    public boolean mapEntities = true;
+    /** Lage der Minimap bei freier Position, als Anteil des Bildschirms */
+    public float minimapX = 1f;
+    public float minimapY = 0f;
+    /** Wegpunkte auch in der Welt zeigen und beim Tod einen setzen */
+    public boolean waypointMarkers = true;
+    public boolean waypointDeath = true;
+    /** Aussehen der Minimap: Skalierung und Deckkraft in Prozent, Rahmen 0 Themefarbe, 1 hell, 2 dunkel, 3 ohne */
+    public int minimapScale = 100;
+    public int minimapAlpha = 100;
+    public int minimapFrame = 0;
+    public boolean minimapWaypoints = true;
+    /** weit entfernte Wegpunkte am Rand der Minimap zeigen */
+    public boolean minimapEdge = true;
+    public boolean minimapFacing = false;
+    public boolean minimapClock = false;
+    /** Spielerpfeil: Groesse (klein, normal, gross) und Farbe, siehe MapView.COLOR_NAMES */
+    public int mapArrowSize = 1;
+    public int mapArrowColor = 0;
+    /** Radar: Punktgroesse und Hoehenbereich (16, 32, 64 Bloecke, alle) */
+    public int radarDot = 1;
+    public int radarLevels = 1;
+    /** Spur: Dauer (5, 12, 30, 60 s), Farbe und Breite */
+    public int trailTime = 1;
+    public int trailColor = 0;
+    public int trailWidth = 1;
+    /** Wegpunkte: Groesse der Schildchen, in der Welt bis zu dieser Entfernung (alle, 250, 1000, 5000) */
+    public int waypointSize = 1;
+    public int waypointRange = 0;
+    public boolean waypointDistance = true;
+    /** Kartenbild: Relief (aus, normal, stark), Blumen zeigen, Helligkeit der Hoehlenansicht */
+    public int mapRelief = 1;
+    public boolean mapFlowers = false;
+    public int caveBright = 1;
+    /** Weltkarte: Leiste oben, Chunk darin, Chunk unter der Maus, Zoom beim Oeffnen und mit dem Rad */
+    public boolean worldStatus = true;
+    public boolean worldChunk = false;
+    public boolean worldHover = true;
+    public int worldZoomStart = 0;
+    public int worldZoomSpeed = 1;
+    public boolean worldWaypoints = true;
+    public boolean worldPlayerNames = true;
+    public boolean worldPanelOpen = false;
+    public int worldBackground = 0;
+    /** Weltkarte auf der Taste M */
+    public boolean worldMap = true;
     /** Inventory Tweaks: Hand nachfuellen und sortieren */
     public boolean invTweaks = true;
     public boolean invRefill = true;

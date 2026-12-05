@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TooltipRenderUtilMixin {
     @Inject(method = "extractTooltipBackground", at = @At("HEAD"), cancellable = true)
     private static void deucore$box(GuiGraphicsExtractor g, int x, int y, int w, int h, int depth, Identifier style, CallbackInfo ci) {
-        if (!DeuConfig.get().customButtons) return;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("tooltip/background")) return;
         // x, y, w, h umfassen nur den Inhalt
         g.pose().pushMatrix();
         g.pose().translateDepth(depth);

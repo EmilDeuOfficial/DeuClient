@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.screen.Ui;
@@ -19,7 +20,7 @@ public abstract class LockIconButtonMixin {
 
     @Inject(method = "extractContents", at = @At("HEAD"), cancellable = true)
     private void deucore$draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!DeuConfig.get().customButtons) return;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/locked_button")) return;
         AbstractWidget w = (AbstractWidget) (Object) this;
         boolean hover = w.active && w.isHoveredOrFocused();
         // 3 px Abstand zum Button links daneben (Vanilla setzt beide ohne Luecke nebeneinander)

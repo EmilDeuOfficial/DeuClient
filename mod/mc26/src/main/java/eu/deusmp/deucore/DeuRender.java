@@ -45,6 +45,11 @@ public final class DeuRender {
         }
     }
 
+    /** Bild, das beim Zeichnen weich gefiltert wird: so gleitet es auch zwischen zwei Bildschirm-Pixeln */
+    public static DynamicTexture smooth(Identifier id, NativeImage image) {
+        return new SmoothTexture(id.toString(), image);
+    }
+
     public static int argb(int rgb, int alpha) {
         return (Mth.clamp(alpha, 0, 255) << 24) | (rgb & 0xFFFFFF);
     }
@@ -554,7 +559,7 @@ public final class DeuRender {
         return Math.round(WORDMARK_H * s);
     }
 
-    private static void drawScaled(GuiGraphicsExtractor g, Identifier tex, int x, int y, float scale, int tw, int th, int alpha) {
+    public static void drawScaled(GuiGraphicsExtractor g, Identifier tex, int x, int y, float scale, int tw, int th, int alpha) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);

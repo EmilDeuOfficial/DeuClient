@@ -67,6 +67,7 @@ export const api = {
     deleteWorld: (id: string, folder: string) => inv<void>('instances:deleteWorld', id, folder),
     screenshots: (id: string) => inv<ScreenshotInfo[]>('instances:screenshots', id),
     openScreenshot: (id: string, file: string) => inv<void>('instances:openScreenshot', id, file),
+    deleteScreenshot: (id: string, file: string) => inv<void>('instances:deleteScreenshot', id, file),
     stats: (id: string) => inv<InstanceStats>('instances:stats', id),
     managedMods: (id: string) => inv<{ file: string; id: string; name: string; version: string; description?: string; core: boolean; removed: boolean }[]>('instances:managedMods', id),
     restoreManaged: (id: string, file?: string) => inv<void>('instances:restoreManaged', id, file),

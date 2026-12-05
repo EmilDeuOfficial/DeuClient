@@ -22,7 +22,8 @@ public class FeatureSettingsScreen extends Screen {
     private static final int ROW_H = 24;
     private final Screen parent;
     private final Feature feature;
-    private int page;
+    private final SmoothScroll scroll = new SmoothScroll();
+    private final ScrollBars bars = new ScrollBars();
     private String group; // gewaehlte Unterkategorie
     private boolean applied;
     private final int themeRevision = eu.deusmp.deucore.Theme.revision;
@@ -54,7 +55,7 @@ public class FeatureSettingsScreen extends Screen {
     }
     private boolean crosshair() { return feature.id().equals("crosshair"); }
     private int previewH() { return crosshair() ? 40 : 0; }
-    private int perPage() { return Math.max(1, (py() + ph() - 38 - previewH() - rowsTop()) / ROW_H); }
+    private int rowsBottom() { return py() + ph() - 36 - previewH(); }
 
     /** Nur die Einstellungen, die gerade etwas bewirken */
     private List<Setting> visible() {
@@ -65,6 +66,7 @@ public class FeatureSettingsScreen extends Screen {
     @Override
     protected void init() {
         int px = px(), py = py(), pw = pw();
+        scroll.clear();
         addRenderableWidget(new IconButton(px + pw - 30, py + 10, 20, 20, Ui.I_CLOSE, Component.empty(), Style.DANGER, 0, b -> onClose()));
 
         if (feature.hasToggle()) {
@@ -82,7 +84,7 @@ public class FeatureSettingsScreen extends Screen {
                 int w = Ui.width(name) + 24;
                 addRenderableWidget(new IconButton(tx, rowsTop() - 26, w, 18, null, Component.literal(name), name.equals(group) ? Style.NORMAL : Style.GHOST, 0, b -> {
                     group = name;
-                    page = 0;
+                    scroll.reset();
                     rebuildWidgets();
                 }).selected(name.equals(group)));
                 tx += w + 4;
@@ -90,33 +92,27 @@ public class FeatureSettingsScreen extends Screen {
         }
 
         List<Setting> settings = visible();
-        int per = perPage();
-        int pages = Math.max(1, (settings.size() + per - 1) / per);
-        page = Math.max(0, Math.min(page, pages - 1));
-        int cw = 116, cx = px + pw - 18 - cw;
+        int cw = 116, cx = px + pw - 20 - cw;
         int y = rowsTop() + 1;
-        for (int i = page * per; i < Math.min(settings.size(), (page + 1) * per); i++) {
-            Setting s = settings.get(i);
+        // alle Zeilen auf einmal, in ihrer Lage ohne Rollen
+        for (Setting s : settings) {
             if (s.kind() == Kind.STEP) {
-                addRenderableWidget(new IconButton(cx, y, 20, 18, Ui.I_MINUS, Component.empty(), b -> { s.cycle(-1); rebuildWidgets(); }));
-                addRenderableWidget(new IconButton(cx + 22, y, cw - 44, 18, null, Component.literal(s.display()), Style.GHOST, 0, b -> {}));
-                addRenderableWidget(new IconButton(cx + cw - 20, y, 20, 18, Ui.I_PLUS, Component.empty(), b -> { s.cycle(1); rebuildWidgets(); }));
+                rolling(new IconButton(cx, y, 20, 18, Ui.I_MINUS, Component.empty(), b -> { s.cycle(-1); rebuildWidgets(); }));
+                rolling(new IconButton(cx + 22, y, cw - 44, 18, null, Component.literal(s.display()), Style.GHOST, 0, b -> {}));
+                rolling(new IconButton(cx + cw - 20, y, 20, 18, Ui.I_PLUS, Component.empty(), b -> { s.cycle(1); rebuildWidgets(); }));
             } else if (s.kind() == Kind.TOGGLE) {
-                addRenderableWidget(new ToggleButton(cx, y, cw, 18, s.get().getAsInt() == 1, false, b -> { s.cycle(1); rebuildWidgets(); }));
+                rolling(new ToggleButton(cx, y, cw, 18, s.get().getAsInt() == 1, false, b -> { s.cycle(1); rebuildWidgets(); }));
             } else {
-                addRenderableWidget(new IconButton(cx, y, 20, 18, Ui.I_CHEV_L, Component.empty(), b -> { s.cycle(-1); rebuildWidgets(); }));
-                addRenderableWidget(new IconButton(cx + 22, y, cw - 44, 18, null, Component.literal(s.display()), Style.GHOST, 0, b -> { s.cycle(1); rebuildWidgets(); }));
-                addRenderableWidget(new IconButton(cx + cw - 20, y, 20, 18, Ui.I_CHEV_R, Component.empty(), b -> { s.cycle(1); rebuildWidgets(); }));
+                rolling(new IconButton(cx, y, 20, 18, Ui.I_CHEV_L, Component.empty(), b -> { s.cycle(-1); rebuildWidgets(); }));
+                rolling(new IconButton(cx + 22, y, cw - 44, 18, null, Component.literal(s.display()), Style.GHOST, 0, b -> { s.cycle(1); rebuildWidgets(); }));
+                rolling(new IconButton(cx + cw - 20, y, 20, 18, Ui.I_CHEV_R, Component.empty(), b -> { s.cycle(1); rebuildWidgets(); }));
             }
             y += ROW_H;
         }
+        scroll.area(rowsTop() - 1, rowsBottom(), settings.size() * ROW_H - (rowsBottom() - rowsTop()));
 
         int by = py + ph() - 28;
-        if (pages > 1) {
-            addRenderableWidget(new IconButton(px + 12, by, 20, 20, Ui.I_CHEV_L, Component.empty(), b -> { page--; rebuildWidgets(); })).active = page > 0;
-            addRenderableWidget(new IconButton(px + 34, by, 20, 20, Ui.I_CHEV_R, Component.empty(), b -> { page++; rebuildWidgets(); })).active = page < pages - 1;
-        }
-        if (styleId() != null && HudStyle.GROUP.equals(group) && pages <= 1) {
+        if (styleId() != null && HudStyle.GROUP.equals(group)) {
             addRenderableWidget(new IconButton(px + 12, by, 128, 20, null, Component.literal(applied ? "Übertragen" : "Auf alle übertragen"), b -> {
                 HudStyle.applyToAll(styleId());
                 applied = true;
@@ -129,7 +125,7 @@ public class FeatureSettingsScreen extends Screen {
         boolean custom = feature.customScreen() != null
                 && (!crosshair() || DeuConfig.get().crosshairStyle == Crosshair.STYLES.length - 1);
         if (custom) {
-            String label = crosshair() ? "Form zeichnen" : feature.category() == eu.deusmp.deucore.Features.Category.COSMETICS ? "Kosmetik öffnen" : "Eigenes Menü öffnen";
+            String label = feature.id().equals("minimap") ? "Position ändern" : crosshair() ? "Form zeichnen" : feature.category() == eu.deusmp.deucore.Features.Category.COSMETICS ? "Kosmetik öffnen" : "Eigenes Menü öffnen";
             IconButton open = new IconButton(right - 138, by, 132, 20, null, Component.literal(label), Style.ACCENT, 0, b -> {
                 Screen s = feature.customScreen().apply(this);
                 if (s != null) this.minecraft.gui.setScreen(s);
@@ -170,12 +166,23 @@ public class FeatureSettingsScreen extends Screen {
         g.fill(px + 12, rowsTop() - tabH() - 6, px + pw - 12, rowsTop() - tabH() - 5, Ui.LINE);
 
         List<Setting> settings = visible();
-        int per = perPage();
-        int y = rowsTop();
-        for (int i = page * per; i < Math.min(settings.size(), (page + 1) * per); i++) {
-            DeuRender.roundRect(g, px + 12, y - 1, pw - 24, ROW_H - 2, 5, Ui.CARD);
-            Ui.text(g, settings.get(i).label(), px + 20, y + 6, Ui.TEXT);
+        bars.clear();
+        scroll.step();
+        g.enableScissor(px, rowsTop() - 1, px + pw, rowsBottom());
+        int y = rowsTop() - scroll.offset();
+        for (Setting s : settings) {
+            if (y + ROW_H > rowsTop() - 1 && y - 1 < rowsBottom()) {
+                DeuRender.roundRect(g, px + 12, y - 1, pw - 26, ROW_H - 2, 5, Ui.CARD);
+                Ui.text(g, s.label(), px + 20, y + 6, Ui.TEXT);
+            }
             y += ROW_H;
+        }
+        scroll.draw(g, mouseX, mouseY, delta);
+        g.disableScissor();
+        if (scroll.max() > 0) {
+            int track = rowsBottom() - rowsTop();
+            bars.add(g, mouseX, mouseY, px + pw - 9, rowsTop(), track, Math.max(16, track * track / (track + scroll.max())),
+                    scroll.max(), scroll.goal(), scroll::jump);
         }
         if (feature.settings().isEmpty()) {
             Ui.text(g, feature.customScreen() != null ? "Alle Einstellungen findest du im eigenen Menü." : "Keine weiteren Einstellungen.", px + 16, rowsTop() + 4, Ui.TEXT_DIM);
@@ -188,6 +195,34 @@ public class FeatureSettingsScreen extends Screen {
             Crosshair.draw(g, cx, cy, cfg.crosshairStyle, Crosshair.colorOf(cfg));
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
+    }
+
+    private void rolling(net.minecraft.client.gui.components.AbstractWidget widget) {
+        scroll.hold(addWidget(widget));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        scroll.by(-scrollY * ROW_H * 1.5);
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubleClick) {
+        if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && bars.press(e.x(), e.y())) return true;
+        return scroll.clicked(e.y(), () -> super.mouseClicked(e, doubleClick));
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent e, double dx, double dy) {
+        return bars.drag(e.y()) || super.mouseDragged(e, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e) {
+        bars.release();
+        return super.mouseReleased(e);
     }
 
     @Override

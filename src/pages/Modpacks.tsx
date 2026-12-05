@@ -434,9 +434,20 @@ function Worlds({ inst }: { inst: Instance }) {
 }
 
 function Screenshots({ inst }: { inst: Instance }) {
-  const { t } = useApp();
+  const { t, toast } = useApp();
   const [shots, setShots] = useState<ScreenshotInfo[] | null>(null);
-  useEffect(() => void api.instances.screenshots(inst.id).then(setShots), [inst.id]);
+  const reload = useCallback(() => void api.instances.screenshots(inst.id).then(setShots), [inst.id]);
+  useEffect(reload, [reload]);
+
+  const remove = async (s: ScreenshotInfo) => {
+    if (!(await confirmDialog(t('pack.confirmDeleteShot'), { danger: true, confirmLabel: t('inst.delete') }))) return;
+    try {
+      await api.instances.deleteScreenshot(inst.id, s.file);
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+    reload();
+  };
   return (
     <div>
       <div className="mb-4 flex justify-end">
@@ -447,10 +458,17 @@ function Screenshots({ inst }: { inst: Instance }) {
       {shots && !shots.length && <div className="card py-14 text-center text-sm text-ink-200/50">{t('pack.noScreenshots')}</div>}
       <div className="grid grid-cols-3 gap-4">
         {shots?.map((s) => (
-          <button key={s.file} onClick={() => api.instances.openScreenshot(inst.id, s.file)} className="card card-hover overflow-hidden text-left">
-            <img src={s.dataUrl} alt="" className="aspect-video w-full object-cover" />
-            <div className="truncate px-3 py-2 text-[11px] text-ink-200/60">{new Date(s.time).toLocaleString()}</div>
-          </button>
+          <div key={s.file} className="card card-hover overflow-hidden">
+            <button onClick={() => api.instances.openScreenshot(inst.id, s.file)} className="block w-full">
+              <img src={s.dataUrl} alt="" className="aspect-video w-full object-cover" />
+            </button>
+            <div className="flex items-center justify-between gap-2 py-1 pl-3 pr-1.5">
+              <div className="truncate text-[11px] text-ink-200/60">{new Date(s.time).toLocaleString()}</div>
+              <button className="btn-icon !h-7 !w-7 shrink-0 hover:!text-red-300" title={t('inst.delete')} onClick={() => void remove(s)}>
+                <Icon name="trash" size={13} />
+              </button>
+            </div>
+          </div>
         ))}
       </div>
     </div>

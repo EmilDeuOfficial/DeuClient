@@ -23,7 +23,7 @@ final class HotbarArt {
                 r.box(0, 0, 182, 22, 5, PANEL, PANEL_LINE, 0.75f);
                 for (int i = 1; i < 9; i++) r.shade(0.75f + 20 * i, 5, 0.5f, 12, 0.25f, DIVIDER, DIVIDER);
             }
-            case PLAIN -> r.box(0, 0, 182, 21, 6, GLASS, GLASS, 0);
+            case PLAIN -> r.box(0, 0, 182, 22, 6, GLASS, GLASS, 0);
             case MENU -> {
                 r.box(0, 0, 182, 22, 6.5f, CARD, CARD, 0);
                 for (int i = 0; i < 9; i++) r.box(2 + 20 * i, 2, 18, 18, 4.5f, CARD_SLOT, CARD_SLOT, 0);
@@ -40,7 +40,7 @@ final class HotbarArt {
         Round r = new Round(29, 24);
         switch (style) {
             case BAR -> r.box(x, 1, 22, 22, 5, PANEL, PANEL_LINE, 0.75f);
-            case PLAIN -> r.box(x, 1, 22, 21, 6, GLASS, GLASS, 0);
+            case PLAIN -> r.box(x, 1, 22, 22, 6, GLASS, GLASS, 0);
             case MENU -> {
                 r.box(x, 1, 22, 22, 6.5f, CARD, CARD, 0);
                 r.box(x + 2, 3, 18, 18, 4.5f, CARD_SLOT, CARD_SLOT, 0);

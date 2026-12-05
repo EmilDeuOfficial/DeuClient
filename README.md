@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.3.1-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.4-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -17,7 +17,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Modpacks with their own game folder, memory, icon and Minecraft version: mods, resource packs, shaders, worlds, screenshots and settings per modpack
 - Modrinth built in: search, filters, dependencies, updates and `.mrpack` import
 - Fabric modpacks come with Sodium, Lithium, FerriteCore, ImmediatelyFast and EntityCulling preinstalled (a deleted one stays deleted)
-- World editor: name, game mode, difficulty, cheats and game rules; deleted worlds go to the Windows recycle bin
+- World editor: name, game mode, difficulty, cheats and game rules; deleted worlds and screenshots go to the Windows recycle bin
 - "Recommended" page with hand-picked fair mods for more FPS, better visuals and comfort
 - Shop with capes and wings, 3D preview, own capes from a pixel editor or an image
 - Host your own Paper or Vanilla server on your PC, with live console, player list and optional UPnP port forwarding
@@ -41,6 +41,17 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Light overlay** (key **F7**): crosses on the floor show where monsters can spawn (red: any time, yellow: at night, green: never)
 - **Mouse Tweaks**: drag with the right button to place single items, drag with the left button to collect or move stacks, move single items with the mouse wheel (behaves like the mod of the same name by YaLTeR, own implementation)
 - **Inventory Tweaks**: refills your hand when blocks, food or a tool run out, and sorts inventories and chests with sort buttons or the middle mouse button (by category, name, amount or ID; continuous, in rows or in columns)
+- **Minimap** in the DeuClient style: turns with your view, square or round, block colors like in the world, coordinates and biome on a HUD card below (can be switched off), entity radar with colored dots (heads while you hold Tab), cave view, waypoints in any color that also show in the world, death points, chunk grid, slime chunks, biome borders, a trail line behind you that fades after a few seconds; free placement on the screen; many settings for size, opacity, frame, arrow, radar, waypoints and trail
+- **World map** (key **M**): the whole explored world with fine, smooth zoom, mobs and players, highlighted chunk under the mouse, right-click menu, teleport, searchable waypoint panel, biome borders and trail. A waypoint shared in chat can be clicked by other DeuClient users to put it on their map
+- **Food HUD**: saturation and exhaustion on the hunger bar, a flashing preview of hunger, saturation and health while holding food, and food values in tooltips (looks and behaves like [AppleSkin](https://modrinth.com/mod/appleskin), which is public domain)
+- **Shulker preview**: the content of a shulker box or ender chest as a grid in the tooltip
+- **Chat heads**: the sender's head in front of chat messages
+- **3D skins**: the second skin layer gets depth
+- **Server resource packs** only replace what they really change: unchanged copies of game files in them are ignored, and changed textures are shown exactly as the server made them, including their own buttons; if a server designs its own game menu, the DeuClient wordmark stays out of it
+- **Large server resource packs** with thousands of font images load much faster, so joining does not time out
+- **Server list** with a start button and sort arrows in the DeuClient style
+- **Better grass** and **ore outlines**: grass, paths, podzol, mycelium and nylium look on their sides like on top; every ore gets a border in its color
+- Always on: HUD elements stay readable behind the open chat, a much longer chat history, server addresses without a slow name lookup and leaving a singleplayer world at once while it saves in the background
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
   - Discord asks for permission only when you press **Sign in** in the Discord window (Ctrl+Y), once for all modpacks; never automatically at game start
 - **Scout**: summary card next to another player's inventory when a server lets you open it (for example `/invsee`)

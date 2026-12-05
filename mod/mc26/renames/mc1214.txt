@@ -17,3 +17,7 @@ Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V => Lnet/minec
 
 # Gewaehlter Platz der Schnellleiste
 getInventory().getSelectedSlot() => getInventory().selected
+
+# Klick- und Zeige-Ereignisse im Chat sind noch eine Klasse mit Art
+new ClickEvent.CopyToClipboard( => new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, 
+new HoverEvent.ShowText( => new HoverEvent(HoverEvent.Action.SHOW_TEXT, 

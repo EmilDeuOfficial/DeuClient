@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.screen.GoldButton;
@@ -28,13 +29,14 @@ public abstract class AbstractButtonMixin extends AbstractWidget.WithInactiveMes
     @Override
     public Component getMessage() {
         Component msg = super.getMessage();
-        if (!DeuConfig.get().customButtons || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())) return msg;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())) return msg;
         return msg.copy().withStyle(st -> st.withFont(eu.deusmp.deucore.screen.Ui.uiFont()));
     }
 
     @Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true)
     private void deucore$sprite(GuiGraphicsExtractor g, CallbackInfo ci) {
-        if (!DeuConfig.get().customButtons) return;
+        // vom Server neu gemalte Knoepfe zeichnet das Spiel selbst
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") && !(((Object) this) instanceof GoldButton)) return;
         int a = Mth.ceil(this.alpha * 255f);
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = this.active && this.isHoveredOrFocused();

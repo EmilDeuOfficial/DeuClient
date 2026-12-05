@@ -19,3 +19,9 @@ HAND = "submitArmWithItem"; => HAND = "renderArmWithItem";
 # Die Level-Zahl (XpLevelMixin)
 net.minecraft.client.gui.contextualbar.ContextualBar; => net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 @Mixin(ContextualBar.class) => @Mixin(ContextualBarRenderer.class)
+
+# Behaelter-Vorschau (ShulkerTooltipMixin)
+method = "extractTooltip" => method = "renderTooltip"
+
+# Wegpunkte in der Welt
+gameRenderer.gameRenderState() => gameRenderer.getGameRenderState()

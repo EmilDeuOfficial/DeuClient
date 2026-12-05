@@ -65,6 +65,8 @@ export interface WingNode {
 export interface WingBounds {
   min: Vec3;
   max: Vec3;
+  /** kleinstes z nahe der Wirbelsaeule: so weit steht der Ansatz des Modells hinter seinem Nullpunkt */
+  near: number;
 }
 
 export interface WingModelData {
@@ -357,7 +359,7 @@ export function parseWingModel(input: unknown): WingModelData {
 
   const data: WingModelData = {
     nodes, vertices, vertexCount: total / WING_FLOATS, cubeCount,
-    bounds: { min: [0, 0, 0], max: [0, 0, 0] },
+    bounds: { min: [0, 0, 0], max: [0, 0, 0], near: 0 },
   };
   data.bounds = wingBounds(data);
   return data;
@@ -410,6 +412,7 @@ export function poseWing(model: WingModelData, base: Mat, a: WingAnim, out: Floa
 
 /** Ausdehnung der Vertices in der Ruhepose (idle-Oeffnung, ohne Flap und Wiegen), im Blockbench-Raum */
 function wingBounds(model: WingModelData): WingBounds {
+  let near = Infinity;
   const base = new Float64Array(16);
   mIdentity(base);
   const pose = new Float32Array(model.nodes.length * 16);
@@ -430,7 +433,8 @@ function wingBounds(model: WingModelData): WingBounds {
         if (p[k] < min[k]) min[k] = p[k];
         if (p[k] > max[k]) max[k] = p[k];
       }
+      if (Math.abs(p[0]) < 4 && p[2] < near) near = p[2];
     }
   });
-  return { min, max };
+  return { min, max, near: Number.isFinite(near) ? near : 0 };
 }

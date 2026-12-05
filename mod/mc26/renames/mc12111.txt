@@ -7,6 +7,7 @@ PlayerFaceExtractor => PlayerFaceRenderer
 addClientSystemMessage( => addMessage(
 getOverworldClockTime() => getDayTime()
 g.item( => g.renderItem(
+g.itemDecorations( => g.renderItemDecorations(
 g.entity( => g.submitEntityRenderState(
 
 # Inventar-Klicks
@@ -72,3 +73,12 @@ this.handleCursor(g) => g.requestCursor(com.mojang.blaze3d.platform.cursor.Curso
 
 # Level-Zahl
 "extractExperienceLevel" => "renderExperienceLevel"
+
+# Chat Heads: eine Methode fuer alle Nachrichten
+method = {"addServerSystemMessage", "addPlayerMessage"} => method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V"
+
+# Sichtfeld: bis 1.21.11 rechnet es der GameRenderer, CameraMixin merkt es sich
+return camera.getFov(); => return seenFov;
+
+# rollende Menues zeichnen ihre Knoepfe selbst
+w.extractRenderState(g, mouseX, y, delta); => w.render(g, mouseX, y, delta);

@@ -71,6 +71,13 @@ class Image {
     this.round(x + 1, y + 1, w - 2, h - 2, radii.map((v) => Math.max(0, v - 1)), fill);
   }
 
+  /** alles ab Punkt x wieder durchsichtig machen */
+  cut(x) {
+    for (let j = 0; j < this.png.height; j++) {
+      for (let i = x * S; i < this.png.width; i++) this.png.data[(j * this.png.width + i) * 4 + 3] = 0;
+    }
+  }
+
   /** Zeichen-Bild: jedes Zeichen ein Punkt, Farben aus palette */
   art(x, y, rows, palette) {
     rows.forEach((row, j) => {
@@ -127,25 +134,7 @@ for (const [name, fill, border, many] of [
   });
 }
 
-/* ---------------- Filter "nur herstellbare" ---------------- */
-const CHECK = ['.......#', '......##', '#....##.', '##..##..', '.####...', '..##....'];
-const CROSS = ['##...##', '.##.##.', '..###..', '..###..', '.##.##.', '##...##'];
-const TABLE = ['llllllllll', 'ldllddlldl', 'llllllllll', 'dddddddddd', 'dbbbbbbbbd', 'dbddbbddbd', 'dbddbbddbd', 'dbbbbbbbbd', 'dbbbbbbbbd', 'dddddddddd'];
-const FURNACE = ['llllllllll', 'lbbbbbbbbl', 'lbkkkkkkbl', 'lbbbbbbbbl', 'dddddddddd', 'dbkkkkkkbd', 'dbkkffkkbd', 'dbkffffkbd', 'dbbbbbbbbd', 'dddddddddd'];
-for (const [prefix, icon, palette] of [
-  ['filter', TABLE, { l: C.woodLight, d: C.woodDark, b: C.wood }],
-  ['furnace_filter', FURNACE, { l: C.stoneLight, d: C.stoneDark, b: C.stone, k: C.deep, f: '#ff9a2e' }],
-]) {
-  for (const [state, on] of [['enabled', true], ['disabled', false]]) {
-    for (const [suffix, hover] of [['', false], ['_highlighted', true]]) {
-      sprite(`${prefix}_${state}${suffix}`, 26, 16, (img) => {
-        img.box(0, 0, 26, 16, 3, on ? C.tint : hover ? C.hover : C.field, hover ? C.accent : on ? C.edge : C.line);
-        img.art(3, 5, on ? CHECK : CROSS, { '#': on ? C.accent : C.red });
-        img.art(13, 3, icon, palette);
-      });
-    }
-  }
-}
+/* Die Filterknoepfe neben der Suche haben keine eigene Grafik: die Mod uebernimmt beim Laden das Symbol von Minecraft */
 
 /* ---------------- Auswahl bei mehreren Rezepten ---------------- */
 for (const furnace of [false, true]) {
@@ -185,10 +174,15 @@ for (const [name, mirror] of [['page_forward', false], ['page_backward', true]])
 }
 
 /* ---------------- Reiter links am Fenster ---------------- */
-sprite('tab', 35, 27, (img) => img.box(0, 0, 33, 27, [6, 2, 2, 6], C.deep, C.line));
+// Der Fensterrand liegt bei Punkt 30 des Reiters (gewaehlt: 32, er rueckt zwei Punkte nach links). Die Reiter sitzen
+// buendig am Fenster, mit zwei Punkten Abstand zueinander
+sprite('tab', 35, 27, (img) => {
+  img.box(2, 1, 33, 25, [6, 0, 0, 6], C.deep, C.line);
+  img.cut(30); // endet am Fensterrand, der durchlaeuft
+});
 sprite('tab_selected', 35, 27, (img) => {
-  img.box(0, 0, 38, 27, [6, 0, 0, 6], C.panel, C.edge); // rechts offen: geht in das Fenster ueber
-  img.round(1.5, 6, 2, 15, 1, C.accent); // Strich mit runden Enden
+  img.box(1, 1, 36, 25, [6, 0, 0, 6], C.panel, C.edge); // rechts offen: unterbricht den Fensterrand
+  img.cut(33);
 });
 
 console.log('Rezeptbuch-Grafiken geschrieben:', fs.readdirSync(path.join(GUI, 'sprites', 'recipe_book')).length, 'Sprites + recipe_book.png');

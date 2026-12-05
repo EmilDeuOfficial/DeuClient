@@ -16,9 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LowShieldMixin {
     private static final String HAND = "submitArmWithItem";
 
-    @Inject(method = HAND, at = @At("HEAD"))
+    @Inject(method = HAND, at = @At("HEAD"), cancellable = true)
     private void deucore$lower(CallbackInfo ci, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) PoseStack pose) {
         if (!stack.is(Items.SHIELD)) return;
+        if (LowView.shieldHidden()) {
+            ci.cancel();
+            return;
+        }
         pose.pushPose();
         pose.translate(0f, -LowView.shield(), 0f);
     }

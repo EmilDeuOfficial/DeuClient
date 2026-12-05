@@ -41,12 +41,11 @@ public class DeuModMenuScreen extends Screen {
     private Tab tab;
     private Category category = lastCategory;
     private String query = "";
-    private int scrollRow;
     private boolean wingsTab;
-    private int cosmeticScroll; // erste sichtbare Zeile der Kollektionen
+    /** Rollstand der Karten bzw. der Kollektionen; dessen Knoepfe liegen darin */
+    private final SmoothScroll scroll = new SmoothScroll();
     private final ScrollBars bars = new ScrollBars();
     private EditBox search;
-    private final List<AbstractWidget> dynamic = new ArrayList<>();
     private final List<Tip> tabTips = new ArrayList<>();
     private List<Feature> features = List.of();
     /** Drehung der Spielervorschau: 0 = von hinten */
@@ -117,6 +116,7 @@ public class DeuModMenuScreen extends Screen {
     protected void init() {
         features = Features.all(p -> new DeuModMenuScreen(p, Tab.COSMETICS));
         tabTips.clear();
+        scroll.clear();
         initTabs();
         if (tab == Tab.MODS) initMods();
         else initCosmetics();
@@ -145,8 +145,7 @@ public class DeuModMenuScreen extends Screen {
     private void switchTab(Tab t, boolean wings) {
         this.tab = t;
         this.wingsTab = wings;
-        this.scrollRow = 0;
-        this.cosmeticScroll = 0;
+        scroll.reset();
         rebuildWidgets();
     }
 
@@ -174,7 +173,7 @@ public class DeuModMenuScreen extends Screen {
             search.setHint(Ui.ui("Suchen...").withColor(0xFF6F7682));
             search.setResponder(s -> {
                 query = s.toLowerCase(Locale.ROOT);
-                scrollRow = 0;
+                scroll.reset();
                 layoutCards();
             });
         }
@@ -199,7 +198,7 @@ public class DeuModMenuScreen extends Screen {
     private void setCategory(Category c) {
         category = c;
         lastCategory = c;
-        scrollRow = 0;
+        scroll.reset();
         rebuildWidgets();
     }
 
@@ -222,33 +221,37 @@ public class DeuModMenuScreen extends Screen {
 
     /** Baut nur die Karten-Widgets neu (Suche behält dabei den Fokus) */
     private void layoutCards() {
-        for (AbstractWidget w : dynamic) removeWidget(w);
-        dynamic.clear();
+        for (AbstractWidget w : scroll.widgets()) removeWidget(w);
+        scroll.clear();
         List<Feature> list = filtered();
         int cols = cols(), cw = cardW(), bh = buttonH(), in = compact() ? 5 : 7;
-        int maxRow = Math.max(0, (list.size() + cols - 1) / cols - rows());
-        scrollRow = Math.max(0, Math.min(scrollRow, maxRow));
-        int start = scrollRow * cols, end = Math.min(list.size(), start + rows() * cols);
-        for (int i = start; i < end; i++) {
+        // alle Karten auf einmal, in ihrer Lage ohne Rollen
+        for (int i = 0; i < list.size(); i++) {
             Feature f = list.get(i);
-            int idx = i - start;
-            int x = innerX() + (idx % cols) * (cw + gap());
-            int y = gridTop() + (idx / cols) * (cardH() + gap());
+            int x = innerX() + (i % cols) * (cw + gap());
+            int y = gridTop() + (i / cols) * (cardH() + gap());
             // Herz oben rechts; unten Zahnrad und An/Aus
-            dynamic.add(addRenderableWidget(new IconButton(x + cw - 17, y + 3, 14, 14, f.isFavorite() ? Ui.I_HEART_FILLED : Ui.I_HEART, Component.empty(), Style.GHOST,
-                    f.isFavorite() ? Ui.GOLD : 0xFF52565E, b -> { f.toggleFavorite(); layoutCards(); })));
+            rolling(new IconButton(x + cw - 17, y + 3, 14, 14, f.isFavorite() ? Ui.I_HEART_FILLED : Ui.I_HEART, Component.empty(), Style.GHOST,
+                    f.isFavorite() ? Ui.GOLD : 0xFF52565E, b -> { f.toggleFavorite(); layoutCards(); }));
             int bx = x + in, by = y + cardH() - bh - in, bw = cw - 2 * in;
             if (hasSettings(f)) {
-                dynamic.add(addRenderableWidget(new IconButton(bx, by, bh + 2, bh, Ui.I_GEAR, Component.empty(), b -> openSettings(f))));
+                rolling(new IconButton(bx, by, bh + 2, bh, Ui.I_GEAR, Component.empty(), b -> openSettings(f)));
                 bx += bh + 5;
                 bw -= bh + 5;
             }
             boolean on = !f.hasToggle() || f.isOn().getAsBoolean();
-            dynamic.add(addRenderableWidget(new ToggleButton(bx, by, bw, bh, on, !f.hasToggle(), b -> {
+            rolling(new ToggleButton(bx, by, bw, bh, on, !f.hasToggle(), b -> {
                 f.setOn().accept(!f.isOn().getAsBoolean());
                 layoutCards();
-            })));
+            }));
         }
+        int rows = (list.size() + cols - 1) / cols;
+        scroll.area(gridTop(), gridTop() + gridH(), rows * (cardH() + gap()) - gap() - gridH());
+    }
+
+    /** ein Knopf der rollenden Flaeche: wird dort beschnitten gezeichnet */
+    private void rolling(AbstractWidget widget) {
+        scroll.hold(addWidget(widget));
     }
 
     private void openSettings(Feature f) {
@@ -261,7 +264,7 @@ public class DeuModMenuScreen extends Screen {
         }
     }
 
-    private void drawCards(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    private void drawCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         // Suchfeld
         int fy = panelY() + pad(), h = chipH();
         DeuRender.roundRect(g, searchX(), fy, searchW(), h, 4, Ui.FIELD);
@@ -269,14 +272,16 @@ public class DeuModMenuScreen extends Screen {
 
         List<Feature> list = filtered();
         int cols = cols(), cw = cardW(), bh = buttonH(), in = compact() ? 5 : 7;
-        int start = scrollRow * cols, end = Math.min(list.size(), start + rows() * cols);
         if (list.isEmpty()) Ui.centered(g, "Keine Funktionen gefunden.", this.width / 2, gridTop() + 30, Ui.TEXT_DIM);
-        for (int i = start; i < end; i++) {
+        scroll.step();
+        int top = gridTop(), bottom = top + gridH();
+        g.enableScissor(panelX(), top, panelX() + panelW(), bottom);
+        for (int i = 0; i < list.size(); i++) {
             Feature f = list.get(i);
-            int idx = i - start;
-            int x = innerX() + (idx % cols) * (cw + gap());
-            int y = gridTop() + (idx / cols) * (cardH() + gap());
-            boolean hover = mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + cardH();
+            int x = innerX() + (i % cols) * (cw + gap());
+            int y = top + (i / cols) * (cardH() + gap()) - scroll.offset();
+            if (y + cardH() <= top || y >= bottom) continue;
+            boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + cardH();
             boolean on = !f.hasToggle() || f.isOn().getAsBoolean();
             DeuRender.roundRect(g, x, y, cw, cardH(), 5, hover ? Ui.CARD_HOVER : Ui.CARD);
             // Name oben links, Icon in der Mitte
@@ -284,19 +289,18 @@ public class DeuModMenuScreen extends Screen {
             int areaTop = y + 17, areaBottom = y + cardH() - bh - in - 2;
             int is = Math.max(10, Math.min(compact() ? 22 : 30, areaBottom - areaTop - 4));
             Ui.iconCentered(g, f.icon(), x + cw / 2, (areaTop + areaBottom) / 2, is, on ? 0xFFFFFFFF : 0xFF62666E);
-            if (mouseX >= x && mouseX < x + cw && mouseY >= areaTop && mouseY < areaBottom) tipText = f.description();
+            if (hover && mouseY >= areaTop && mouseY < areaBottom) tipText = f.description();
         }
-        // Rollbalken
-        int rows = (list.size() + cols - 1) / cols;
-        if (rows > rows()) {
-            int trackH = gridH();
-            bars.add(g, mouseX, mouseY, panelX() + panelW() - pad() / 2 - 2, gridTop(), trackH, Math.max(16, trackH * rows() / rows),
-                    rows - rows(), scrollRow, v -> {
-                        if (v == scrollRow) return;
-                        scrollRow = v;
-                        layoutCards();
-                    });
-        }
+        scroll.draw(g, mouseX, mouseY, delta);
+        g.disableScissor();
+        rollBar(g, mouseX, mouseY, panelX() + panelW() - pad() / 2 - 2);
+    }
+
+    private void rollBar(GuiGraphicsExtractor g, int mouseX, int mouseY, int x) {
+        if (scroll.max() <= 0) return;
+        int track = tab == Tab.MODS ? gridH() : tileBottom() - gridTop();
+        bars.add(g, mouseX, mouseY, x, gridTop(), track, Math.max(16, track * track / (track + scroll.max())),
+                scroll.max(), scroll.goal(), scroll::jump);
     }
 
     /* ================= Tab: Kosmetik ================= */
@@ -316,10 +320,10 @@ public class DeuModMenuScreen extends Screen {
         boolean header() { return tiles == null; }
     }
 
-    /** Sichtbare Zeile mit ihrer Position */
+    /** Zeile mit ihrer Lage ohne Rollen */
     private record Placed(Row row, int y) {}
 
-    private record Layout(List<Row> rows, List<Placed> visible, int perRow, int tileW, int tileH, int maxScroll) {}
+    private record Layout(List<Placed> rows, int perRow, int tileW, int tileH, int maxScroll) {}
 
     private List<Cosmetics.Collection> collections() {
         List<Cosmetics.Collection> out = new ArrayList<>();
@@ -338,32 +342,20 @@ public class DeuModMenuScreen extends Screen {
         int avail = tileBottom() - gridTop();
         // eine Ueberschrift und zwei Reihen sollen ohne Scrollen passen
         int tileH = Math.max(48, Math.min(compact() ? 84 : 118, (avail - HEADER - 2 * gap) / 2));
-        List<Row> rows = new ArrayList<>();
+        List<Placed> rows = new ArrayList<>();
+        int y = gridTop();
         for (Cosmetics.Collection k : collections()) {
             List<Cosmetics.Item> items = wingsTab ? k.wings() : k.capes();
             if (items.isEmpty()) continue;
-            rows.add(new Row(k, null));
+            rows.add(new Placed(new Row(k, null), y));
+            y += HEADER + gap;
             if (DeuConfig.get().collapsedCollections.contains(k.id())) continue;
-            for (int i = 0; i < items.size(); i += perRow) rows.add(new Row(k, items.subList(i, Math.min(items.size(), i + perRow))));
+            for (int i = 0; i < items.size(); i += perRow) {
+                rows.add(new Placed(new Row(k, items.subList(i, Math.min(items.size(), i + perRow))), y));
+                y += tileH + gap;
+            }
         }
-        // so weit scrollen, bis die letzte Zeile ganz zu sehen ist
-        int maxScroll = rows.size(), used = -gap;
-        while (maxScroll > 0) {
-            used += (rows.get(maxScroll - 1).header() ? HEADER : tileH) + gap;
-            if (used > avail) break;
-            maxScroll--;
-        }
-        maxScroll = Math.min(maxScroll, Math.max(0, rows.size() - 1));
-        cosmeticScroll = Math.max(0, Math.min(cosmeticScroll, maxScroll));
-        List<Placed> visible = new ArrayList<>();
-        int y = gridTop();
-        for (int i = cosmeticScroll; i < rows.size(); i++) {
-            int h = rows.get(i).header() ? HEADER : tileH;
-            if (y + h > tileBottom()) break;
-            visible.add(new Placed(rows.get(i), y));
-            y += h + gap;
-        }
-        return new Layout(rows, visible, perRow, tileW, tileH, maxScroll);
+        return new Layout(rows, perRow, tileW, tileH, Math.max(0, y - gap - gridTop() - avail));
     }
 
     private static int noneWidth() { return Ui.width("Nichts anlegen") + 28; }
@@ -413,11 +405,11 @@ public class DeuModMenuScreen extends Screen {
                 b -> select("")).selected(selected.isEmpty()));
         // unsichtbare Knoepfe ueber Ueberschriften und Kacheln (gezeichnet wird in drawCosmetics)
         Layout layout = layout();
-        for (Placed p : layout.visible()) {
+        for (Placed p : layout.rows()) {
             Row row = p.row();
             if (row.header()) {
                 String id = row.collection().id();
-                addRenderableWidget(new IconButton(innerX(), p.y(), listW() - 5, HEADER, null, Component.empty(), Style.GHOST, 0, b -> {
+                rolling(new IconButton(innerX(), p.y(), listW() - 5, HEADER, null, Component.empty(), Style.GHOST, 0, b -> {
                     if (!cfg.collapsedCollections.remove(id)) cfg.collapsedCollections.add(id);
                     DeuConfig.save();
                     rebuildWidgets();
@@ -427,23 +419,27 @@ public class DeuModMenuScreen extends Screen {
             for (int i = 0; i < row.tiles().size(); i++) {
                 Cosmetics.Item it = row.tiles().get(i);
                 int x = innerX() + i * (layout.tileW() + gap());
-                addRenderableWidget(new IconButton(x, p.y(), layout.tileW(), layout.tileH(), null, Component.empty(), Style.GHOST, 0, b -> select(it.id())));
+                rolling(new IconButton(x, p.y(), layout.tileW(), layout.tileH(), null, Component.empty(), Style.GHOST, 0, b -> select(it.id())));
             }
         }
+        scroll.area(gridTop(), tileBottom(), layout.maxScroll());
     }
 
-    private void drawCosmetics(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    private void drawCosmetics(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         DeuConfig cfg = DeuConfig.get();
         String selected = wingsTab ? cfg.wings : cfg.cape;
         Layout layout = layout();
         int tw = layout.tileW(), th = layout.tileH();
-        for (Placed p : layout.visible()) {
+        scroll.step();
+        g.enableScissor(panelX(), gridTop(), innerX() + listW(), tileBottom());
+        for (Placed p : layout.rows()) {
             Row row = p.row();
-            int y = p.y();
+            int y = p.y() - scroll.offset();
+            if (y + (row.header() ? HEADER : th) <= gridTop() || y >= tileBottom()) continue;
             if (row.header()) {
                 // Ueberschrift: Pfeil, Name, Anzahl
                 boolean closed = cfg.collapsedCollections.contains(row.collection().id());
-                boolean hover = mouseX >= innerX() && mouseX < innerX() + listW() - 5 && mouseY >= y && mouseY < y + HEADER;
+                boolean hover = scroll.inside(mouseY) && mouseX >= innerX() && mouseX < innerX() + listW() - 5 && mouseY >= y && mouseY < y + HEADER;
                 DeuRender.roundRect(g, innerX(), y, listW() - 5, HEADER, 4, hover ? Ui.CARD_HOVER : Ui.CARD);
                 g.pose().pushMatrix();
                 g.pose().translate(innerX() + 9, y + HEADER / 2f);
@@ -459,7 +455,7 @@ public class DeuModMenuScreen extends Screen {
                 Cosmetics.Item it = row.tiles().get(i);
                 int x = innerX() + i * (tw + gap());
                 boolean sel = it.id().equals(selected);
-                boolean hover = mouseX >= x && mouseX < x + tw && mouseY >= y && mouseY < y + th;
+                boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + tw && mouseY >= y && mouseY < y + th;
                 if (sel) DeuRender.roundRect(g, x - 1, y - 1, tw + 2, th + 2, 6, Ui.ACCENT);
                 DeuRender.roundRect(g, x, y, tw, th, 5, hover ? Ui.CARD_HOVER : Ui.CARD);
                 int art = th - 16;
@@ -473,16 +469,9 @@ public class DeuModMenuScreen extends Screen {
                 Ui.centered(g, Ui.ellipsize(it.name(), tw - 6), x + tw / 2, y + th - 12, sel ? Ui.GOLD : Ui.TEXT);
             }
         }
-        // Rollbalken
-        if (layout.maxScroll() > 0) {
-            int trackH = tileBottom() - gridTop(), total = layout.rows().size();
-            bars.add(g, mouseX, mouseY, innerX() + listW() - 2, gridTop(), trackH, Math.max(16, trackH * (total - layout.maxScroll()) / total),
-                    layout.maxScroll(), cosmeticScroll, v -> {
-                        if (v == cosmeticScroll) return;
-                        cosmeticScroll = v;
-                        rebuildWidgets();
-                    });
-        }
+        scroll.draw(g, mouseX, mouseY, delta);
+        g.disableScissor();
+        rollBar(g, mouseX, mouseY, innerX() + listW() - 2);
         if (wingsTab) {
             int ty = sizeRowY() + (chipH() - 8) / 2, bw = chipH() + 4, bx = sizeButtonsX();
             Ui.text(g, "Flügelgröße", innerX(), ty, Ui.TEXT_DIM);
@@ -510,7 +499,7 @@ public class DeuModMenuScreen extends Screen {
             turning = true;
             return true;
         }
-        return super.mouseClicked(e, doubleClick);
+        return scroll.clicked(e.y(), () -> super.mouseClicked(e, doubleClick));
     }
 
     @Override
@@ -530,14 +519,9 @@ public class DeuModMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (tab == Tab.MODS && scrollY != 0) {
-            scrollRow += scrollY < 0 ? 1 : -1;
-            layoutCards();
-            return true;
-        }
-        if (tab == Tab.COSMETICS && scrollY != 0 && mouseX < previewX()) {
-            cosmeticScroll += scrollY < 0 ? 1 : -1;
-            rebuildWidgets();
+        if (scrollY != 0 && (tab == Tab.MODS || mouseX < previewX())) {
+            // eine Raste: gut eine halbe Reihe, feine Touchpad-Schritte entsprechend weniger
+            scroll.by(-scrollY * (tab == Tab.MODS ? cardH() + gap() : layout().tileH() + gap()) * 0.6);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -581,8 +565,8 @@ public class DeuModMenuScreen extends Screen {
         bars.clear();
         drawHeader(g);
         DeuRender.roundRect(g, panelX(), panelY(), panelW(), panelH(), 7, Ui.BG);
-        if (tab == Tab.MODS) drawCards(g, mouseX, mouseY);
-        else drawCosmetics(g, mouseX, mouseY);
+        if (tab == Tab.MODS) drawCards(g, mouseX, mouseY, delta);
+        else drawCosmetics(g, mouseX, mouseY, delta);
         super.extractRenderState(g, mouseX, mouseY, delta);
         for (Tip t : tabTips) {
             if (mouseX >= t.x() && mouseX < t.x() + t.w() && mouseY >= t.y() && mouseY < t.y() + t.h()) tipText = t.text();

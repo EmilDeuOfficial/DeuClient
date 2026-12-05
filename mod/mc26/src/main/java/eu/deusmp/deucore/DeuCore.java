@@ -34,6 +34,9 @@ public class DeuCore implements ClientModInitializer {
         DeuConfig.load();
         DeuNetwork.init();
         Crosshair.register();
+        FastQuit.register();
+        FoodHud.register();
+        eu.deusmp.deucore.map.Minimap.register();
         applyModuleTheme();
         LOGGER.info("✦ DeuCore geladen - Rechts-Shift öffnet das Mod-Menü");
     }
@@ -63,6 +66,10 @@ public class DeuCore implements ClientModInitializer {
         InventoryTweaks.tick(mc);
         LightOverlay.tick(mc);
         DarkMode.tick(mc);
+        RecipeButton.tick(mc);
+        ShulkerPreview.tick(mc);
+        FoodHud.tick(mc);
+        eu.deusmp.deucore.map.Minimap.tick(mc);
         OnlineCosmetics.tick(mc);
         DemoMode.tick(mc);
         boolean down = Platform.keyDown(InputConstants.KEY_RSHIFT);

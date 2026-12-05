@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.screen.Ui;
@@ -19,7 +20,7 @@ public abstract class CheckboxMixin {
     @Redirect(method = "renderWidget", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
     private void deucore$box(GuiGraphics g, ResourceLocation sprite, int x, int y, int w, int h) {
-        if (!DeuConfig.get().customButtons) {
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/checkbox")) {
             g.blitSprite(sprite, x, y, w, h);
             return;
         }

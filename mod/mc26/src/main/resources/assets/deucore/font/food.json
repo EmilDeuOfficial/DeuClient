@@ -1,0 +1,12 @@
+{
+  "providers": [
+    { "type": "space", "advances": { "\uF801": -1, "\uF80A": -10 } },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_full.png", "ascent": 8, "height": 9, "chars": ["\uE100"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_half.png", "ascent": 8, "height": 9, "chars": ["\uE101"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_full_hunger.png", "ascent": 8, "height": 9, "chars": ["\uE103"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_half_hunger.png", "ascent": 8, "height": 9, "chars": ["\uE104"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_empty.png", "ascent": 8, "height": 9, "chars": ["\uE105"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_empty_hunger.png", "ascent": 8, "height": 9, "chars": ["\uE106"] },
+    { "type": "bitmap", "file": "deucore:font/food_saturation.png", "ascent": 7, "height": 7, "chars": ["\uE110\uE111\uE112\uE113\uE114"] }
+  ]
+}

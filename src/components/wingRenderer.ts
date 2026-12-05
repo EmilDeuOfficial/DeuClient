@@ -50,18 +50,20 @@ export interface WingFrame {
   originY?: number;
 }
 
-/** Ansatz der Fluegel am Ruecken wie im Spiel (WingsLayer): 3 Pixel unter der Schulter, 0.4 Pixel hinter dem Ruecken, 1 Pixel von der Wirbelsaeule */
-export function wingMount(layout: WingLayout, cape: boolean): { rootY: number; spineX: number; backZ: number } {
+/**
+ * Ansatz der Fluegel am Ruecken: 3 Pixel unter der Schulter, 1 Pixel von der Wirbelsaeule. In der Anprobe liegt der
+ * Ansatz jedes Modells direkt am Ruecken (bzw. am Cape): `near` gleicht aus, wie weit das Modell selbst dahinter beginnt.
+ */
+export function wingMount(layout: WingLayout, cape: boolean, near: number): { rootY: number; spineX: number; backZ: number } {
   const body = layout.parts.find((p) => p.id === 'body') ?? { x: 0, y: -2, w: 8, h: 12, d: 4 };
-  let backZ = body.d / 2 + 0.4;
-  if (cape) backZ = Math.max(backZ, Math.abs(layout.cape.z) + layout.cape.t / 2 + 0.2);
-  return { rootY: body.y - body.h / 2 + 3, spineX: 1, backZ };
+  const back = cape ? Math.max(body.d / 2, Math.abs(layout.cape.z) + layout.cape.t / 2) : body.d / 2;
+  return { rootY: body.y - body.h / 2 + 3, spineX: 1, backZ: back - near };
 }
 
 /** Ausdehnung von Spieler und Fluegeln um die Szenenmitte in CSS-Pixeln (ohne Zoom): halbe Breite, nach oben, nach unten */
 export function wingExtent(data: WingModelData, layout: WingLayout): { needX: number; up: number; down: number } {
   const { unit: u } = layout;
-  const m = wingMount(layout, false);
+  const m = wingMount(layout, false, data.bounds.near);
   const { min, max } = data.bounds;
   const needX = (m.spineX + Math.max(Math.abs(min[0]), Math.abs(max[0]))) * u;
   // Blockbench y (hoch) -> Szene y = (rootY - y) * unit (nach unten); der Spieler selbst ist 16 Pixel ueber/unter der Mitte
@@ -351,7 +353,7 @@ export class WingRenderer {
   private drawWings(gl: WebGLRenderingContext, loc: NonNullable<WingRenderer['loc']>, model: WingModelData, f: WingFrame): void {
     const { layout: L, base, view } = this;
     const u = L.unit;
-    const mount = wingMount(L, f.cape);
+    const mount = wingMount(L, f.cape, model.bounds.near);
     const anim = idleAnim(f.ticks);
     // je Seite: Szene * Ansatz * Spiegelung; Blockbench (x, y, z) -> (side * x, -y, -z) * unit
     [1, -1].forEach((side, i) => {

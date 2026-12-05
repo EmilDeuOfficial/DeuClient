@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.screen.Ui;
@@ -30,7 +31,7 @@ public abstract class AbstractSliderButtonMixin extends AbstractWidget.WithInact
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
     private void deucore$slider(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!DeuConfig.get().customButtons) return;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/slider")) return;
         int a = Mth.ceil(this.alpha * 255f);
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = this.active && this.isHoveredOrFocused();

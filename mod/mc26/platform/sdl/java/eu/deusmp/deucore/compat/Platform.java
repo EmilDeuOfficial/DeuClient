@@ -3,6 +3,7 @@ package eu.deusmp.deucore.compat;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
+import net.minecraft.client.Minecraft;
 import eu.deusmp.deucore.mixin.WindowAccessor;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,6 +19,18 @@ import java.io.InputStream;
 /** Alles, was sich zwischen den Minecraft-Versionen unterscheidet: hier ab 26.3 (SDL). */
 public final class Platform {
     private Platform() {}
+
+    /** der Mauszeiger ist frei und sichtbar, auch wenn das Spiel ihn noch festhaelt */
+    public static void freeCursor() {
+        Window window = Minecraft.getInstance().getWindow();
+        org.lwjgl.sdl.SDLMouse.SDL_SetWindowRelativeMouseMode(window.handle(), false);
+        org.lwjgl.sdl.SDLMouse.SDL_ShowCursor();
+    }
+
+    /** die Dateien des Spiels selbst, ohne andere Packs */
+    public static net.minecraft.server.packs.PackResources vanillaPack() {
+        return Minecraft.getInstance().getVanillaPackResources().fullResources();
+    }
 
     public static boolean keyDown(int key) {
         return InputConstants.isKeyDown(key);

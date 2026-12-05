@@ -3,6 +3,9 @@ package eu.deusmp.deucore.mixin;
 import eu.deusmp.deucore.cosmetics.Cosmetics;
 import eu.deusmp.deucore.cosmetics.DeuAvatarState;
 import eu.deusmp.deucore.cosmetics.ElytraWings;
+import eu.deusmp.deucore.cosmetics.SkinLayers;
+import eu.deusmp.deucore.cosmetics.SkinLayersLayer;
+import eu.deusmp.deucore.cosmetics.SkinSource;
 import eu.deusmp.deucore.cosmetics.WingModel;
 import eu.deusmp.deucore.cosmetics.WingsLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,6 +32,7 @@ public abstract class AvatarRendererMixin {
     @SuppressWarnings("unchecked")
     private void deucore$addWings(EntityRendererProvider.Context ctx, boolean slim, CallbackInfo ci) {
         ((LivingEntityRendererAccessor) this).deucore$addLayer(new WingsLayer((AvatarRenderer<?>) (Object) this));
+        ((LivingEntityRendererAccessor) this).deucore$addLayer(new SkinLayersLayer((AvatarRenderer<?>) (Object) this));
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
@@ -45,5 +49,39 @@ public abstract class AvatarRendererMixin {
             state.skin = new PlayerSkin(skin.body(), cape, cape, skin.model(), skin.secure());
             state.showCape = !state.isInvisible;
         }
+        deucore$skinLayers(state);
+    }
+
+    /** in der Naehe ersetzt die 3D-Schicht die flache; unter einem Helm bleibt der Hut, wie er ist */
+    private static void deucore$skinLayers(AvatarRenderState state) {
+        SkinLayers.Mesh mesh = state.isInvisible || state.isSpectator || state.distanceToCameraSq > SkinLayers.RANGE_SQ ? null : SkinSource.mesh(state.skin);
+        int parts = 0;
+        if (mesh != null) {
+            if (state.showHat && state.headEquipment.isEmpty() && mesh.has(SkinLayers.HEAD)) {
+                parts |= 1 << SkinLayers.HEAD;
+                state.showHat = false;
+            }
+            if (state.showJacket && mesh.has(SkinLayers.BODY)) {
+                parts |= 1 << SkinLayers.BODY;
+                state.showJacket = false;
+            }
+            if (state.showRightSleeve && mesh.has(SkinLayers.RIGHT_ARM)) {
+                parts |= 1 << SkinLayers.RIGHT_ARM;
+                state.showRightSleeve = false;
+            }
+            if (state.showLeftSleeve && mesh.has(SkinLayers.LEFT_ARM)) {
+                parts |= 1 << SkinLayers.LEFT_ARM;
+                state.showLeftSleeve = false;
+            }
+            if (state.showRightPants && mesh.has(SkinLayers.RIGHT_LEG)) {
+                parts |= 1 << SkinLayers.RIGHT_LEG;
+                state.showRightPants = false;
+            }
+            if (state.showLeftPants && mesh.has(SkinLayers.LEFT_LEG)) {
+                parts |= 1 << SkinLayers.LEFT_LEG;
+                state.showLeftPants = false;
+            }
+        }
+        ((DeuAvatarState) state).deucore$setSkin(parts == 0 ? null : mesh, parts);
     }
 }

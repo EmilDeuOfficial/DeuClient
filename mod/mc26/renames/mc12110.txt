@@ -40,3 +40,11 @@ java.util.List<?> metadata, java.util.Optional<?> texture, CallbackInfo ci) => j
 # Fortschritte-Reiter: bis 1.21.10 kommt nur die Fensterposition an, den Platz des Reiters dazurechnen
 @Shadow @Final private int max; => @Shadow @Final private int max; @Shadow public abstract int getX(int index); @Shadow public abstract int getY(int index);
 String type = ((Enum<?>) (Object) this).name(); => x += getX(index); y += getY(index); String type = ((Enum<?>) (Object) this).name();
+
+# Fast Quit: bis 1.21.10 wartet die kuerzere Form von disconnect
+disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V => disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V
+
+# Kamera
+camera.position() => camera.getPosition()
+camera.yRot() => camera.getYRot()
+camera.xRot() => camera.getXRot()

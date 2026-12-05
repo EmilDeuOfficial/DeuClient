@@ -154,8 +154,9 @@ export function Home() {
           {t('home.news')}
         </div>
         <FeatureCard icon="sparkle" title="DeuCore" text={t('home.feature1')} badge="⇧ R-Shift" onClick={() => setPage('shop' as Page)} />
-        <FeatureCard icon="bolt" title="HUD & Module" text={t('home.feature2')} onClick={() => setPage('extras' as Page)} />
-        <FeatureCard icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={() => setPage('modpacks' as Page)} />
+        {/* HUD und Module gibt es nur im Spiel: die Karte erklaert sie nur und fuehrt nirgendwohin */}
+        <FeatureCard icon="bolt" title="HUD & Module" text={t('home.feature2')} />
+        <FeatureCard icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={selectedInstance ? () => openPack(selectedInstance.id) : undefined} />
       </aside>
     </div>
   );

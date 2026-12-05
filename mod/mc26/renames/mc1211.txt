@@ -20,3 +20,6 @@ renderBlurredBackground(); => renderBlurredBackground(0f);
 int depth, ResourceLocation style, CallbackInfo ci => int depth, CallbackInfo ci
 shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z => shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z
 (LivingEntity entity, double distanceSq, CallbackInfoReturnable => (LivingEntity entity, CallbackInfoReturnable
+
+# Anteil des laufenden Ticks
+Minecraft.getInstance().getDeltaTracker() => Minecraft.getInstance().getTimer()

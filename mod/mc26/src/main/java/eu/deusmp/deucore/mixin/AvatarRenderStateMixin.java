@@ -17,6 +17,28 @@ public abstract class AvatarRenderStateMixin implements DeuAvatarState {
     @Unique
     private float deucore$wingScale = 1f;
 
+    @Unique
+    private eu.deusmp.deucore.cosmetics.SkinLayers.Mesh deucore$skinMesh;
+
+    @Unique
+    private int deucore$skinParts;
+
+    @Override
+    public eu.deusmp.deucore.cosmetics.SkinLayers.Mesh deucore$getSkinMesh() {
+        return deucore$skinMesh;
+    }
+
+    @Override
+    public int deucore$getSkinParts() {
+        return deucore$skinParts;
+    }
+
+    @Override
+    public void deucore$setSkin(eu.deusmp.deucore.cosmetics.SkinLayers.Mesh mesh, int parts) {
+        this.deucore$skinMesh = mesh;
+        this.deucore$skinParts = parts;
+    }
+
     @Override
     public float deucore$getWingScale() {
         return deucore$wingScale;

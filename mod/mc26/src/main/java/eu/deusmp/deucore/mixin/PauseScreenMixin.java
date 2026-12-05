@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PauseScreenMixin {
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void deucore$logo(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!DeuConfig.get().customPauseMenu) return;
+        if (!DeuConfig.get().customPauseMenu || ServerPacks.ownMenu()) return;
         Screen self = (Screen) (Object) this;
         int w = self.width, h = self.height;
         int topBtn = Integer.MAX_VALUE;

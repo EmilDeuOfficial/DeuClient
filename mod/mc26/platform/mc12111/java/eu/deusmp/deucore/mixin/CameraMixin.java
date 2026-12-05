@@ -16,5 +16,6 @@ public abstract class CameraMixin {
         if (!useFovSetting) return; // die Hand behaelt ihr Sichtfeld
         float factor = Zoom.currentFactor(partialTick);
         if (factor > 1.001f) cir.setReturnValue(cir.getReturnValue() / factor);
+        Zoom.seenFov = cir.getReturnValue();
     }
 }

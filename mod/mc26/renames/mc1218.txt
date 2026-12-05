@@ -63,3 +63,5 @@ ItemEntityRenderer;submitMultipleFromCount => ItemEntityRenderer;renderMultipleF
 
 # Anmeldung bei Mojang (Online-Cosmetics)
 mc.services().sessionService() => mc.getMinecraftSessionService()
+
+info.getProfile().name() => info.getProfile().getName()

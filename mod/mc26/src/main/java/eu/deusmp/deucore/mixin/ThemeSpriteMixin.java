@@ -24,7 +24,8 @@ public abstract class ThemeSpriteMixin {
             + "Lcom/mojang/blaze3d/platform/NativeImage;Ljava/util/Optional;Ljava/util/List;Ljava/util/Optional;)V", at = @At("RETURN"))
     private void deucore$theme(Identifier name, net.minecraft.client.resources.metadata.animation.FrameSize size, NativeImage image,
                                java.util.Optional<?> animation, java.util.List<?> metadata, java.util.Optional<?> texture, CallbackInfo ci) {
-        NativeImage next = Theme.loaded(name.getNamespace(), "textures/gui/sprites/" + name.getPath() + ".png", image);
+        NativeImage next = name.getPath().startsWith("block/") ? eu.deusmp.deucore.WorldTextures.loaded(name.getNamespace(), name.getPath(), image)
+                : Theme.loaded(name.getNamespace(), "textures/gui/sprites/" + name.getPath() + ".png", image);
         if (next == image) return;
         // feiner aufgeloest (runde Ecken): das Sprite uebernimmt das neue Bild samt Groesse
         originalImage = next;

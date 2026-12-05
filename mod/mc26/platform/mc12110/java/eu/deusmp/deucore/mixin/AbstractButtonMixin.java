@@ -1,5 +1,6 @@
 package eu.deusmp.deucore.mixin;
 
+import eu.deusmp.deucore.ServerPacks;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
@@ -28,14 +29,15 @@ public abstract class AbstractButtonMixin extends AbstractWidget {
     @Override
     public Component getMessage() {
         Component msg = super.getMessage();
-        if (!DeuConfig.get().customButtons || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())) return msg;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())) return msg;
         return msg.copy().withStyle(st -> st.withFont(eu.deusmp.deucore.screen.Ui.uiFont()));
     }
 
     @Redirect(method = "renderWidget", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIII)V"))
     private void deucore$sprite(GuiGraphics g, RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int w, int h, int color) {
-        if (!DeuConfig.get().customButtons) {
+        // vom Server neu gemalte Knoepfe zeichnet das Spiel selbst
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") && !(((Object) this) instanceof GoldButton)) {
             g.blitSprite(pipeline, sprite, x, y, w, h, color);
             return;
         }

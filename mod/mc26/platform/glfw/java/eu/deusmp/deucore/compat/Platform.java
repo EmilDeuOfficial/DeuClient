@@ -21,6 +21,17 @@ import java.nio.IntBuffer;
 public final class Platform {
     private Platform() {}
 
+    /** der Mauszeiger ist frei und sichtbar, auch wenn das Spiel ihn noch festhaelt */
+    public static void freeCursor() {
+        Window window = Minecraft.getInstance().getWindow();
+        GLFW.glfwSetInputMode(window.handle(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+    }
+
+    /** die Dateien des Spiels selbst, ohne andere Packs */
+    public static net.minecraft.server.packs.PackResources vanillaPack() {
+        return Minecraft.getInstance().getVanillaPackResources();
+    }
+
     public static boolean keyDown(int key) {
         return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key);
     }

@@ -261,6 +261,7 @@ function registerIpc() {
   handle('instances:worlds', (id: string) => instances.listWorlds(id));
   handle('instances:screenshots', (id: string) => instances.listScreenshots(id));
   handle('instances:openScreenshot', (id: string, file: string) => instances.openScreenshot(id, file));
+  handle('instances:deleteScreenshot', async (id: string, file: string) => shell.trashItem(instances.screenshotPath(id, file)));
   handle('instances:stats', (id: string) => instances.instanceStats(id));
   handle('instances:managedMods', (id: string) => {
     const inst = instances.getInstance(id);

@@ -209,6 +209,12 @@ export function listScreenshots(id: string, limit = 24): ScreenshotInfo[] {
     .map(({ f, time }) => ({ file: f, time, dataUrl: `data:image/png;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}` }));
 }
 
+export function screenshotPath(id: string, file: string): string {
+  const p = path.join(instanceDir(id), 'screenshots', path.basename(file));
+  if (!/\.png$/i.test(p) || !fs.existsSync(p)) throw new Error('Screenshot nicht gefunden');
+  return p;
+}
+
 export function openScreenshot(id: string, file: string): void {
   const p = path.join(instanceDir(id), 'screenshots', path.basename(file));
   if (fs.existsSync(p)) void shell.openPath(p);

@@ -51,7 +51,7 @@ export function ContentManager({ inst, type }: { inst: Instance; type: ContentTy
       {adding ? (
         <Discover key={`${inst.id}-${type}`} inst={inst} type={type} installedIds={installedIds} onInstalled={refreshInstalled} />
       ) : (
-        <Installed key={`${inst.id}-${type}-${version}`} inst={inst} type={type} onChanged={refreshInstalled} />
+        <Installed key={`${inst.id}-${type}`} version={version} inst={inst} type={type} onChanged={refreshInstalled} />
       )}
     </div>
   );
@@ -383,7 +383,7 @@ function renderMarkdown(md: string): string {
 
 /* ====================== Installiert ====================== */
 
-function Installed({ inst, type, onChanged }: { inst: Instance; type: ContentType; onChanged: () => void }) {
+function Installed({ inst, type, version, onChanged }: { inst: Instance; type: ContentType; version: number; onChanged: () => void }) {
   const { t, toast } = useApp();
   const [items, setItems] = useState<InstalledContent[]>([]);
   const [checking, setChecking] = useState(false);
@@ -392,7 +392,8 @@ function Installed({ inst, type, onChanged }: { inst: Instance; type: ContentTyp
   const reload = useCallback(async () => {
     if (inst) setItems(await api.modrinth.installed(inst.id, type));
   }, [inst, type]);
-  useEffect(() => void reload(), [reload]);
+  // neu lesen, ohne die Liste neu aufzubauen: die Stelle, an der man gescrollt hat, bleibt
+  useEffect(() => void reload(), [reload, version]);
 
   const check = async () => {
     if (!inst) return;

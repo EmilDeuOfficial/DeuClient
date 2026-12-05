@@ -65,7 +65,8 @@ public final class Theme {
 
     /** true: dieses Bild der Oberflaeche wird beim Laden veraendert (eigene Textur oder Dark Mode) */
     public static boolean wants(String namespace, String path) {
-        return ownTexture(namespace, path) || RecipeButton.applies(namespace, path) || DarkMode.applies(namespace, path);
+        return (ownTexture(namespace, path) || RecipeButton.applies(namespace, path) || DarkMode.applies(namespace, path))
+                && !ServerPacks.provides(namespace, path);
     }
 
     /**
@@ -73,8 +74,10 @@ public final class Theme {
      * @return das zu verwendende Bild; ist es ein anderes, muss der Aufrufer das alte schliessen
      */
     public static NativeImage loaded(String namespace, String path, NativeImage img) {
+        // was ein Server geaendert hat, bleibt so, wie er es gemalt hat
+        if (!wants(namespace, path)) return img;
         if (ownTexture(namespace, path)) recolor(img);
-        else if (RecipeButton.applies(namespace, path)) return RecipeButton.draw(img, path.endsWith("highlighted.png"));
+        else if (RecipeButton.applies(namespace, path)) return RecipeButton.draw(img, path);
         else if (DarkMode.applies(namespace, path)) return DarkMode.recolor(img, path);
         return img;
     }
@@ -87,7 +90,7 @@ public final class Theme {
 
     /** Farbe einer Zeichenoperation: nur die DeuClient-Gruentoene (Farbton 130-152 Grad) werden umgefaerbt */
     public static int c(int argb) {
-        return map(argb, 130f, 152f, 1f);
+        return paused ? argb : map(argb, 130f, 152f, 1f);
     }
 
     /**
@@ -106,7 +109,7 @@ public final class Theme {
 
     private static int map(int argb, float from, float to, float spread) {
         if (!loaded) refresh();
-        if (identity || paused) return argb;
+        if (identity) return argb;
         int r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
         if (g <= r || g < b) return argb; // kein Gruen
         int max = g, min = Math.min(r, b);

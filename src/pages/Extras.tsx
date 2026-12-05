@@ -1,5 +1,5 @@
 /**
- * Extras: handverlesene, faire Mods (Performance, Optik, Komfort),
+ * Extras: handverlesene, faire Mods (Performance, Optik, Komfort). Was der DeuClient selbst mitbringt, steht nicht hier,
  * die mit einem Klick in ein Fabric-Modpack installiert werden. Bewusst keine Cheats.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -14,8 +14,8 @@ import type { TKey } from '../i18n';
 
 const CATEGORIES: { id: string; title: TKey; desc: TKey; icon: IconName; color: string; mods: string[] }[] = [
   { id: 'perf', title: 'extras.performance', desc: 'extras.performanceDesc', icon: 'cpu', color: 'from-emerald-400/25', mods: ['sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling', 'moreculling', 'badoptimizations', 'modernfix', 'packet-fixer', 'c2me-fabric'] },
-  { id: 'visual', title: 'extras.visual', desc: 'extras.visualDesc', icon: 'sun', color: 'from-accent-400/25', mods: ['iris', 'continuity', '3dskinlayers', 'not-enough-animations', 'modelfix', 'chat-heads'] },
-  { id: 'comfort', title: 'extras.comfort', desc: 'extras.comfortDesc', icon: 'heart', color: 'from-ink-300/30', mods: ['modmenu', 'xaeros-minimap', 'xaeros-world-map', 'zoomify', 'appleskin', 'jade', 'mouse-tweaks', 'shulkerboxtooltip', 'rei', 'controlling', 'reeses-sodium-options', 'sodium-extra', 'simple-voice-chat', 'full-brightness-toggle'] },
+  { id: 'visual', title: 'extras.visual', desc: 'extras.visualDesc', icon: 'sun', color: 'from-accent-400/25', mods: ['iris', 'continuity', 'not-enough-animations', 'modelfix'] },
+  { id: 'comfort', title: 'extras.comfort', desc: 'extras.comfortDesc', icon: 'heart', color: 'from-ink-300/30', mods: ['modmenu', 'jade', 'rei', 'controlling', 'reeses-sodium-options', 'simple-voice-chat'] },
 ];
 
 export function Extras() {

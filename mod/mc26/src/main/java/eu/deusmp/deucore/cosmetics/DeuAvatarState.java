@@ -11,6 +11,14 @@ public interface DeuAvatarState {
     void deucore$setWingScale(float scale);
 
     /** Pose der Fluegel, die die Elytra ersetzen (siehe {@link ElytraWings}); -1 = normale Elytra */
+    /** Netz der 3D-Skin-Schicht, null: flache Schicht von Minecraft */
+    SkinLayers.Mesh deucore$getSkinMesh();
+
+    /** Bit je Koerperteil (Reihenfolge wie in SkinLayers), das dreidimensional gezeichnet wird */
+    int deucore$getSkinParts();
+
+    void deucore$setSkin(SkinLayers.Mesh mesh, int parts);
+
     int deucore$getElytraPose();
 
     void deucore$setElytraPose(int pose);

@@ -120,6 +120,14 @@ public final class Features {
                 v -> { try { f.setInt(DeuConfig.get(), v); } catch (IllegalAccessException ignored) {} DeuConfig.save(); });
     }
 
+    /** Zahl in Prozent mit Minus und Plus, in Zehnerschritten */
+    private static Setting percent(String label, String name, int min, int max) {
+        Field f = field(name);
+        return new Setting(label, Kind.STEP, null, min, max, 10, " %",
+                () -> { try { return f.getInt(DeuConfig.get()); } catch (IllegalAccessException e) { return 100; } },
+                v -> { try { f.setInt(DeuConfig.get(), v); } catch (IllegalAccessException ignored) {} DeuConfig.save(); });
+    }
+
     private static final int[] ZOOM_KEYS = {InputConstants.KEY_C, InputConstants.KEY_V, InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_B, InputConstants.KEY_LALT};
     private static final String[] ZOOM_KEY_NAMES = {"C", "V", "X", "Z", "B", "Alt"};
 
@@ -156,6 +164,112 @@ public final class Features {
                 Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(
                 new Setting("Schnellleiste", Kind.CYCLE, HotbarArt.NAMES, 0, HotbarArt.NAMES.length - 1, 1, "",
                         () -> DeuConfig.get().hotbarStyle, DarkMode::setHotbarStyle, () -> DeuConfig.get().darkMode)), null));
+        list.add(new Feature("bettergrass", "Besseres Gras", "Grasblöcke, Pfade, Podsol, Myzel und Nylium sehen an den Seiten aus wie oben. Beim Umschalten werden die Grafiken neu geladen.",
+                Category.DEU, "mod_grass", true, bool("betterGrass"), WorldTextures::setBetterGrass, List.of(), null));
+        list.add(new Feature("oreoutlines", "Erz-Umrandung", "Jedes Erz bekommt einen Rand in seiner Farbe und kräftigere Brocken. Beim Umschalten werden die Grafiken neu geladen.",
+                Category.DEU, "mod_ore", true, bool("oreOutlines"), WorldTextures::setOreOutlines, List.of(), null));
+        if (!FoodHud.REPLACED) {
+            list.add(new Feature("foodhud", "Food HUD", "Sättigung und Erschöpfung auf der Hungerleiste, Vorschau für Hunger und Leben beim Halten von Essen und die Werte im Tooltip.",
+                    Category.CLIENT, "mod_apple", true, bool("foodHud"), setBool("foodHud", false), List.of(
+                    toggle("Sättigung", "foodHudSaturation"), toggle("Erschöpfung", "foodHudExhaustion"),
+                    toggle("Vorschau beim Essen", "foodHudPreview"), toggle("Vorschau der Heilung", "foodHudHealth"),
+                    toggle("Werte im Tooltip", "foodHudTooltip"), toggle("Tooltip nur mit Umschalt", "foodHudTooltipShift")), null));
+        }
+        if (!ShulkerPreview.REPLACED) {
+            list.add(new Feature("shulker", "Shulker-Vorschau", "Fährst du über eine Shulkerkiste, siehst du ihren Inhalt als Raster. Die Enderkiste zeigt den Stand vom letzten Öffnen.",
+                    Category.CLIENT, "mod_box", true, bool("shulkerPreview"), setBool("shulkerPreview", false), List.of(), null));
+        }
+        if (!ChatHeads.REPLACED) {
+            list.add(new Feature("chatheads", "Chat-Köpfe", "Vor Chatnachrichten steht der Kopf des Spielers, der sie geschrieben hat.",
+                    Category.CLIENT, "mod_chathead", true, bool("chatHeads"), setBool("chatHeads", false), List.of(), null));
+        }
+        if (!eu.deusmp.deucore.cosmetics.SkinLayers.REPLACED) {
+            list.add(new Feature("skinlayers", "3D-Skins", "Die zweite Skin-Schicht (Hut, Jacke, Ärmel, Hosenbeine) bekommt Dicke, bei dir und anderen Spielern in der Nähe.",
+                    Category.DEU, "mod_layers", true, bool("skinLayers"), setBool("skinLayers", false), List.of(), null));
+        }
+        if (!eu.deusmp.deucore.map.Minimap.MINIMAP_REPLACED) {
+            list.add(new Feature("minimap", "Minimap", "Karte der Umgebung mit Radar, Höhlenansicht und Wegpunkten. M Weltkarte, B neuer Punkt, U Punkteliste, I und O Zoom, Z vergrößern.",
+                    Category.CLIENT, "mod_minimap", true, bool("minimap"), setBool("minimap", false), List.of(
+                    cycle("Größe", "minimapSize", "Klein", "Mittel", "Groß").in("Karte"),
+                    percent("Feine Größe", "minimapScale", 50, 180).in("Karte"),
+                    cycle("Ecke", "minimapCorner", "Oben rechts", "Oben links", "Unten rechts", "Unten links", "Frei").in("Karte"),
+                    cycle("Zoom", "minimapZoom", "0,5x", "1x", "2x", "4x").in("Karte"),
+                    toggle("Norden oben festhalten", "minimapNorthUp").in("Karte"),
+                    toggle("Höhlen unter Tage", "minimapCave").in("Karte"),
+                    cycle("Helligkeit der Höhle", "caveBright", "Dunkel", "Normal", "Hell").in("Karte"),
+                    cycle("Relief", "mapRelief", "Aus", "Normal", "Stark").in("Karte"),
+                    toggle("Blumen zeigen", "mapFlowers").in("Karte"),
+                    toggle("Chunk-Gitter", "mapGrid").in("Karte"),
+                    toggle("Biomgrenzen", "mapBiomes").in("Karte"),
+                    toggle("Schleim-Chunks", "mapSlime").in("Karte"),
+                    cycle("Form", "minimapShape", "Eckig", "Rund").in("Aussehen"),
+                    percent("Deckkraft", "minimapAlpha", 30, 100).in("Aussehen"),
+                    cycle("Rahmen", "minimapFrame", "Themefarbe", "Hell", "Dunkel", "Ohne").in("Aussehen"),
+                    toggle("Himmelsrichtungen", "minimapCompass").in("Aussehen"),
+                    cycle("Pfeilgröße", "mapArrowSize", "Klein", "Normal", "Groß").in("Aussehen"),
+                    cycle("Pfeilfarbe", "mapArrowColor", eu.deusmp.deucore.map.MapView.COLOR_NAMES).in("Aussehen"),
+                    toggle("Text unter der Karte", "minimapInfo").in("Angaben"),
+                    toggle("Koordinaten", "minimapCoords").in("Angaben"),
+                    toggle("Biom", "minimapBiome").in("Angaben"),
+                    toggle("Uhrzeit", "minimapTime").in("Angaben"),
+                    toggle("Echte Uhrzeit", "minimapClock").in("Angaben"),
+                    toggle("Blickrichtung", "minimapFacing").in("Angaben"),
+                    toggle("Blocklicht", "minimapLight").in("Angaben"),
+                    toggle("Spieler", "radarPlayers").in("Radar"),
+                    toggle("Monster", "radarHostile").in("Radar"),
+                    toggle("Tiere", "radarAnimals").in("Radar"),
+                    toggle("Gegenstände", "radarItems").in("Radar"),
+                    toggle("Alles andere", "radarOther").in("Radar"),
+                    cycle("Köpfe", "radarHeads", "Mit Tab", "Immer", "Nie").in("Radar"),
+                    cycle("Punktgröße", "radarDot", "Klein", "Normal", "Groß").in("Radar"),
+                    cycle("Höhenbereich", "radarLevels", "16 Blöcke", "32 Blöcke", "64 Blöcke", "Alle").in("Radar"),
+                    toggle("Radar auch auf Servern", "radarServers").in("Radar"),
+                    toggle("Auf der Minimap", "minimapWaypoints").in("Wegpunkte"),
+                    toggle("Ferne am Rand", "minimapEdge").in("Wegpunkte"),
+                    cycle("Größe der Schildchen", "waypointSize", "Klein", "Normal", "Groß").in("Wegpunkte"),
+                    toggle("In der Welt zeigen", "waypointMarkers").in("Wegpunkte"),
+                    cycle("Sichtweite in der Welt", "waypointRange", "Alle", "250 m", "1000 m", "5000 m").in("Wegpunkte"),
+                    toggle("Entfernung anzeigen", "waypointDistance").in("Wegpunkte"),
+                    toggle("Punkt beim Tod", "waypointDeath").in("Wegpunkte"),
+                    toggle("Spur", "mapTrail").in("Spur"),
+                    cycle("Dauer", "trailTime", "5 s", "12 s", "30 s", "60 s").in("Spur"),
+                    cycle("Farbe der Spur", "trailColor", eu.deusmp.deucore.map.MapView.COLOR_NAMES).in("Spur"),
+                    cycle("Breite", "trailWidth", "Dünn", "Normal", "Dick").in("Spur")), eu.deusmp.deucore.screen.MinimapMoveScreen::new));
+        }
+        if (!eu.deusmp.deucore.map.Minimap.WORLDMAP_REPLACED) {
+            list.add(new Feature("worldmap", "Weltkarte", "Die ganze erkundete Welt auf der Taste M: verschieben, weich zoomen, per Rechtsklick Wegpunkte setzen und teleportieren.",
+                    Category.CLIENT, "mod_location", true, bool("worldMap"), setBool("worldMap", false), List.of(
+                    cycle("Zoom beim Öffnen", "worldZoomStart", "Wie zuletzt", "0,5x", "1x", "2x", "4x").in("Anzeige"),
+                    cycle("Zoom mit dem Rad", "worldZoomSpeed", "Fein", "Normal", "Schnell").in("Anzeige"),
+                    toggle("Leiste mit Koordinaten", "worldStatus").in("Anzeige"),
+                    toggle("Chunk in der Leiste", "worldChunk").in("Anzeige"),
+                    toggle("Chunk unter der Maus", "worldHover").in("Anzeige"),
+                    toggle("Wegpunktfenster offen", "worldPanelOpen").in("Anzeige"),
+                    cycle("Hintergrund", "worldBackground", "Dunkel", "Schwarz", "Grau").in("Anzeige"),
+                    cycle("Relief", "mapRelief", "Aus", "Normal", "Stark").in("Karte"),
+                    toggle("Blumen zeigen", "mapFlowers").in("Karte"),
+                    cycle("Helligkeit der Höhle", "caveBright", "Dunkel", "Normal", "Hell").in("Karte"),
+                    toggle("Biomgrenzen", "mapBiomes").in("Karte"),
+                    toggle("Chunk-Gitter", "mapGrid").in("Karte"),
+                    toggle("Schleim-Chunks", "mapSlime").in("Karte"),
+                    toggle("Wegpunkte", "worldWaypoints").in("Karte"),
+                    toggle("Wegpunktnamen", "mapNames").in("Karte"),
+                    cycle("Größe der Schildchen", "waypointSize", "Klein", "Normal", "Groß").in("Karte"),
+                    cycle("Pfeilgröße", "mapArrowSize", "Klein", "Normal", "Groß").in("Karte"),
+                    cycle("Pfeilfarbe", "mapArrowColor", eu.deusmp.deucore.map.MapView.COLOR_NAMES).in("Karte"),
+                    toggle("Wesen zeigen", "mapEntities").in("Radar"),
+                    toggle("Spieler", "radarPlayers").in("Radar"),
+                    toggle("Spielernamen", "worldPlayerNames").in("Radar"),
+                    toggle("Monster", "radarHostile").in("Radar"),
+                    toggle("Tiere", "radarAnimals").in("Radar"),
+                    toggle("Gegenstände", "radarItems").in("Radar"),
+                    cycle("Köpfe", "radarHeads", "Mit Tab", "Immer", "Nie").in("Radar"),
+                    cycle("Punktgröße", "radarDot", "Klein", "Normal", "Groß").in("Radar"),
+                    toggle("Spur", "mapTrail").in("Spur"),
+                    cycle("Dauer", "trailTime", "5 s", "12 s", "30 s", "60 s").in("Spur"),
+                    cycle("Farbe der Spur", "trailColor", eu.deusmp.deucore.map.MapView.COLOR_NAMES).in("Spur"),
+                    cycle("Breite", "trailWidth", "Dünn", "Normal", "Dick").in("Spur")), null));
+        }
         // ---- Client
         list.add(new Feature("f3name", "F3-Name", "Zeigt \"DeuClient\" und deinen Spielernamen oben im F3-Bildschirm.",
                 Category.CLIENT, "mod_info", true, bool("f3Name"), setBool("f3Name", false), List.of(), null));
@@ -193,10 +307,10 @@ public final class Features {
                 Category.CLIENT, "mod_fog", true, bool("noFog"), setBool("noFog", false), List.of(
                 toggle("Auch unter Wasser", "noFogWater"),
                 toggle("Auch in Lava", "noFogLava")), null));
-        list.add(new Feature("lowfire", "Low Fire", "Zeigt das Feuer vor deinen Augen weiter unten, wenn du brennst.",
+        list.add(new Feature("lowfire", "Low Fire", "Zeigt das Feuer vor deinen Augen weiter unten oder blendet es ganz aus.",
                 Category.CLIENT, "mod_fire", true, bool("lowFire"), setBool("lowFire", false), List.of(
                 cycle("Tiefer", "lowFireLevel", LowView.NAMES)), null));
-        list.add(new Feature("lowshield", "Low Shield", "Hält den Schild weiter unten, damit er weniger verdeckt - auch beim Blocken.",
+        list.add(new Feature("lowshield", "Low Shield", "Hält den Schild weiter unten oder blendet ihn ganz aus, damit er weniger verdeckt - auch beim Blocken.",
                 Category.CLIENT, "mod_shield", true, bool("lowShield"), setBool("lowShield", false), List.of(
                 cycle("Tiefer", "lowShieldLevel", LowView.NAMES)), null));
         list.add(new Feature("tabping", "Tab-Ping", "Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.",

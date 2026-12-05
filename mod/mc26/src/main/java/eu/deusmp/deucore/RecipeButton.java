@@ -1,10 +1,15 @@
 package eu.deusmp.deucore;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 /**
- * Der Rezeptbuch-Knopf: das Buch von Minecraft, in der Themefarbe getoent, auf einer runden Kachel des Clients.
- * Gezeichnet wird beim Laden aus der Grafik der laufenden Version.
+ * Die Knoepfe des Rezeptbuchs auf runden Kacheln des Clients: neben dem Inventar das Buch von Minecraft in der
+ * Themefarbe, neben der Suche das unveraenderte Symbol des Filters (Werkbank bzw. Ofen). Gezeichnet wird beim Laden
+ * aus den Grafiken der laufenden Version.
  */
 final class RecipeButton {
     private RecipeButton() {}
@@ -13,14 +18,34 @@ final class RecipeButton {
     /** hellstes Gruen des Buchs von Minecraft und die Farbe, die es hier bekommt */
     private static final float BRIGHTEST = 0xAD;
     private static final int LEAF = 0x2EE673;
+    private static final int ON_FILL = 0xFF173D24;
+    private static final String SPRITES = "textures/gui/sprites/recipe_book/";
+
+    /**
+     * Nach einem Mausklick behaelt Minecraft den Knopf im Fokus und zeichnet seinen farbigen Rand weiter. Der Rand soll
+     * nur unter der Maus erscheinen; die Bedienung mit der Tastatur behaelt ihren Fokus.
+     */
+    static void tick(Minecraft mc) {
+        Screen screen = mc.gui.screen();
+        if (screen instanceof AbstractContainerScreen<?> && screen.getFocused() instanceof ImageButton button
+                && mc.getLastInputType().isMouse() && !button.isHovered()) {
+            screen.setFocused(null);
+        }
+    }
 
     static boolean applies(String namespace, String path) {
-        return namespace.equals("minecraft") && (path.equals("textures/gui/sprites/recipe_book/button.png")
-                || path.equals("textures/gui/sprites/recipe_book/button_highlighted.png"));
+        if (!namespace.equals("minecraft") || !path.startsWith(SPRITES) || !path.endsWith(".png")) return false;
+        String name = path.substring(SPRITES.length(), path.length() - 4);
+        return name.equals("button") || name.equals("button_highlighted") || name.startsWith("filter_") || name.startsWith("furnace_filter_");
     }
 
     /** @return die neue Grafik in vierfacher Aufloesung; unbekannte Groessen bleiben, wie sie sind */
-    static NativeImage draw(NativeImage img, boolean hover) {
+    static NativeImage draw(NativeImage img, String path) {
+        boolean hover = path.endsWith("highlighted.png");
+        return path.contains("filter_") ? filter(img, path.contains("_enabled"), hover) : toggle(img, hover);
+    }
+
+    private static NativeImage toggle(NativeImage img, boolean hover) {
         int w = img.getWidth(), h = img.getHeight();
         if (w != 20 || h != 18) return img;
         Round r = new Round(w, h);
@@ -30,16 +55,40 @@ final class RecipeButton {
         for (int y = 2; y < h - 2; y++) {
             for (int x = 2; x < w - 2; x++) {
                 int p = img.getPixel(x, y);
-                if (p == background || p >>> 24 == 0) continue;
-                int color = Theme.image(tint(p));
-                for (int j = 0; j < Round.F; j++) {
-                    for (int i = 0; i < Round.F; i++) r.px[(y * Round.F + j) * w * Round.F + x * Round.F + i] = color;
-                }
+                if (p != background && p >>> 24 != 0) dot(r, x, y, Theme.image(tint(p)));
             }
         }
-        NativeImage big = new NativeImage(w * Round.F, h * Round.F, false);
-        for (int y = 0; y < h * Round.F; y++) {
-            for (int x = 0; x < w * Round.F; x++) big.setPixel(x, y, r.px[y * w * Round.F + x]);
+        return image(r);
+    }
+
+    /** an: Kachel getoent mit Rand in der Themefarbe; Haken und Kreuz von Minecraft fallen weg */
+    private static NativeImage filter(NativeImage img, boolean on, boolean hover) {
+        int w = img.getWidth(), h = img.getHeight();
+        if (w != 26 || h != 16) return img;
+        Round r = new Round(w, h);
+        r.box(0, 0, w, h, 4.5f, Theme.image(on ? ON_FILL : hover ? HOVER : FIELD), Theme.image(on || hover ? ACCENT : LINE), 1);
+        int background = img.getPixel(10, 2);
+        // das Symbol sitzt bei Minecraft rechts (ab Punkt 12) und rueckt in die Mitte
+        for (int y = 2; y < 14; y++) {
+            for (int x = 12; x < 24; x++) {
+                int p = img.getPixel(x, y);
+                if (p != background && p >>> 24 != 0) dot(r, x - 5, y, p);
+            }
+        }
+        return image(r);
+    }
+
+    /** ein Punkt der Minecraft-Grafik, unveraendert scharf */
+    private static void dot(Round r, int x, int y, int color) {
+        for (int j = 0; j < Round.F; j++) {
+            for (int i = 0; i < Round.F; i++) r.px[(y * Round.F + j) * r.w * Round.F + x * Round.F + i] = color;
+        }
+    }
+
+    private static NativeImage image(Round r) {
+        NativeImage big = new NativeImage(r.w * Round.F, r.h * Round.F, false);
+        for (int y = 0; y < r.h * Round.F; y++) {
+            for (int x = 0; x < r.w * Round.F; x++) big.setPixel(x, y, r.px[y * r.w * Round.F + x]);
         }
         return big;
     }

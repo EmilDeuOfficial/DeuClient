@@ -14,8 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LowFireMixin {
     private static final String FIRE = "submitFire";
 
-    @Inject(method = FIRE, at = @At("HEAD"))
+    @Inject(method = FIRE, at = @At("HEAD"), cancellable = true)
     private static void deucore$lower(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose) {
+        if (LowView.fireHidden()) {
+            ci.cancel();
+            return;
+        }
         pose.pushPose();
         pose.translate(0f, -LowView.fire(), 0f);
     }
