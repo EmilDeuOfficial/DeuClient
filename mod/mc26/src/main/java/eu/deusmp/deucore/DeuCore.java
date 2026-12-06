@@ -36,6 +36,7 @@ public class DeuCore implements ClientModInitializer {
         Crosshair.register();
         FastQuit.register();
         FoodHud.register();
+        Durability.register();
         eu.deusmp.deucore.map.Minimap.register();
         applyModuleTheme();
         LOGGER.info("✦ DeuCore geladen - Rechts-Shift öffnet das Mod-Menü");

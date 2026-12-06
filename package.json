@@ -1,7 +1,7 @@
 {
   "name": "deuclient",
   "productName": "DeuClient",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "DeuClient - Minecraft launcher with its own Fabric client",
   "author": "EmilDeuOfficial",
   "license": "UNLICENSED",
@@ -77,10 +77,11 @@
       "uninstallerSidebar": "build/installerSidebar.bmp",
       "installerHeader": "build/installerHeader.bmp",
       "include": "installer/installer.nsh",
+      "multiLanguageInstaller": true,
       "installerLanguages": [
-        "de_DE"
+        "de_DE",
+        "en_US"
       ],
-      "language": "1031",
       "uninstallDisplayName": "DeuClient"
     }
   },

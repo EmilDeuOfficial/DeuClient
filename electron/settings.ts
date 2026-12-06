@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   themeColor: '#2eff7a',
   gamePriority: 'normal',
   packView: 'cards',
+  setupDone: false,
 };
 
 let cache: Settings | null = null;

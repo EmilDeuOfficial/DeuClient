@@ -74,7 +74,8 @@ public final class Minimap {
     }
 
     public static void register() {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.BOSS_BAR, Identifier.fromNamespaceAndPath(DeuCore.MOD_ID, "waypoints"), WorldMarkers::render);
+        // vor dem Fadenkreuz: das Kreuz liegt dann ueber dem Schildchen
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(DeuCore.MOD_ID, "waypoints"), WorldMarkers::render);
         HudElementRegistry.attachElementBefore(VanillaHudElements.BOSS_BAR, Identifier.fromNamespaceAndPath(DeuCore.MOD_ID, "minimap"), Minimap::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> MapData.save());
     }

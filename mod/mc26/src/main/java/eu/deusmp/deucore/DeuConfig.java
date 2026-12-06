@@ -194,6 +194,32 @@ public class DeuConfig {
     public boolean worldPlayerNames = true;
     public boolean worldPanelOpen = false;
     public int worldBackground = 0;
+    /** Eigener Himmel: Farbe (0 Spiel, 1 eigene, 2 Regenbogen), Abendrot (0 Spiel, 1 aus, 2 eigene), Sterne, Wolken */
+    public boolean skyOn = true;
+    /** Himmel aus Resourcepacks im OptiFine-Format */
+    public boolean skyPacks = true;
+    public int skyMode = 0;
+    public int skyHue = 210;
+    public int skySat = 55;
+    public int skyBri = 100;
+    public int skyRainbowSpeed = 2;
+    public int sunsetMode = 0;
+    public int sunsetHue = 20;
+    public int starsBright = 100;
+    public boolean starsDay = false;
+    public int cloudMode = 0;
+    public int cloudHue = 0;
+    public int cloudSat = 0;
+    public int cloudBri = 100;
+    /** Haltbarkeit im Tooltip */
+    public boolean durability = true;
+    public boolean durabilityShift = false;
+    /** 0 Zahlen, 1 Balken, 2 Text; Farben: 0 nach Zustand, 1 Gold, 2 Grau */
+    public int durabilityStyle = 0;
+    public int durabilityColors = 0;
+    /** "Haltbarkeit:" davorschreiben und auch bei unbeschaedigten Gegenstaenden zeigen */
+    public boolean durabilityHint = true;
+    public boolean durabilityFull = true;
     /** Weltkarte auf der Taste M */
     public boolean worldMap = true;
     /** Inventory Tweaks: Hand nachfuellen und sortieren */

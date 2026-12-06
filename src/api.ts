@@ -35,6 +35,7 @@ export const api = {
     openDataFolder: () => inv<void>('app:openDataFolder'),
     clearCache: () => inv<number>('app:clearCache'),
     openExternal: (url: string) => inv<void>('shell:openExternal', url),
+    imageData: (url: string) => inv<string>('app:imageData', url),
     deuCore: () => inv<{ version: string; minecraft: string[] } | null>('deucore:info'),
   },
   update: {
@@ -42,6 +43,9 @@ export const api = {
     check: () => inv<UpdateStatus>('update:check'),
     install: () => inv<void>('update:install'),
     installAtStartup: () => inv<boolean>('update:installAtStartup'),
+  },
+  setup: {
+    apply: (features: Record<string, boolean>) => inv<number>('setup:apply', features),
   },
   settings: {
     get: () => inv<Settings>('settings:get'),

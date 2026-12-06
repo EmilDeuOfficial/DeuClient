@@ -2,6 +2,7 @@
  * DeuClient - Electron-Main-Prozess.
  * Erstellt das rahmenlose Hauptfenster, das Konsolenfenster und registriert alle IPC-Kanäle.
  */
+import { applyFeatures } from './setup';
 import { app, BrowserWindow, dialog, ipcMain, screen, shell, nativeImage } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -166,10 +167,13 @@ function registerIpc() {
   // System
   handle('app:systemInfo', () => ({
     totalMemMb: Math.floor(os.totalmem() / 1024 / 1024),
+    cpuCores: os.cpus().length,
     platform: `${os.type()} ${os.release()}`,
     appVersion: app.getVersion(),
     dataDir: DATA_DIR,
   }));
+  /** Erst-Einrichtung: gewaehlte DeuCore-Funktionen in alle Modpacks schreiben */
+  handle('setup:apply', (features: Record<string, boolean>) => applyFeatures(features));
   /** "Suche nach Updates": prüft die Erreichbarkeit der Mojang-/Fabric-Server und lädt das Versionsmanifest */
   handle('app:checkOnline', async () => {
     try {
@@ -184,6 +188,17 @@ function registerIpc() {
     if (/^https:\/\//.test(url)) return shell.openExternal(url);
   });
   handle('deucore:info', () => deuCoreInfo());
+  // Bild einer Mod-Beschreibung, das die Oberflaeche selbst nicht laden konnte (Schutz vor Einbinden, Weiterleitungen)
+  handle('app:imageData', async (url: string) => {
+    if (!/^https:\/\/[^/\s]+\//.test(url)) throw new Error('Nur https-Bilder');
+    const res = await fetch(url, { headers: { 'User-Agent': 'DeuClient', Accept: 'image/*' }, signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
+    if (!/^image\/(png|jpeg|gif|webp|svg\+xml|avif|bmp)$/.test(type)) throw new Error('Kein Bild');
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length > 20 * 1024 * 1024) throw new Error('Bild zu gross');
+    return `data:${type};base64,${bytes.toString('base64')}`;
+  });
 
   // Updates
   handle('update:status', () => getUpdateStatus());

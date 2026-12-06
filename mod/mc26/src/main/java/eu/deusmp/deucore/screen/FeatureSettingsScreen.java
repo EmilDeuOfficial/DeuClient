@@ -144,8 +144,20 @@ public class FeatureSettingsScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        WorldMapScreen map = WorldMapScreen.behind(parent);
+        if (map != null) {
+            // von der Weltkarte aus geoeffnet: die Karte bleibt der Hintergrund
+            map.backdrop(g, this.width, this.height);
+            g.fill(0, 0, this.width, this.height, 0x60000000);
+            return;
+        }
         super.extractBackground(g, mouseX, mouseY, delta); // Panorama/Deu-Hintergrund bzw. Spielwelt
         g.fillGradient(0, 0, this.width, this.height, 0x8007080A, 0xA007080A);
+    }
+
+    /** der Bildschirm, von dem aus die Einstellungen geoeffnet wurden */
+    Screen parent() {
+        return parent;
     }
 
     @Override

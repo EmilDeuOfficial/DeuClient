@@ -120,10 +120,15 @@ export interface Settings {
   themeColor: string;
   /** Modpack-Bibliothek: grosse Karten oder kompakte Kacheln */
   packView: 'cards' | 'compact';
+  /** Erst-Einrichtung abgeschlossen oder uebersprungen */
+  setupDone: boolean;
+  /** Im Assistenten gewaehlte DeuCore-Funktionen (Voreinstellung fuer neue Modpacks) */
+  setupFeatures?: Record<string, boolean>;
 }
 
 export interface SystemInfo {
   totalMemMb: number;
+  cpuCores: number;
   platform: string;
   appVersion: string;
   dataDir: string;
@@ -217,7 +222,7 @@ export interface ModrinthProject {
   project_type: string;
   game_versions: string[];
   loaders: string[];
-  gallery: { url: string; title?: string; featured: boolean }[];
+  gallery: { url: string; raw_url?: string; title?: string; description?: string; featured: boolean }[];
   source_url?: string;
   issues_url?: string;
   wiki_url?: string;

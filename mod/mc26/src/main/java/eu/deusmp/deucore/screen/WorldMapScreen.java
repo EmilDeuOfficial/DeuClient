@@ -46,7 +46,7 @@ public class WorldMapScreen extends Screen {
     /** Mitte, mit der gezeichnet wird: auf Bildschirm-Pixel gerastert, damit Karte und Marker gleich ruecken */
     private double drawX, drawZ;
     private float shown = zoom;
-    private boolean placed, caveView, zooming;
+    private boolean placed, caveView, zooming, dragging;
     private int age;
     /** beim weichen Zoomen bleibt dieser Punkt der Welt an seiner Stelle auf dem Bildschirm */
     private double anchorX, anchorZ, anchorMx, anchorMy;
@@ -77,7 +77,9 @@ public class WorldMapScreen extends Screen {
         super.tick();
         // direkt nach dem Betreten einer Welt haelt das Spiel den Zeiger manchmal noch in der Mitte fest
         age++;
-        if (age == 1 || age == 8) eu.deusmp.deucore.compat.Platform.freeCursor();
+        // haelt das Spiel den Zeiger doch (wieder) fest, etwa weil andere Mods ihn greifen, geben wir ihn sofort frei
+        if (this.minecraft.mouseHandler.isMouseGrabbed()) this.minecraft.mouseHandler.releaseMouse();
+        if (age <= 40 || age % 10 == 0) eu.deusmp.deucore.compat.Platform.freeCursor();
     }
 
     @Override
@@ -91,8 +93,11 @@ public class WorldMapScreen extends Screen {
         DeuConfig cfg = DeuConfig.get();
         // links unten: Zoom und Einstellungen
         int y = this.height - 26;
-        tool(6, y, Ui.I_GEAR, "Einstellungen", false, () -> Features.all(parent -> parent).stream().filter(f -> f.id().equals("worldmap")).findFirst()
-                .ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f))));
+        tool(6, y, Ui.I_GEAR, "Weltkarten-Einstellungen", false, () -> settings("worldmap"));
+        // die Minimap gibt es nicht, wenn Xaero's Minimap sie ersetzt
+        if (Features.all(parent -> parent).stream().anyMatch(f -> f.id().equals("minimap"))) {
+            tool(6, y -= 22, "mod_minimap", "Minimap-Einstellungen", false, () -> settings("minimap"));
+        }
         tool(6, y -= 22, Ui.I_MINUS, "Verkleinern", false, () -> step(1 / CLICK, this.width / 2.0, this.height / 2.0));
         tool(6, y -= 22, Ui.I_PLUS, "Vergrößern", false, () -> step(CLICK, this.width / 2.0, this.height / 2.0));
         tool(6, y - 22, Ui.I_INFO, "Ziehen: verschieben. Rad: Zoom. Leertaste: zu dir. Rechtsklick: Menü. Tab: Köpfe.", false, () -> {});
@@ -138,6 +143,12 @@ public class WorldMapScreen extends Screen {
             });
             addRenderableWidget(search);
         }
+    }
+
+    /** die Einstellungen einer Funktion; dahinter bleibt die Weltkarte stehen */
+    private void settings(String id) {
+        Features.all(parent -> parent).stream().filter(f -> f.id().equals(id)).findFirst()
+                .ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f)));
     }
 
     private void tool(int x, int y, String icon, String hint, boolean on, Runnable run) {
@@ -226,6 +237,8 @@ public class WorldMapScreen extends Screen {
         if (panel) drawPanel(g, mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, delta);
         drawMenu(g, mouseX, mouseY);
+        // ueber einem Wegpunkt (auf der Karte oder in der Liste) oder einem Menuepunkt: Zeiger als Hand
+        if (menu.isEmpty() ? waypointAt(mouseX, mouseY) != null || listedAt(mouseX, mouseY) != null : entryAt(mouseX, mouseY) >= 0) eu.deusmp.deucore.Pointer.hand(g);
         if (menu.isEmpty()) {
             for (Hint hint : hints) {
                 if (hint.button().isMouseOver(mouseX, mouseY)) {
@@ -293,6 +306,7 @@ public class WorldMapScreen extends Screen {
             if (screen instanceof WorldMapScreen map) return map;
             if (screen instanceof WaypointEditScreen edit) screen = edit.parent;
             else if (screen instanceof WaypointListScreen list) screen = list.parent;
+            else if (screen instanceof FeatureSettingsScreen settings) screen = settings.parent();
             else break;
         }
         return null;
@@ -505,12 +519,20 @@ public class WorldMapScreen extends Screen {
         }
         MapData.Waypoint hit = waypointAt(e.x(), e.y());
         if (hit != null) this.minecraft.gui.setScreen(new WaypointEditScreen(this, hit));
+        else dragging = e.button() == InputConstants.MOUSE_BUTTON_LEFT;
         return true;
     }
 
     @Override
+    public boolean mouseReleased(MouseButtonEvent e) {
+        dragging = false;
+        return super.mouseReleased(e);
+    }
+
+    @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
-        if (e.button() != InputConstants.MOUSE_BUTTON_LEFT || inPanel(e.x(), e.y())) return false;
+        // nur ziehen, wenn die Karte wirklich angeklickt wurde: so wandert sie nie von allein
+        if (!dragging || e.button() != InputConstants.MOUSE_BUTTON_LEFT || inPanel(e.x(), e.y())) return false;
         zooming = false;
         shown = zoom;
         centerX -= dx / shown;

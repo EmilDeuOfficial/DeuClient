@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.4-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.4.1-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -21,6 +21,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - "Recommended" page with hand-picked fair mods for more FPS, better visuals and comfort
 - Shop with capes and wings, 3D preview, own capes from a pixel editor or an image
 - Host your own Paper or Vanilla server on your PC, with live console, player list and optional UPnP port forwarding
+- First-start setup: pick maximum FPS, balanced or best visuals; the launcher then sets memory, Java arguments, process priority and the DeuCore features to fit your PC (repeatable in the settings)
 - Theme color for launcher and game, German and English interface
 - Finds Java or downloads Eclipse Temurin, parallel downloads with checksum verification
 - NSIS installer in a dark design, automatic updates from GitHub releases: a new version is downloaded and installed in the loading screen when the launcher starts
@@ -41,16 +42,19 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Light overlay** (key **F7**): crosses on the floor show where monsters can spawn (red: any time, yellow: at night, green: never)
 - **Mouse Tweaks**: drag with the right button to place single items, drag with the left button to collect or move stacks, move single items with the mouse wheel (behaves like the mod of the same name by YaLTeR, own implementation)
 - **Inventory Tweaks**: refills your hand when blocks, food or a tool run out, and sorts inventories and chests with sort buttons or the middle mouse button (by category, name, amount or ID; continuous, in rows or in columns)
-- **Minimap** in the DeuClient style: turns with your view, square or round, block colors like in the world, coordinates and biome on a HUD card below (can be switched off), entity radar with colored dots (heads while you hold Tab), cave view, waypoints in any color that also show in the world, death points, chunk grid, slime chunks, biome borders, a trail line behind you that fades after a few seconds; free placement on the screen; many settings for size, opacity, frame, arrow, radar, waypoints and trail
+- **Minimap** in the DeuClient style: turns with your view, square or round, block colors like in the world, coordinates and biome on a HUD card below (can be switched off), entity radar with colored dots (heads while you hold Tab), cave view, waypoints in any color, with your own icon and shape, that also show in the world, death points, chunk grid, slime chunks, biome borders, a trail line behind you that fades after a few seconds; free placement on the screen; many settings for size, opacity, frame, arrow, radar, waypoints and trail
 - **World map** (key **M**): the whole explored world with fine, smooth zoom, mobs and players, highlighted chunk under the mouse, right-click menu, teleport, searchable waypoint panel, biome borders and trail. A waypoint shared in chat can be clicked by other DeuClient users to put it on their map
 - **Food HUD**: saturation and exhaustion on the hunger bar, a flashing preview of hunger, saturation and health while holding food, and food values in tooltips (looks and behaves like [AppleSkin](https://modrinth.com/mod/appleskin), which is public domain)
 - **Shulker preview**: the content of a shulker box or ender chest as a grid in the tooltip
 - **Chat heads**: the sender's head in front of chat messages
 - **3D skins**: the second skin layer gets depth
+- **Mod pages in the launcher** show their gallery and load images that the browser cannot, in windows with a solid background
+- **Sky**: your own sky color or a rainbow sky, sunset color, star brightness (also in the daytime) and cloud color; night and weather still darken it; resource pack skies in the OptiFine format (`optifine/sky`) are drawn too (Minecraft 26.1 to 26.3)
+- **Durability tooltip**: the remaining durability at the end of the tooltip as numbers, a bar or a word, in the look of the Durability Tooltip mod
 - **Server resource packs** only replace what they really change: unchanged copies of game files in them are ignored, and changed textures are shown exactly as the server made them, including their own buttons; if a server designs its own game menu, the DeuClient wordmark stays out of it
 - **Large server resource packs** with thousands of font images load much faster, so joining does not time out
 - **Server list** with a start button and sort arrows in the DeuClient style
-- **Better grass** and **ore outlines**: grass, paths, podzol, mycelium and nylium look on their sides like on top; every ore gets a border in its color
+- **Better grass** and **ore outlines**: grass, paths, podzol, mycelium and nylium look on their sides like on top; every ore gets a one pixel border with a gradient in the color of its ore, dark in the corners and bright in the middle of each edge (the look of the pack New Glowing Ores by GridExpert, CC BY-NC-SA 4.0, redrawn by code; the textures themselves are not copied)
 - Always on: HUD elements stay readable behind the open chat, a much longer chat history, server addresses without a slow name lookup and leaving a singleplayer world at once while it saves in the background
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
   - Discord asks for permission only when you press **Sign in** in the Discord window (Ctrl+Y), once for all modpacks; never automatically at game start

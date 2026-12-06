@@ -9,7 +9,7 @@ const { PNG } = require('pngjs');
 
 const img = path.resolve(__dirname, '..', 'img');
 const out = path.resolve(__dirname, '..', 'mod', 'mc26', 'src', 'main', 'resources', 'assets', 'deucore', 'textures', 'gui', 'icons_hd');
-const NAMES = ['apple', 'armor', 'biome', 'box', 'chathead', 'layers', 'minimap', 'call', 'cape', 'color-palette', 'compass', 'crosshair', 'darkmode', 'eye', 'fire', 'fog', 'footsteps', 'fps', 'grass', 'hangup', 'headphones', 'headphones-off', 'info', 'item', 'keyboard', 'light', 'mic', 'mic-off', 'volume', 'location', 'mouse', 'online', 'ore', 'ping', 'restock', 'shield', 'slime', 'speed', 'sun', 'tablist', 'tag', 'time', 'wings', 'zoom'];
+const NAMES = ['apple', 'armor', 'biome', 'box', 'chathead', 'layers', 'minimap', 'call', 'cape', 'color-palette', 'compass', 'crosshair', 'durability', 'sky', 'darkmode', 'eye', 'fire', 'fog', 'footsteps', 'fps', 'grass', 'hangup', 'headphones', 'headphones-off', 'info', 'item', 'keyboard', 'light', 'mic', 'mic-off', 'volume', 'location', 'mouse', 'online', 'ore', 'ping', 'restock', 'shield', 'slime', 'speed', 'sun', 'tablist', 'tag', 'time', 'wings', 'zoom', 'wp-pin', 'wp-home', 'wp-star', 'wp-flag', 'wp-skull', 'wp-sword', 'wp-pickaxe', 'wp-gem', 'wp-chest', 'wp-portal', 'wp-tree', 'wp-wheat', 'wp-fish', 'wp-boat', 'wp-bed', 'wp-flame', 'wp-heart', 'wp-tower', 'wp-mountain'];
 
 /** img/wing.svg zeigt nur einen Fluegel: das Icon "wings" setzt ihn und sein Spiegelbild nebeneinander */
 function source(name) {

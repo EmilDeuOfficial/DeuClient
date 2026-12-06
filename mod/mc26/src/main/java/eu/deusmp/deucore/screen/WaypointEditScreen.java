@@ -5,6 +5,7 @@ import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.Theme;
 import eu.deusmp.deucore.Tr;
 import eu.deusmp.deucore.map.MapData;
+import eu.deusmp.deucore.map.MapView;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -12,16 +13,29 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Wegpunkt anlegen oder aendern: Name, Koordinaten und Farbe, aus den Vorschlaegen oder selbst gemischt. */
+/**
+ * Wegpunkt anlegen oder aendern: Name, Koordinaten und Farbe (aus den Vorschlaegen oder selbst gemischt) links, rechts
+ * das Symbol im Schildchen (oder der Anfangsbuchstabe) und seine Form.
+ */
 public class WaypointEditScreen extends Screen {
-    private static final int W = 240, H = 232, SWATCH = 18;
+    private static final int W = 392, H = 250, LW = 190, SWATCH = 18;
     private static final int BARS_Y = 126, BAR_H = 8, BAR_GAP = 14, LABEL_W = 56;
+    private static final int CELL = 26, CELL_GAP = 4, COLUMNS = 5, GRID_Y = 40, RIGHT = 218;
     private static final String[] BARS = {"Farbton", "Sättigung", "Helligkeit"};
+    /** Symbole fuer das Schildchen: leer ist der Anfangsbuchstabe des Namens */
+    public static final String[] ICONS = {"", "mod_wp-pin", "mod_wp-home", "mod_wp-star", "mod_wp-flag", "mod_wp-skull", "mod_wp-sword", "mod_wp-pickaxe", "mod_wp-gem",
+            "mod_wp-chest", "mod_wp-portal", "mod_wp-tree", "mod_wp-wheat", "mod_wp-fish", "mod_wp-boat", "mod_wp-bed", "mod_wp-flame", "mod_wp-heart", "mod_wp-tower",
+            "mod_wp-mountain"};
+    private static final String[] SHAPES = {"Abgerundet", "Kreis", "Raute", "Ohne"};
 
     final Screen parent;
     private final MapData.Waypoint waypoint;
+    /** so wie die Eingaben jetzt sind: fuer die Vorschau des Schildchens */
+    private final MapData.Waypoint preview = new MapData.Waypoint();
     private String name, x, y, z;
     private int color;
+    private String icon;
+    private int shape;
     /** Farbton, Saettigung, Helligkeit von 0 bis 1 */
     private final float[] hsb = new float[3];
     private EditBox hex;
@@ -37,16 +51,23 @@ public class WaypointEditScreen extends Screen {
         x = String.valueOf(waypoint.x);
         y = String.valueOf(waypoint.y);
         z = String.valueOf(waypoint.z);
+        icon = waypoint.icon == null ? "" : waypoint.icon;
+        shape = Math.floorMod(waypoint.shape, SHAPES.length);
         pick(waypoint.color);
     }
 
     private int left() { return (this.width - W) / 2; }
     private int top() { return (this.height - H) / 2; }
-    private int swatchX(int i) { return left() + 14 + i * (SWATCH + 9); }
+    private int swatchX(int i) { return left() + 14 + i * (SWATCH + 5); }
     private int barX() { return left() + 14 + LABEL_W; }
-    private int barW() { return W - 28 - LABEL_W; }
+    private int barW() { return LW - LABEL_W; }
     private int barY(int i) { return top() + BARS_Y + i * BAR_GAP; }
     private int hexY() { return top() + BARS_Y + 3 * BAR_GAP + 4; }
+    private int rightX() { return left() + RIGHT; }
+    private int cellX(int i) { return rightX() + i % COLUMNS * (CELL + CELL_GAP); }
+    private int cellY(int i) { return top() + GRID_Y + i / COLUMNS * (CELL + CELL_GAP); }
+    private int shapeY() { return top() + GRID_Y + 4 * (CELL + CELL_GAP) + 22; }
+    private int shapeX(int i) { return rightX() + i * (CELL + CELL_GAP); }
 
     private void pick(int argb) {
         color = argb;
@@ -79,8 +100,8 @@ public class WaypointEditScreen extends Screen {
     @Override
     protected void init() {
         int px = left(), py = top();
-        EditBox first = box(px + 14, py + 38, W - 28, name, 40, v -> name = v);
-        int third = (W - 28 - 12) / 3;
+        EditBox first = box(px + 14, py + 38, LW, name, 40, v -> name = v);
+        int third = (LW - 12) / 3;
         box(px + 14, py + 72, third, x, 9, v -> x = v);
         box(px + 14 + third + 6, py + 72, third, y, 6, v -> y = v);
         box(px + 14 + (third + 6) * 2, py + 72, third, z, 9, v -> z = v);
@@ -107,6 +128,8 @@ public class WaypointEditScreen extends Screen {
         waypoint.y = number(y, waypoint.y);
         waypoint.z = number(z, waypoint.z);
         waypoint.color = color;
+        waypoint.icon = icon;
+        waypoint.shape = shape;
         MapData.put(waypoint);
         onClose();
     }
@@ -125,9 +148,9 @@ public class WaypointEditScreen extends Screen {
         int px = left(), py = top();
         Ui.headingText(g, Tr.t("Wegpunkt"), px + 14, py + 12, Ui.TEXT);
         String where = MapData.dimensionName(waypoint.dimension);
-        Ui.text(g, where, px + W - 14 - Ui.width(where), py + 13, Ui.TEXT_DIM);
+        Ui.text(g, where, px + RIGHT - 14 - Ui.width(where), py + 13, Ui.TEXT_DIM);
         Ui.text(g, "Name", px + 14, py + 28, Ui.TEXT_DIM);
-        int third = (W - 28 - 12) / 3;
+        int third = (LW - 12) / 3;
         Ui.text(g, "X", px + 14, py + 61, Ui.TEXT_DIM);
         Ui.text(g, "Y", px + 14 + third + 6, py + 61, Ui.TEXT_DIM);
         Ui.text(g, "Z", px + 14 + (third + 6) * 2, py + 61, Ui.TEXT_DIM);
@@ -152,6 +175,51 @@ public class WaypointEditScreen extends Screen {
         DeuRender.roundRect(g, barX() + 80, hexY(), barW() - 80, 18, 5, color);
         Theme.paused = false;
         Ui.text(g, "Hex", px + 14, hexY() + 5, Ui.TEXT_DIM);
+        drawLook(g, mouseX, mouseY);
+    }
+
+    /** rechts: Symbol und Form des Schildchens, dazu die Vorschau */
+    private void drawLook(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int px = left(), py = top();
+        Ui.text(g, "Symbol", rightX(), py + 28, Ui.TEXT_DIM);
+        String letter = name.isBlank() ? "?" : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(java.util.Locale.ROOT);
+        for (int i = 0; i < ICONS.length; i++) {
+            int cx = cellX(i), cy = cellY(i);
+            boolean chosen = ICONS[i].equals(icon), hover = mouseX >= cx && mouseX < cx + CELL && mouseY >= cy && mouseY < cy + CELL;
+            if (chosen) DeuRender.roundRect(g, cx - 1, cy - 1, CELL + 2, CELL + 2, 6, Ui.ACCENT);
+            DeuRender.roundRect(g, cx, cy, CELL, CELL, 5, hover ? Ui.CARD_HOVER : Ui.FIELD);
+            if (ICONS[i].isEmpty()) Ui.centered(g, letter, cx + CELL / 2, cy + (CELL - 8) / 2, Ui.TEXT);
+            else Ui.iconCentered(g, ICONS[i], cx + CELL / 2, cy + CELL / 2, 14, Ui.TEXT);
+        }
+        Ui.text(g, "Form", rightX(), shapeY() - 12, Ui.TEXT_DIM);
+        for (int i = 0; i < SHAPES.length; i++) {
+            int sx = shapeX(i), sy = shapeY();
+            boolean chosen = i == shape, hover = mouseX >= sx && mouseX < sx + CELL && mouseY >= sy && mouseY < sy + CELL;
+            if (chosen) DeuRender.roundRect(g, sx - 1, sy - 1, CELL + 2, CELL + 2, 6, Ui.ACCENT);
+            DeuRender.roundRect(g, sx, sy, CELL, CELL, 5, hover ? Ui.CARD_HOVER : Ui.FIELD);
+            // die Form als Umriss in der Mitte
+            Theme.paused = true;
+            int mid = CELL / 2;
+            switch (i) {
+                case 1 -> DeuRender.roundRect(g, sx + mid - 6, sy + mid - 6, 12, 12, 6, 0xFFE8ECEF);
+                case 2 -> {
+                    g.pose().pushMatrix();
+                    g.pose().translate(sx + mid, sy + mid);
+                    g.pose().rotate((float) (Math.PI / 4));
+                    g.fill(-5, -5, 5, 5, 0xFFE8ECEF);
+                    g.pose().popMatrix();
+                }
+                case 3 -> Ui.iconCentered(g, icon.isEmpty() ? "mod_wp-pin" : icon, sx + mid, sy + mid, 13, 0xFFE8ECEF);
+                default -> DeuRender.roundRect(g, sx + mid - 6, sy + mid - 6, 12, 12, 3, 0xFFE8ECEF);
+            }
+            Theme.paused = false;
+        }
+        // Vorschau, wie das Schildchen auf der Karte aussieht
+        preview.name = name.isBlank() ? "?" : name;
+        preview.color = color;
+        preview.icon = icon;
+        preview.shape = shape;
+        MapView.point(g, rightX() + 4 * (CELL + CELL_GAP) + 16, shapeY() + CELL / 2.0, preview);
     }
 
     private void slide(double mx) {
@@ -167,6 +235,18 @@ public class WaypointEditScreen extends Screen {
             if (e.x() >= swatchX(i) && e.x() < swatchX(i) + SWATCH && e.y() >= sy && e.y() < sy + SWATCH) {
                 pick(MapData.COLORS[i]);
                 showCode();
+                return true;
+            }
+        }
+        for (int i = 0; i < ICONS.length; i++) {
+            if (e.x() >= cellX(i) && e.x() < cellX(i) + CELL && e.y() >= cellY(i) && e.y() < cellY(i) + CELL) {
+                icon = ICONS[i];
+                return true;
+            }
+        }
+        for (int i = 0; i < SHAPES.length; i++) {
+            if (e.x() >= shapeX(i) && e.x() < shapeX(i) + CELL && e.y() >= shapeY() && e.y() < shapeY() + CELL) {
+                shape = i;
                 return true;
             }
         }

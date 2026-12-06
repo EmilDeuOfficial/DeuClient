@@ -138,25 +138,87 @@ final class Sprites {
         }, null);
     }
 
-    /** Wegpunkt: farbiges Schildchen mit Anfangsbuchstaben, der Todespunkt als Totenkopf */
+    /** Wegpunkt: farbiges Schildchen mit Symbol oder Anfangsbuchstaben, der Todespunkt als Totenkopf */
     static Sprite badge(MapData.Waypoint w, double k) {
-        String letter = w.death || w.name.isEmpty() ? "" : w.name.substring(0, w.name.offsetByCodePoints(0, 1)).toUpperCase(java.util.Locale.ROOT);
+        String icon = w.icon == null ? "" : w.icon;
+        float[] glyph = icon.isEmpty() || w.death ? null : eu.deusmp.deucore.DeuRender.iconAlpha(icon);
+        // ohne Symbol: der Anfangsbuchstabe
+        String letter = w.death || glyph != null || w.name.isEmpty() ? "" : w.name.substring(0, w.name.offsetByCodePoints(0, 1)).toUpperCase(java.util.Locale.ROOT);
         int color = w.color | 0xFF000000;
         boolean death = w.death;
-        // helle Schildchen bekommen dunkle Schrift
-        boolean light = ((color >> 16) & 255) * 3 + ((color >> 8) & 255) * 6 + (color & 255) > 1750;
+        int wanted = Math.floorMod(w.shape, 4);
+        // ohne Hintergrund: nur das Symbol, in der Farbe des Punkts mit dunklem Rand; Buchstabe und Totenkopf behalten ihr Schildchen
+        int shape = wanted == 3 && glyph == null ? 0 : wanted;
+        // Rand, Symbol und Schrift haben die Farbe des Schildchens, nur etwas dunkler (sehr dunkle Schildchen: etwas heller)
+        boolean dark = ((color >> 16) & 255) * 3 + ((color >> 8) & 255) * 6 + (color & 255) < 900;
+        boolean light = !dark;
+        int mark = mix(color, dark ? 0xFFFFFFFF : 0xFF000000, dark ? 0.55 : 0.42);
         double scale = SIZES[Math.floorMod(eu.deusmp.deucore.DeuConfig.get().waypointSize, SIZES.length)];
-        return sprite("badge" + color + (death ? "!" : letter) + "/" + scale, 6 * scale, k, () -> (px, py) -> {
+        if (shape == 3) return bare(icon, glyph, color, scale, k);
+        return sprite("badge" + color + (death ? "!" : glyph != null ? icon : letter) + "s" + shape + "/" + scale, 6 * scale * (shape == 2 ? 1.2 : 1), k, () -> (px, py) -> {
             double x = px / scale, y = py / scale;
-            if (rounded(x, y, 5, 3) <= 0) {
+            boolean inside = switch (shape) {
+                case 1 -> Math.hypot(x, y) <= 5.3;
+                case 2 -> Math.abs(x) + Math.abs(y) <= 6.4;
+                default -> rounded(x, y, 5, 3) <= 0;
+            };
+            if (inside) {
                 if (death) {
                     int column = (int) Math.floor(x + 3.5), row = (int) Math.floor(y + 3.5);
-                    if (column >= 0 && column < 7 && row >= 0 && row < 7 && SKULL[row].charAt(column) == '#') return 0xFFFFFFFF;
+                    if (column >= 0 && column < 7 && row >= 0 && row < 7 && SKULL[row].charAt(column) == '#') return mark;
+                }
+                if (glyph != null) {
+                    // Symbol in die Mitte, etwa 7,6 Punkte gross
+                    double u = x / 7.6 + 0.5, v = y / 7.6 + 0.5;
+                    if (u >= 0 && u < 1 && v >= 0 && v < 1) {
+                        double a = glyph[(int) (v * 256) * 256 + (int) (u * 256)] / 255.0;
+                        if (a > 0) return mix(color, mark, a);
+                    }
                 }
                 return color;
             }
-            return rounded(x, y, 6, 4) <= 0 ? 0xFF000000 | DARK : 0;
-        }, letter.isEmpty() ? null : (out, size) -> letter(out, size, letter, 8.2 * k * scale, light ? DARK : 0xFFFFFF));
+            boolean rim = switch (shape) {
+                case 1 -> Math.hypot(x, y) <= 6.3;
+                case 2 -> Math.abs(x) + Math.abs(y) <= 7.6;
+                default -> rounded(x, y, 6, 4) <= 0;
+            };
+            return rim ? mark : 0;
+        }, letter.isEmpty() ? null : (out, size) -> letter(out, size, letter, 8.2 * k * scale, mark & 0xFFFFFF));
+    }
+
+    /** Wegpunkt ohne Schildchen: das Symbol allein, in der Farbe des Punkts mit schmalem dunklem Rand */
+    private static Sprite bare(String icon, float[] glyph, int color, double scale, double k) {
+        double size = 11.5;
+        return sprite("bare" + color + icon + "/" + scale, 6.5 * scale, k, () -> (px, py) -> {
+            double x = px / scale, y = py / scale;
+            double fill = glyphAlpha(glyph, x, y, size);
+            double rim = 0;
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4;
+                rim = Math.max(rim, glyphAlpha(glyph, x + Math.cos(angle) * 0.95, y + Math.sin(angle) * 0.95, size));
+            }
+            if (fill <= 0 && rim <= 0) return 0;
+            double alpha = fill + rim * (1 - fill);
+            int dark = DARK;
+            double rimShare = rim * (1 - fill) / alpha, fillShare = fill / alpha;
+            int r = (int) (((color >> 16) & 255) * fillShare + ((dark >> 16) & 255) * rimShare);
+            int g = (int) (((color >> 8) & 255) * fillShare + ((dark >> 8) & 255) * rimShare);
+            int b = (int) ((color & 255) * fillShare + (dark & 255) * rimShare);
+            return (int) Math.round(alpha * 255) << 24 | r << 16 | g << 8 | b;
+        }, null);
+    }
+
+    private static double glyphAlpha(float[] glyph, double x, double y, double size) {
+        double u = x / size + 0.5, v = y / size + 0.5;
+        if (u < 0 || u >= 1 || v < 0 || v >= 1) return 0;
+        return glyph[(int) (v * 256) * 256 + (int) (u * 256)] / 255.0;
+    }
+
+    private static int mix(int from, int to, double amount) {
+        int r = (int) (((from >> 16) & 255) * (1 - amount) + ((to >> 16) & 255) * amount);
+        int g = (int) (((from >> 8) & 255) * (1 - amount) + ((to >> 8) & 255) * amount);
+        int b = (int) ((from & 255) * (1 - amount) + (to & 255) * amount);
+        return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     /** Himmelsrichtung auf dem Rahmen der Minimap */

@@ -259,12 +259,14 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
   const { t } = useApp();
   const [project, setProject] = useState<ModrinthProject | null>(null);
   const [versions, setVersions] = useState<ModrinthVersion[]>([]);
-  const [tab, setTab] = useState<'desc' | 'versions'>('desc');
+  const [tab, setTab] = useState<'desc' | 'gallery' | 'versions'>('desc');
+  const [shown, setShown] = useState<number | null>(null);
 
   useEffect(() => {
     setProject(null);
     setVersions([]);
     setTab('desc');
+    setShown(null);
     if (!id || !inst) return;
     void api.modrinth.project(id).then(setProject);
     const loaders = type === 'mod' ? [inst.loader === 'fabric' ? 'fabric' : 'minecraft'] : type === 'resourcepack' ? ['minecraft'] : undefined;
@@ -308,14 +310,28 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
             </div>
           </div>
           <div className="flex gap-1 border-b border-white/[0.07] px-6">
-            {(['desc', 'versions'] as const).map((k) => (
+            {(['desc', ...(project.gallery?.length ? ['gallery' as const] : []), 'versions'] as const).map((k) => (
               <button key={k} onClick={() => setTab(k)} className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === k ? 'border-accent-400 text-accent-200' : 'border-transparent text-ink-200/60 hover:text-white'}`}>
-                {k === 'desc' ? t('mods.description') : `${t('mods.versions')} (${versions.length})`}
+                {k === 'desc' ? t('mods.description') : k === 'gallery' ? `${t('mods.gallery')} (${project.gallery.length})` : `${t('mods.versions')} (${versions.length})`}
               </button>
             ))}
           </div>
           {tab === 'desc' ? (
-            <div className="md select-text p-6 text-sm" dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="md select-text p-6 text-sm" dangerouslySetInnerHTML={{ __html: html }} onErrorCapture={retryImage} />
+          ) : tab === 'gallery' ? (
+            <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3">
+              {project.gallery.map((g, i) => (
+                <button key={g.url} className="group overflow-hidden rounded-xl border border-white/[0.08] bg-ink-850 text-left transition hover:border-accent-400/40" onClick={() => setShown(i)}>
+                  <img src={g.url} alt={g.title ?? ''} referrerPolicy="no-referrer" onError={retryImage as never} className="aspect-video w-full object-cover transition group-hover:brightness-110" />
+                  {(g.title || g.description) && (
+                    <div className="p-3">
+                      {g.title && <div className="truncate text-sm font-semibold text-ink-50">{g.title}</div>}
+                      {g.description && <div className="mt-0.5 line-clamp-2 text-[11px] text-ink-200/60">{g.description}</div>}
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
           ) : (
             <div className="divide-y divide-white/[0.05] p-3">
               {!versions.length && <div className="p-6 text-center text-sm text-ink-200/50">{t('mods.noResults')}</div>}
@@ -335,7 +351,63 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
           )}
         </div>
       )}
+      {project && shown !== null && project.gallery[shown] && (
+        <Lightbox
+          items={project.gallery}
+          index={shown}
+          onClose={() => setShown(null)}
+          onMove={(by) => setShown((shown + by + project.gallery.length) % project.gallery.length)}
+        />
+      )}
     </Modal>
+  );
+}
+
+/** Ein Bild, das der Browser nicht laden konnte, holt der Hauptprozess und gibt es als Datei-Inhalt weiter */
+function retryImage(e: { target: EventTarget }) {
+  const img = e.target as HTMLImageElement;
+  if (!(img instanceof HTMLImageElement) || img.dataset.retry) return;
+  img.dataset.retry = '1';
+  const url = img.currentSrc || img.src;
+  void api.app.imageData(url).then((data) => (img.src = data)).catch(() => {
+    // auch so nicht zu laden: statt eines kaputten Symbols ein Link zum Oeffnen im Browser
+    const link = document.createElement('a');
+    link.textContent = '↗ ' + (img.alt || 'Bild');
+    link.href = url;
+    link.target = '_blank';
+    img.replaceWith(link);
+  });
+}
+
+/** Bild der Galerie gross, mit Pfeilen und Tastatur */
+function Lightbox({ items, index, onClose, onMove }: { items: ModrinthProject['gallery']; index: number; onClose: () => void; onMove: (by: number) => void }) {
+  const item = items[index];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') onMove(-1);
+      else if (e.key === 'ArrowRight') onMove(1);
+      else if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose, onMove]);
+  return (
+    <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black/90 p-6" onMouseDown={(e) => { e.stopPropagation(); onClose(); }}>
+      <img src={item.raw_url ?? item.url} alt={item.title ?? ''} referrerPolicy="no-referrer" onError={retryImage as never} className="max-h-[80vh] max-w-full rounded-lg object-contain" onMouseDown={(e) => e.stopPropagation()} />
+      <div className="mt-3 text-center" onMouseDown={(e) => e.stopPropagation()}>
+        {item.title && <div className="font-semibold text-ink-50">{item.title}</div>}
+        {item.description && <div className="mt-0.5 max-w-2xl text-xs text-ink-200/70">{item.description}</div>}
+        <div className="mt-2 flex items-center justify-center gap-3 text-xs text-ink-200/60">
+          {items.length > 1 && <button className="btn-ghost !px-3 !py-1.5" onClick={() => onMove(-1)}><span className="inline-block rotate-180"><Icon name="chevronRight" size={14} /></span></button>}
+          <span>{index + 1} / {items.length}</span>
+          {items.length > 1 && <button className="btn-ghost !px-3 !py-1.5" onClick={() => onMove(1)}><Icon name="chevronRight" size={14} /></button>}
+          <button className="btn-ghost !px-3 !py-1.5" onClick={onClose}>✕</button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -352,7 +424,7 @@ function renderMarkdown(md: string): string {
   src = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const inline = (s: string) =>
     s
-      .replace(/!\[[^\]]*\]\((https:[^)\s]+)[^)]*\)/g, '<img src="$1" loading="lazy" />')
+      .replace(/!\[[^\]]*\]\((https:[^)\s]+)[^)]*\)/g, '<img src="$1" referrerpolicy="no-referrer" />')
       .replace(/\[([^\]]+)\]\((https:[^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank">$1</a>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')

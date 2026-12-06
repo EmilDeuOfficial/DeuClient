@@ -40,7 +40,7 @@ final class WorldMarkers {
             double sx = g.guiWidth() / 2.0 + right / depth * focal, sy = g.guiHeight() / 2.0 - up / depth * focal;
             if (sx < -20 || sy < -20 || sx > g.guiWidth() + 20 || sy > g.guiHeight() + 20) continue;
             MapView.point(g, sx, sy, w);
-            if (Math.abs(sx - g.guiWidth() / 2.0) >= 28 || Math.abs(sy - g.guiHeight() / 2.0) >= 28) continue;
+            if (Math.abs(sx - g.guiWidth() / 2.0) >= 10 || Math.abs(sy - g.guiHeight() / 2.0) >= 10) continue;
             int distance = (int) Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
             MapView.label(g, w.name, sx, sy + 10, 0xFFFFFFFF);
             if (cfg.waypointDistance) MapView.label(g, distance + " m", sx, sy + 22, 0xFFC9CFD6);

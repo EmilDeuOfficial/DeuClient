@@ -68,9 +68,9 @@ export function Modal({ open, onClose, title, children, width = 560 }: { open: b
   if (!open) return null;
   // Portal: Modals liegen direkt im <body>, damit animierte Eltern-Elemente (transform) sie nicht einengen
   return createPortal(
-    <div className="fixed inset-0 top-10 z-[60] flex items-center justify-center bg-ink-950/70 p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 top-10 z-[60] flex items-center justify-center bg-ink-950/80 p-6" onMouseDown={onClose}>
       <div
-        className="animate-fade-up card flex max-h-full w-full flex-col overflow-hidden border-accent-400/20"
+        className="animate-fade-up card flex max-h-full w-full flex-col overflow-hidden border-accent-400/20 bg-ink-900"
         style={{ maxWidth: width }}
         onMouseDown={(e) => e.stopPropagation()}
       >

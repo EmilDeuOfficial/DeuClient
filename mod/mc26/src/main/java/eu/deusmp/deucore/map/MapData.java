@@ -57,6 +57,10 @@ public final class MapData {
         public int x, y, z, color;
         public String dimension;
         public boolean hidden, death;
+        /** Symbol im Schildchen (Name eines Icons, siehe WaypointEditScreen.ICONS); leer: der Anfangsbuchstabe */
+        public String icon = "";
+        /** Form des Schildchens: 0 abgerundet, 1 Kreis, 2 Raute */
+        public int shape;
     }
 
     public static final class Region {

@@ -120,6 +120,19 @@ public final class Features {
                 v -> { try { f.setInt(DeuConfig.get(), v); } catch (IllegalAccessException ignored) {} DeuConfig.save(); });
     }
 
+    /** Zahl mit Minus und Plus; nur sichtbar, solange visible gilt (null: immer) */
+    private static Setting number(String label, String name, int min, int max, int step, String suffix, BooleanSupplier visible) {
+        Field f = field(name);
+        return new Setting(label, Kind.STEP, null, min, max, step, suffix,
+                () -> { try { return f.getInt(DeuConfig.get()); } catch (IllegalAccessException e) { return min; } },
+                v -> { try { f.setInt(DeuConfig.get(), v); } catch (IllegalAccessException ignored) {} DeuConfig.save(); }, visible);
+    }
+
+    private static BooleanSupplier when(String name, int value) {
+        Field f = field(name);
+        return () -> { try { return f.getInt(DeuConfig.get()) == value; } catch (IllegalAccessException e) { return false; } };
+    }
+
     /** Zahl in Prozent mit Minus und Plus, in Zehnerschritten */
     private static Setting percent(String label, String name, int min, int max) {
         Field f = field(name);
@@ -168,6 +181,23 @@ public final class Features {
                 Category.DEU, "mod_grass", true, bool("betterGrass"), WorldTextures::setBetterGrass, List.of(), null));
         list.add(new Feature("oreoutlines", "Erz-Umrandung", "Jedes Erz bekommt einen Rand in seiner Farbe und kräftigere Brocken. Beim Umschalten werden die Grafiken neu geladen.",
                 Category.DEU, "mod_ore", true, bool("oreOutlines"), WorldTextures::setOreOutlines, List.of(), null));
+        list.add(new Feature("sky", "Himmel", "Dein eigener Himmel: Himmelsfarbe oder Regenbogen, Abendrot, Sterne und Wolkenfarbe. Nacht, Regen und Gewitter dunkeln die Farben weiter ab. Nur du siehst ihn.",
+                Category.DEU, "mod_sky", true, bool("skyOn"), setBool("skyOn", false), List.of(
+                new Setting("Himmel aus Resourcepacks", Kind.TOGGLE, null, 0, 1, 1, "", () -> DeuConfig.get().skyPacks ? 1 : 0,
+                        v -> DeuConfig.get().skyPacks = v != 0, () -> SkyPackDraw.SUPPORTED).in("Resourcepacks"),
+                cycle("Himmelsfarbe", "skyMode", "Wie im Spiel", "Eigene Farbe", "Regenbogen").in("Himmel"),
+                number("Farbton", "skyHue", 0, 355, 5, "°", when("skyMode", 1)).in("Himmel"),
+                number("Sättigung", "skySat", 0, 100, 5, " %", when("skyMode", 1)).in("Himmel"),
+                number("Helligkeit", "skyBri", 10, 100, 5, " %", when("skyMode", 1)).in("Himmel"),
+                number("Tempo", "skyRainbowSpeed", 1, 5, 1, "", when("skyMode", 2)).in("Himmel"),
+                cycle("Morgen- und Abendrot", "sunsetMode", "Wie im Spiel", "Aus", "Eigene Farbe").in("Abendrot"),
+                number("Farbton", "sunsetHue", 0, 355, 5, "°", when("sunsetMode", 2)).in("Abendrot"),
+                number("Helligkeit der Sterne", "starsBright", 0, 200, 10, " %", null).in("Sterne"),
+                toggle("Sterne auch am Tag", "starsDay").in("Sterne"),
+                cycle("Wolkenfarbe", "cloudMode", "Wie im Spiel", "Eigene Farbe").in("Wolken"),
+                number("Farbton", "cloudHue", 0, 355, 5, "°", when("cloudMode", 1)).in("Wolken"),
+                number("Sättigung", "cloudSat", 0, 100, 5, " %", when("cloudMode", 1)).in("Wolken"),
+                number("Helligkeit", "cloudBri", 10, 100, 5, " %", when("cloudMode", 1)).in("Wolken")), null));
         if (!FoodHud.REPLACED) {
             list.add(new Feature("foodhud", "Food HUD", "Sättigung und Erschöpfung auf der Hungerleiste, Vorschau für Hunger und Leben beim Halten von Essen und die Werte im Tooltip.",
                     Category.CLIENT, "mod_apple", true, bool("foodHud"), setBool("foodHud", false), List.of(
@@ -313,6 +343,11 @@ public final class Features {
         list.add(new Feature("lowshield", "Low Shield", "Hält den Schild weiter unten oder blendet ihn ganz aus, damit er weniger verdeckt - auch beim Blocken.",
                 Category.CLIENT, "mod_shield", true, bool("lowShield"), setBool("lowShield", false), List.of(
                 cycle("Tiefer", "lowShieldLevel", LowView.NAMES)), null));
+        list.add(new Feature("durability", "Haltbarkeit", "Zeigt im Tooltip von Werkzeugen, Waffen und Rüstung, wie viel Haltbarkeit noch übrig ist, auch ohne F3 + H.",
+                Category.CLIENT, "mod_durability", true, bool("durability"), setBool("durability", false), List.of(
+                cycle("Stil", "durabilityStyle", Durability.STYLES), cycle("Farben", "durabilityColors", Durability.COLORS),
+                toggle("Mit Beschriftung", "durabilityHint"), toggle("Auch bei voller Haltbarkeit", "durabilityFull"),
+                toggle("Nur mit Umschalt", "durabilityShift")), null));
         list.add(new Feature("tabping", "Tab-Ping", "Zeigt in der Tab-Liste den Ping jedes Spielers als Zahl.",
                 Category.CLIENT, "mod_tablist", true, bool("tabPing"), setBool("tabPing", false), List.of(), null));
         list.add(new Feature("lightoverlay", "Light Overlay", "Kreuze am Boden zeigen, wo Monster spawnen: Rot immer, Gelb nur nachts, Grün nie. Die Taste schaltet im Spiel um.",

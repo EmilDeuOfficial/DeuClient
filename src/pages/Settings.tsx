@@ -31,6 +31,31 @@ const JVM_PRESETS = {
   lowmem: '-XX:+UseSerialGC -XX:TieredStopAtLevel=1',
 } as const;
 
+/** Minecraft-Versionen zusammenfassen: "1.21, 1.21.1, ... 1.21.11, 26.1, ... 26.3" wird "1.21 - 1.21.11, 26.1 - 26.3" */
+function summarizeVersions(list: string[]): string {
+  const parse = (v: string): number[] => v.split('.').map((n) => parseInt(n, 10) || 0);
+  const sorted = [...list].sort((a, b) => {
+    const x = parse(a);
+    const y = parse(b);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      const d = (x[i] ?? 0) - (y[i] ?? 0);
+      if (d !== 0) return d;
+    }
+    return 0;
+  });
+  const series = (v: string): string => {
+    const p = parse(v);
+    return p[0] === 1 ? `1.${p[1]}` : String(p[0]);
+  };
+  const groups: string[][] = [];
+  for (const v of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && series(last[0]) === series(v)) last.push(v);
+    else groups.push([v]);
+  }
+  return groups.map((g) => (g.length === 1 ? g[0] : `${g[0]} - ${g[g.length - 1]}`)).join(', ');
+}
+
 export function Settings() {
   const { t, settings, updateSettings, accounts, setAccounts, toast, update } = useApp();
   const [sys, setSys] = useState<SystemInfo | null>(null);
@@ -102,7 +127,7 @@ export function Settings() {
 
         <div>
           <label className="label">{t('set.jvm')}</label>
-          <textarea className="input min-h-[70px] resize-y font-mono text-xs" value={settings.jvmArgs} onChange={(e) => updateSettings({ jvmArgs: e.target.value })} spellCheck={false} />
+          <textarea className="input min-h-[180px] resize-y font-mono text-xs leading-relaxed" value={settings.jvmArgs} onChange={(e) => updateSettings({ jvmArgs: e.target.value })} spellCheck={false} />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-ink-200/60">{t('set.preset')}:</span>
             {(['default', 'performance', 'lowmem'] as const).map((k) => (
@@ -305,11 +330,14 @@ export function Settings() {
       <Section icon="sparkle" title={t('set.about')}>
         <div className="grid grid-cols-2 gap-3 text-sm">
           <Info label="DeuClient" value={`v${shortVersion(sys?.appVersion ?? '1.4.0')}`} />
-          <Info label="DeuCore" value={core ? `v${core.version} · MC ${core.minecraft.join(', ')}` : '-'} />
+          <Info label="DeuCore" value={core ? `v${core.version} · MC ${summarizeVersions(core.minecraft)}` : '-'} />
           <Info label="System" value={sys?.platform ?? '-'} />
           <Info label="Daten" value={sys?.dataDir ?? '-'} mono />
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <button className="btn-ghost" onClick={() => void updateSettings({ setupDone: false })}>
+            <Icon name="sparkle" size={15} /> Einrichtung erneut starten
+          </button>
           <button className="btn-ghost" disabled={update.state === 'checking' || update.state === 'downloading'} onClick={() => void api.update.check()}>
             <Icon name="refresh" size={15} className={update.state === 'checking' ? 'animate-spin' : ''} /> {t('update.check')}
           </button>

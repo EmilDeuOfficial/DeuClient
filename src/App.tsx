@@ -4,6 +4,7 @@ import { AccountMenu } from './components/AccountMenu';
 import { Background } from './components/Background';
 import { LaunchBar, Toasts } from './components/Common';
 import { ConfirmHost } from './components/Confirm';
+import { SetupWizard } from './components/SetupWizard';
 import { Sidebar } from './components/Sidebar';
 import { Splash } from './components/Splash';
 import { TitleBar } from './components/TitleBar';
@@ -63,6 +64,7 @@ function Shell() {
       </div>
       <Toasts />
       <ConfirmHost />
+      {booted && settings && !settings.setupDone && <SetupWizard />}
       {!booted && <Splash onDone={onSplashDone} />}
     </div>
   );

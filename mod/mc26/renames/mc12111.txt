@@ -82,3 +82,9 @@ return camera.getFov(); => return seenFov;
 
 # rollende Menues zeichnen ihre Knoepfe selbst
 w.extractRenderState(g, mouseX, y, delta); => w.render(g, mouseX, y, delta);
+
+# Eigener Himmel: der Zustand heisst hier ohne "level"
+net.minecraft.client.renderer.state.level.SkyRenderState => net.minecraft.client.renderer.state.SkyRenderState
+
+# Behaelter-Vorschau (ShulkerTooltipMixin)
+method = "extractTooltip" => method = "renderTooltip"

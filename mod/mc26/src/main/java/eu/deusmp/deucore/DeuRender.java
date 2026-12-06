@@ -94,6 +94,11 @@ public final class DeuRender {
     private static final java.util.Map<String, Identifier> HD_PX = new java.util.HashMap<>();
     private static final int HD_SIZE = 256;
 
+    /** Alpha-Kanal der weissen 256-px-Quelle (icons_hd), 256 mal 256 Werte von 0 bis 255, oder null */
+    public static float[] iconAlpha(String name) {
+        return hdSource(name);
+    }
+
     /** Alpha-Kanal der weissen 256-px-Quelle (icons_hd) oder null */
     private static float[] hdSource(String name) {
         if (HD_SRC.containsKey(name)) return HD_SRC.get(name);

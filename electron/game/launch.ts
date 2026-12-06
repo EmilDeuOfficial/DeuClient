@@ -21,6 +21,7 @@ import { paths } from '../util/paths';
 import { friendlyMessage } from '../util/errors';
 import { readJson } from '../util/store';
 import { applyToInstance as applyCosmetics } from '../capes';
+import { applyDefaults } from '../setup';
 import { syncDeuCore } from './deucore';
 import { addPlayTime, getInstance, instanceDir, prepareOptions, updateInstance } from './instances';
 import { downloadTemurin, findJavaFor } from './java';
@@ -249,6 +250,7 @@ export async function launchGame(opts: LaunchOptions, hooks: LaunchHooks): Promi
   prepareOptions(inst);
   hooks.log([`[DeuClient] ${await syncDeuCore(inst)}`]);
   applyCosmetics(inst);
+  applyDefaults(inst);
 
   // 8. Argumente
   const join = opts.joinServer?.trim();
