@@ -37,7 +37,7 @@ function RoomGrid() {
     lines.push(`M${IN.x1} ${lerp(IN.y0, IN.y1, t)} L${OUT.x1} ${lerp(OUT.y0, OUT.y1, t)}`); // rechts
   }
   // Ringe: jeder startet gross am Rand und schrumpft zum Fluchtpunkt, zeitlich versetzt, so dass immer neue nachkommen
-  const RINGS = 10;
+  const RINGS = 14;
   const ringPath = `M${IN.x0} ${IN.y0} H${IN.x1} V${IN.y1} H${IN.x0} Z`;
   return (
     <svg className="stage-room" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden style={{ ['--vx' as string]: `${cx}px`, ['--vy' as string]: `${cy}px` }}>
@@ -49,7 +49,7 @@ function RoomGrid() {
             key={i}
             d={ringPath}
             className="stage-room-lines stage-room-rings stage-ring"
-            style={{ animationDelay: `${-t * 7}s`, ['--k' as string]: String(1 / (1 - t * (1 - R))) }}
+            style={{ animationDelay: `${-t * 32}s`, ['--k' as string]: String(1 / (1 - t * (1 - R))) }}
           />
         );
       })}

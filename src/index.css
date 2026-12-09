@@ -112,36 +112,47 @@ body,
     inset: 0;
     width: 100%;
     height: 100%;
-    -webkit-mask-image: radial-gradient(ellipse 62% 66% at 50% 52%, #000 30%, transparent 100%);
-    mask-image: radial-gradient(ellipse 62% 66% at 50% 52%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 45%, transparent 100%);
   }
   .stage-room-lines {
     fill: none;
-    stroke: rgb(var(--c-accent-400) / 0.26);
+    stroke: rgb(var(--c-accent-400) / 0.3);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
   .stage-room-rings {
-    stroke: rgb(var(--c-accent-400) / 0.34);
+    stroke: rgb(var(--c-accent-300) / 0.75);
+    stroke-width: 1.6;
   }
   .stage-room-lines, .stage-room-rings { vector-effect: non-scaling-stroke; }
   /* ein Ring des endlosen Tunnels: fliegt vom Rand zum Fluchtpunkt, wie bei gleichmaessiger Rueckwaertsfahrt (erst schnell, dann immer langsamer) */
   .stage-ring {
     transform-box: view-box;
     transform-origin: var(--vx) var(--vy);
-    animation: stage-tunnel 7s linear infinite reverse; /* rueckwaerts: die Ringe schrumpfen zum Fluchtpunkt, als floegst du rueckwaerts durch den Tunnel */
+    animation: stage-tunnel 32s linear infinite reverse; /* rueckwaerts: die Ringe schrumpfen zum Fluchtpunkt, als floegst du rueckwaerts durch den Tunnel */
     will-change: transform, opacity;
   }
   /* ohne Bewegung (Einstellung): die Ringe stehen verteilt im Tunnel */
   .no-motion .stage-ring { animation: none; transform: scale(var(--k)); opacity: 0.7; }
   @keyframes stage-tunnel {
-    0% { transform: scale(1); opacity: 0; }
-    6% { opacity: 1; }
-    50% { transform: scale(1.96); }
-    70% { transform: scale(3.2); }
-    85% { transform: scale(6); opacity: 1; }
-    95% { transform: scale(14.6); opacity: 0.6; }
-    100% { transform: scale(50); opacity: 0; }
+    0% { transform: scale(1.000); opacity: 0; }
+    10% { transform: scale(1.109); opacity: 1; }
+    20% { transform: scale(1.244); }
+    30% { transform: scale(1.416); }
+    40% { transform: scale(1.645); }
+    50% { transform: scale(1.961); }
+    60% { transform: scale(2.427); }
+    70% { transform: scale(3.185); }
+    80% { transform: scale(4.630); }
+    85% { transform: scale(5.988); }
+    90% { transform: scale(8.475); }
+    93% { transform: scale(11.287); }
+    95% { transform: scale(14.493); opacity: 0.7; }
+    97% { transform: scale(20.243); }
+    98% { transform: scale(25.253); }
+    99% { transform: scale(33.557); }
+    100% { transform: scale(50.000); opacity: 0; }
   }
   .stage-floor-glow {
     background: radial-gradient(60% 70% at 50% 100%, rgb(var(--c-accent-500) / 0.18), transparent 75%);

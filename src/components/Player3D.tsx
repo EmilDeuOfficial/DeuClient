@@ -241,11 +241,11 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
   const feet = originY * box.h + 16 * S * zoom;
 
   // Startseite: der Spieler pendelt ruhig um 30 Grad nach links und rechts, statt sich im Kreis zu drehen.
-  // Mit Fluegeln ist die Mitte die Rueckansicht, sonst die Vorderansicht. Zieht man ihn, pendelt er danach um die neue Stelle.
+  // Die Mitte ist immer die Vorderansicht. Zieht man ihn, pendelt er danach um die neue Stelle.
   const swing = useRef({ center: startAngle, phase: 0 });
   useEffect(() => {
     if (!spin) return;
-    swing.current.center = wings ? 180 : 0;
+    swing.current.center = 0;
     swing.current.phase = 0;
   }, [spin, wings]);
   useEffect(() => {
@@ -257,7 +257,7 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
       last = now;
       const s = swing.current;
       if (!drag.current && !document.hidden) {
-        s.phase += dt * ((Math.PI * 2) / 9000); // ein Hin und Her dauert 9 Sekunden
+        s.phase += dt * ((Math.PI * 2) / 28000); // ein Hin und Her dauert 28 Sekunden, ganz ruhig und gleichmaessig
         setAngle(s.center + 30 * Math.sin(s.phase));
       }
       raf = requestAnimationFrame(loop);
