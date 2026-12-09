@@ -125,6 +125,24 @@ body,
     stroke: rgb(var(--c-accent-400) / 0.34);
   }
   .stage-room-lines, .stage-room-rings { vector-effect: non-scaling-stroke; }
+  /* ein Ring des endlosen Tunnels: fliegt vom Rand zum Fluchtpunkt, wie bei gleichmaessiger Rueckwaertsfahrt (erst schnell, dann immer langsamer) */
+  .stage-ring {
+    transform-box: view-box;
+    transform-origin: var(--vx) var(--vy);
+    animation: stage-tunnel 7s linear infinite reverse; /* rueckwaerts: die Ringe schrumpfen zum Fluchtpunkt, als floegst du rueckwaerts durch den Tunnel */
+    will-change: transform, opacity;
+  }
+  /* ohne Bewegung (Einstellung): die Ringe stehen verteilt im Tunnel */
+  .no-motion .stage-ring { animation: none; transform: scale(var(--k)); opacity: 0.7; }
+  @keyframes stage-tunnel {
+    0% { transform: scale(1); opacity: 0; }
+    6% { opacity: 1; }
+    50% { transform: scale(1.96); }
+    70% { transform: scale(3.2); }
+    85% { transform: scale(6); opacity: 1; }
+    95% { transform: scale(14.6); opacity: 0.6; }
+    100% { transform: scale(50); opacity: 0; }
+  }
   .stage-floor-glow {
     background: radial-gradient(60% 70% at 50% 100%, rgb(var(--c-accent-500) / 0.18), transparent 75%);
   }

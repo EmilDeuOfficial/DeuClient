@@ -15,6 +15,7 @@
     "SunsetMixin",
     "SkyStateMixin",
     "SkyPackMixin",
+    "ColorFilterMixin",
     "CloudColorMixin",
     "ViewBobAccessor",
     "FastIpPingMixin",

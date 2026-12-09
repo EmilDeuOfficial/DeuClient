@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.4.1-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.4.2-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.3-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -50,6 +50,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **3D skins**: the second skin layer gets depth
 - **Mod pages in the launcher** show their gallery and load images that the browser cannot, in windows with a solid background
 - **Sky**: your own sky color or a rainbow sky, sunset color, star brightness (also in the daytime) and cloud color; night and weather still darken it; resource pack skies in the OptiFine format (`optifine/sky`) are drawn too (Minecraft 26.1 to 26.3)
+- **Color filter**: brightness, contrast, saturation and hue of the whole picture with presets, in the game, in menus or both (Minecraft 26.1 to 26.3)
 - **Durability tooltip**: the remaining durability at the end of the tooltip as numbers, a bar or a word, in the look of the Durability Tooltip mod
 - **Server resource packs** only replace what they really change: unchanged copies of game files in them are ignored, and changed textures are shown exactly as the server made them, including their own buttons; if a server designs its own game menu, the DeuClient wordmark stays out of it
 - **Large server resource packs** with thousands of font images load much faster, so joining does not time out

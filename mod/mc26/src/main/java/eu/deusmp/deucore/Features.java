@@ -107,6 +107,30 @@ public final class Features {
         };
     }
 
+    private static final String[] COLOR_PRESETS = {"Eigene", "Schwarzweiß", "Lebendig", "Blass", "Kontrastreich", "Dunkel", "Hell"};
+    /** Helligkeit, Kontrast, Saettigung, Farbton je Voreinstellung (die erste ist "Eigene": nichts wird geaendert) */
+    private static final int[][] COLOR_VALUES = {null, {0, 0, -100, 0}, {0, 10, 40, 0}, {5, -10, -45, 0}, {0, 40, 10, 0}, {-30, 15, 0, 0}, {30, -5, 0, 0}};
+
+    /** Voreinstellungen fuer den Bildfilter: setzt die vier Werte; passen sie zu keiner, steht "Eigene" da */
+    private static Setting colorPreset() {
+        return new Setting("Voreinstellung", Kind.CYCLE, COLOR_PRESETS, 0, COLOR_PRESETS.length - 1, 1, "", () -> {
+            DeuConfig c = DeuConfig.get();
+            for (int i = 1; i < COLOR_VALUES.length; i++) {
+                int[] v = COLOR_VALUES[i];
+                if (c.colorBri == v[0] && c.colorCon == v[1] && c.colorSat == v[2] && c.colorHue == v[3]) return i;
+            }
+            return 0;
+        }, i -> {
+            int[] v = COLOR_VALUES[Math.floorMod(i, COLOR_VALUES.length)];
+            if (v == null) return;
+            DeuConfig c = DeuConfig.get();
+            c.colorBri = v[0];
+            c.colorCon = v[1];
+            c.colorSat = v[2];
+            c.colorHue = v[3];
+        });
+    }
+
     private static Setting toggle(String label, String name) {
         BooleanSupplier g = bool(name);
         Consumer<Boolean> s = setBool(name, false);
@@ -198,6 +222,16 @@ public final class Features {
                 number("Farbton", "cloudHue", 0, 355, 5, "°", when("cloudMode", 1)).in("Wolken"),
                 number("Sättigung", "cloudSat", 0, 100, 5, " %", when("cloudMode", 1)).in("Wolken"),
                 number("Helligkeit", "cloudBri", 10, 100, 5, " %", when("cloudMode", 1)).in("Wolken")), null));
+        if (ColorFilter.SUPPORTED) {
+            list.add(new Feature("colorfilter", "Bildfilter", "Passt Helligkeit, Kontrast, Sättigung und Farbton des ganzen Bildes an. Du wählst, ob der Filter im Spiel, in Menüs oder bei beidem wirkt.",
+                    Category.DEU, "mod_color-palette", true, bool("colorOn"), setBool("colorOn", false), List.of(
+                    cycle("Wirkt", "colorScope", "Spiel und Menüs", "Nur im Spiel", "Nur in Menüs").in("Filter"),
+                    colorPreset().in("Filter"),
+                    number("Helligkeit", "colorBri", -100, 100, 5, " %", null).in("Werte"),
+                    number("Kontrast", "colorCon", -100, 100, 5, " %", null).in("Werte"),
+                    number("Sättigung", "colorSat", -100, 100, 5, " %", null).in("Werte"),
+                    number("Farbton", "colorHue", -180, 180, 10, "°", null).in("Werte")), null));
+        }
         if (!FoodHud.REPLACED) {
             list.add(new Feature("foodhud", "Food HUD", "Sättigung und Erschöpfung auf der Hungerleiste, Vorschau für Hunger und Leben beim Halten von Essen und die Werte im Tooltip.",
                     Category.CLIENT, "mod_apple", true, bool("foodHud"), setBool("foodHud", false), List.of(

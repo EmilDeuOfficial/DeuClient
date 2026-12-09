@@ -75,6 +75,7 @@ final class PlayerPreview {
         DeuAvatarState deu = (DeuAvatarState) state;
         deu.deucore$setWings(loadout.wings());
         deu.deucore$setElytraPose(-1);
+        deu.deucore$setWingScale(Cosmetics.wingScale(uuid)); // sonst bleibt die Vorschau bei 100 %
         return state;
     }
 }

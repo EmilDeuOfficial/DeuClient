@@ -234,13 +234,20 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
     if (!reserve) return { zoom: fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale) * scale, originY: SCENE.originY };
     const { needX, up, down } = wingExtent(wingAssets.data, WING_LAYOUT);
     const room = Math.max(1, box.h - reserve.top - reserve.bottom);
-    const k = Math.max(0.3, Math.min(scale, room / (up + down), (box.w / 2) * 0.92 / needX));
+    const k = Math.max(0.3, Math.min(scale, room / (up + down), (box.w / 2) * 0.84 / needX));
     return { zoom: k, originY: (reserve.top + (room - (up + down) * k) / 2 + up * k) / box.h };
   }, [wingAssets, box, scale, reserve?.top, reserve?.bottom]);
   /** Fuesse des Spielers (16 Skin-Pixel unter der Mitte) in Pixeln von oben */
   const feet = originY * box.h + 16 * S * zoom;
 
-  // langsames Drehen der Startseite (pausiert beim Ziehen und wenn das Fenster nicht sichtbar ist)
+  // Startseite: der Spieler pendelt ruhig um 30 Grad nach links und rechts, statt sich im Kreis zu drehen.
+  // Mit Fluegeln ist die Mitte die Rueckansicht, sonst die Vorderansicht. Zieht man ihn, pendelt er danach um die neue Stelle.
+  const swing = useRef({ center: startAngle, phase: 0 });
+  useEffect(() => {
+    if (!spin) return;
+    swing.current.center = wings ? 180 : 0;
+    swing.current.phase = 0;
+  }, [spin, wings]);
   useEffect(() => {
     if (!spin) return;
     let raf = 0;
@@ -248,12 +255,22 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
     const loop = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
-      if (!drag.current && !document.hidden) setAngle((a) => a + dt * 0.012);
+      const s = swing.current;
+      if (!drag.current && !document.hidden) {
+        s.phase += dt * ((Math.PI * 2) / 9000); // ein Hin und Her dauert 9 Sekunden
+        setAngle(s.center + 30 * Math.sin(s.phase));
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [spin]);
+
+  /** Nach dem Ziehen pendelt der Spieler um die losgelassene Stelle weiter, ohne zu springen */
+  const endDrag = () => {
+    if (drag.current && spin) swing.current.center = angle - 30 * Math.sin(swing.current.phase);
+    drag.current = null;
+  };
 
   useEffect(() => {
     let off = false;
@@ -285,8 +302,8 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
         style={{ perspective: SCENE.perspective, height }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, a: angle }; }}
         onPointerMove={(e) => { if (drag.current) setAngle(drag.current.a + (e.clientX - drag.current.x) * 0.8); }}
-        onPointerUp={() => { drag.current = null; }}
-        onPointerCancel={() => { drag.current = null; }}
+        onPointerUp={() => { endDrag(); }}
+        onPointerCancel={() => { endDrag(); }}
       >
         {shadow && <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: feet + 9, width: 210, height: 30 }} />}
         <div style={{ position: 'absolute', left: '50%', top: `${originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>

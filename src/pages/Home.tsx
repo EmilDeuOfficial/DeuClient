@@ -13,14 +13,19 @@ import { formatPlayTime } from './Modpacks';
 
 const NEW_PACK = '__new__';
 
-/** Fluchtpunkt-Raster: Boden, Decke und beide Waende laufen auf die Rueckwand zu. Reine Linien, nichts bewegt sich. */
+/**
+ * Endloser Tunnel: Boden, Decke und beide Waende laufen auf einen winzigen Fluchtpunkt zu, es gibt keine Rueckwand.
+ * Die Ringe fliegen ohne Ende vom Rand zum Fluchtpunkt: als flogst du rueckwaerts durch den Tunnel (echte Perspektive).
+ */
 function RoomGrid() {
-  const IN = { x0: 330, x1: 670, y0: 205, y1: 415 }; // Rueckwand
   const OUT = { x0: -30, x1: 1030, y0: -30, y1: 730 }; // Rand der Buehne
+  const cx = (OUT.x0 + OUT.x1) / 2, cy = (OUT.y0 + OUT.y1) / 2;
+  const R = 0.02; // der Fluchtpunkt ist 2 % so gross wie der Rand der Buehne
+  const IN = { x0: cx + (OUT.x0 - cx) * R, x1: cx + (OUT.x1 - cx) * R, y0: cy + (OUT.y0 - cy) * R, y1: cy + (OUT.y1 - cy) * R };
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const lines: string[] = [];
   const N = 9;
-  // Strahlen vom Rand der Rueckwand nach aussen
+  // Strahlen vom Fluchtpunkt nach aussen
   for (let i = 0; i <= N; i++) {
     const t = i / N;
     lines.push(`M${lerp(IN.x0, IN.x1, t)} ${IN.y0} L${lerp(OUT.x0, OUT.x1, t)} ${OUT.y0}`); // Decke
@@ -31,16 +36,23 @@ function RoomGrid() {
     lines.push(`M${IN.x0} ${lerp(IN.y0, IN.y1, t)} L${OUT.x0} ${lerp(OUT.y0, OUT.y1, t)}`); // links
     lines.push(`M${IN.x1} ${lerp(IN.y0, IN.y1, t)} L${OUT.x1} ${lerp(OUT.y0, OUT.y1, t)}`); // rechts
   }
-  // Tiefenlinien (Rechtecke), nach vorn immer weiter auseinander
-  const rings = [0, 0.07, 0.16, 0.28, 0.44, 0.65, 0.92].map((g) => {
-    const x0 = lerp(IN.x0, OUT.x0, g), x1 = lerp(IN.x1, OUT.x1, g), y0 = lerp(IN.y0, OUT.y0, g), y1 = lerp(IN.y1, OUT.y1, g);
-    return `M${x0} ${y0} H${x1} V${y1} H${x0} Z`;
-  });
+  // Ringe: jeder startet gross am Rand und schrumpft zum Fluchtpunkt, zeitlich versetzt, so dass immer neue nachkommen
+  const RINGS = 10;
+  const ringPath = `M${IN.x0} ${IN.y0} H${IN.x1} V${IN.y1} H${IN.x0} Z`;
   return (
-    <svg className="stage-room" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden>
-      <rect x={IN.x0} y={IN.y0} width={IN.x1 - IN.x0} height={IN.y1 - IN.y0} fill="rgb(var(--c-accent-400) / 0.035)" />
+    <svg className="stage-room" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden style={{ ['--vx' as string]: `${cx}px`, ['--vy' as string]: `${cy}px` }}>
       <path d={lines.join(' ')} className="stage-room-lines" />
-      <path d={rings.join(' ')} className="stage-room-lines stage-room-rings" />
+      {Array.from({ length: RINGS }, (_, i) => {
+        const t = i / RINGS;
+        return (
+          <path
+            key={i}
+            d={ringPath}
+            className="stage-room-lines stage-room-rings stage-ring"
+            style={{ animationDelay: `${-t * 7}s`, ['--k' as string]: String(1 / (1 - t * (1 - R))) }}
+          />
+        );
+      })}
     </svg>
   );
 }
@@ -98,9 +110,9 @@ export function Home() {
 
         {/* Spieler mit Namensschild */}
         <div className="absolute inset-x-0 top-6 flex justify-center" style={{ height: playerH }}>
-          <div className="relative h-full w-full max-w-[560px]">
+          <div className="relative h-full w-full">
             {/* mit Fluegeln bleiben oben die Kennzahlen und unten das Namensschild frei */}
-            <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={24} reserve={{ top: 66, bottom: 30 }} />
+            <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 66, bottom: 30 }} />
           </div>
         </div>
         {/* Namensschild ueber dem Start-Knopf */}

@@ -195,6 +195,13 @@ public class DeuConfig {
     public boolean worldPanelOpen = false;
     public int worldBackground = 0;
     /** Eigener Himmel: Farbe (0 Spiel, 1 eigene, 2 Regenbogen), Abendrot (0 Spiel, 1 aus, 2 eigene), Sterne, Wolken */
+    /** Bildfilter: Wirkung (0 Menues und Spiel, 1 nur im Spiel, 2 nur Menues), Werte von -100 bis 100, Farbton -180 bis 180 */
+    public boolean colorOn = false;
+    public int colorScope = 0;
+    public int colorBri = 0;
+    public int colorCon = 0;
+    public int colorSat = 0;
+    public int colorHue = 0;
     public boolean skyOn = true;
     /** Himmel aus Resourcepacks im OptiFine-Format */
     public boolean skyPacks = true;

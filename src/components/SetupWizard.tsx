@@ -103,7 +103,6 @@ export function SetupWizard() {
         ramMb,
         jvmArgs: JVM[jvmKey],
         gamePriority: priority ? 'high' : 'normal',
-        animations: goal !== 'performance',
         setupDone: true,
         setupFeatures: features,
       });
