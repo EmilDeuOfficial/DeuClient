@@ -303,7 +303,7 @@ public final class Features {
         if (!eu.deusmp.deucore.map.Minimap.WORLDMAP_REPLACED) {
             list.add(new Feature("worldmap", "Weltkarte", "Die ganze erkundete Welt auf der Taste M: verschieben, weich zoomen, per Rechtsklick Wegpunkte setzen und teleportieren.",
                     Category.CLIENT, "mod_location", true, bool("worldMap"), setBool("worldMap", false), List.of(
-                    cycle("Zoom beim Öffnen", "worldZoomStart", "Wie zuletzt", "0,5x", "1x", "2x", "4x").in("Anzeige"),
+                    cycle("Zoom beim Öffnen", "worldZoomStart", "Wie zuletzt", "0,5x", "1x", "2x", "4x", "8x", "16x").in("Anzeige"),
                     cycle("Zoom mit dem Rad", "worldZoomSpeed", "Fein", "Normal", "Schnell").in("Anzeige"),
                     toggle("Leiste mit Koordinaten", "worldStatus").in("Anzeige"),
                     toggle("Chunk in der Leiste", "worldChunk").in("Anzeige"),

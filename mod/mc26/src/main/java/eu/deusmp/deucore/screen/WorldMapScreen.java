@@ -28,11 +28,11 @@ import java.util.Locale;
  * Dimension, Spur, Chunk-Gitter, Schleim-Chunks und den Export als Bild.
  */
 public class WorldMapScreen extends Screen {
-    private static final float MIN_ZOOM = 0.125f, MAX_ZOOM = 8f;
+    private static final float MIN_ZOOM = 0.125f, MAX_ZOOM = 48f;
     /** je Raste des Rads (fein, normal, schnell) bzw. je Klick auf Plus und Minus */
     private static final double[] WHEEL = {1.08, 1.15, 1.32};
     private static final double CLICK = 1.35;
-    private static final float[] START = {0f, 0.5f, 1f, 2f, 4f};
+    private static final float[] START = {0f, 0.5f, 1f, 2f, 4f, 8f, 16f};
     private static final int[] BACKGROUND = {0xFF0C0D10, 0xFF000000, 0xFF2A2D33};
     private static final int MENU_W = 130, MENU_ROW = 15, PANEL_W = 148, ROW = 16;
     private static float zoom = 1f;
