@@ -1,22 +1,23 @@
 {
   "deucore": {
-    "1.21": "1.9.1",
-    "1.21.1": "1.9.1",
-    "1.21.9": "1.9.1",
-    "1.21.10": "1.9.1",
-    "1.21.11": "1.9.1",
-    "1.21.2": "1.9.1",
-    "1.21.3": "1.9.1",
-    "1.21.4": "1.9.1",
-    "1.21.5": "1.9.1",
-    "1.21.6": "1.9.1",
-    "1.21.7": "1.9.1",
-    "1.21.8": "1.9.1",
-    "26.1": "1.9.1",
-    "26.1.1": "1.9.1",
-    "26.1.2": "1.9.1",
-    "26.2": "1.9.1",
-    "26.3": "1.9.1"
+    "1.21": "1.9.2",
+    "1.21.1": "1.9.2",
+    "1.21.9": "1.9.2",
+    "1.21.10": "1.9.2",
+    "1.21.11": "1.9.2",
+    "1.21.2": "1.9.2",
+    "1.21.3": "1.9.2",
+    "1.21.4": "1.9.2",
+    "1.21.5": "1.9.2",
+    "1.21.6": "1.9.2",
+    "1.21.7": "1.9.2",
+    "1.21.8": "1.9.2",
+    "26.1": "1.9.2",
+    "26.1.1": "1.9.2",
+    "26.1.2": "1.9.2",
+    "26.2": "1.9.2",
+    "26.3": "1.9.2",
+    "26.4": "1.9.2"
   },
   "versions": {
     "1.21": [
@@ -25,7 +26,7 @@
         "dir": "1.21.1",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -35,7 +36,7 @@
         "dir": "1.21.1",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -45,7 +46,7 @@
         "dir": "1.21.10",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -55,7 +56,7 @@
         "dir": "1.21.10",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -65,7 +66,7 @@
         "dir": "1.21.11",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -75,7 +76,7 @@
         "dir": "1.21.3",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -85,7 +86,7 @@
         "dir": "1.21.3",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -95,7 +96,7 @@
         "dir": "1.21.4",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -105,7 +106,7 @@
         "dir": "1.21.5",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -115,7 +116,7 @@
         "dir": "1.21.8",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -125,7 +126,7 @@
         "dir": "1.21.8",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -135,7 +136,7 @@
         "dir": "1.21.8",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -145,7 +146,7 @@
         "dir": "26.1",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -155,7 +156,7 @@
         "dir": "26.1",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -165,7 +166,7 @@
         "dir": "26.1",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -175,7 +176,7 @@
         "dir": "26.2",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
         "core": true
       }
     ],
@@ -185,7 +186,17 @@
         "dir": "26.3",
         "id": "deucore",
         "name": "DeuCore",
-        "version": "1.9.1",
+        "version": "1.9.2",
+        "core": true
+      }
+    ],
+    "26.4": [
+      {
+        "file": "DeuCore.jar",
+        "dir": "26.4",
+        "id": "deucore",
+        "name": "DeuCore",
+        "version": "1.9.2",
         "core": true
       }
     ]

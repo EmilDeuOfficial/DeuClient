@@ -13,7 +13,7 @@ import { readWorldSummary } from './worlds';
 
 /** Standard-Instanz (Fabric, DeuCore und Glass-Mods) */
 export const DEFAULT_INSTANCE_ID = 'deusmp';
-export const DEFAULT_MC_VERSION = '26.3';
+export const DEFAULT_MC_VERSION = '26.4';
 /** Version des Standard-Modpacks; erhöhen, wenn es migriert werden soll */
 const DEFAULT_PACK_VERSION = 2;
 

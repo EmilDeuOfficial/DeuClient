@@ -1,7 +1,7 @@
 /**
  * Vom Launcher verwaltete ("mitgelieferte") Mods:
  *   - DeuCore für jede unterstützte Minecraft-Version (enthält das HUD)
- *   - Module Discord und Scout (für 26.3)
+ *   - Module Discord und Scout (ab 26.3)
  *
  * Sie liegen im Launcher unter resources/mods/<version>/ (siehe tools/embed-mod.cjs) und werden
  * vor jedem Start in passende Fabric-Modpacks kopiert bzw. aktualisiert.

@@ -37,11 +37,15 @@ public final class ShulkerPreview {
         ender = items;
     }
 
+    /** ersetzt die Vorschau den Tooltip dieses Gegenstands? */
+    public static boolean applies(ItemStack stack) {
+        return !REPLACED && DeuConfig.get().shulkerPreview && !stack.isEmpty() && contents(stack) != null;
+    }
+
     /** @return true, wenn die Vorschau anstelle des Tooltips gezeichnet wurde */
     public static boolean draw(GuiGraphicsExtractor g, ItemStack stack, int mouseX, int mouseY) {
-        if (REPLACED || !DeuConfig.get().shulkerPreview || stack.isEmpty()) return false;
+        if (!applies(stack)) return false;
         NonNullList<ItemStack> items = contents(stack);
-        if (items == null) return false;
         int rows = (items.size() + COLUMNS - 1) / COLUMNS;
         int w = COLUMNS * SLOT + 10, h = rows * SLOT + 22;
         int x = mouseX + 12, y = mouseY - 14;

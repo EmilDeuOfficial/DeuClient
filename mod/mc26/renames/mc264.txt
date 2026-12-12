@@ -1,0 +1,84 @@
+# Ab 26.4: die Pipelines liegen wieder unter blaze3d bzw. in einem eigenen Paket
+com.mojang.renderpearl.api.pipeline.RenderPipeline => com.mojang.blaze3d.pipeline.RenderPipeline
+com/mojang/renderpearl/api/pipeline/RenderPipeline => com/mojang/blaze3d/pipeline/RenderPipeline
+com.mojang.renderpearl.api.vertex. => com.mojang.blaze3d.vertex.
+com/mojang/renderpearl/api/vertex/ => com/mojang/blaze3d/vertex/
+net.minecraft.client.renderer.RenderPipelines => net.minecraft.client.renderer.pipeline.RenderPipelines
+net/minecraft/client/renderer/RenderPipelines => net/minecraft/client/renderer/pipeline/RenderPipelines
+
+# Bildschirme und Knoepfe bekommen Maus und Zeit nicht mehr als Parameter, sondern ueber g
+public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) { => public void extractRenderState(GuiGraphicsExtractor g) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();
+public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) { => public void extractBackground(GuiGraphicsExtractor g) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();
+protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) { => protected void extractContents(GuiGraphicsExtractor g) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();
+public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mx, int my, float delta) { => public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g) { int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();
+public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) { => public void extractRenderState(GuiGraphicsExtractor g) { int mx = g.mouseX(), my = g.mouseY(); float pt = g.partialTicks();
+public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) { => public void extractRenderState(GuiGraphicsExtractor g) { int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();
+public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) { => public void extractBackground(GuiGraphicsExtractor g) { int mx = g.mouseX(), my = g.mouseY(); float pt = g.partialTicks();
+public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) { => public void extractBackground(GuiGraphicsExtractor g) { int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();
+super.extractRenderState(g, mouseX, mouseY, delta); => super.extractRenderState(g);
+super.extractRenderState(g, mx, my, delta); => super.extractRenderState(g);
+super.extractRenderState(g, mx, my, pt); => super.extractRenderState(g);
+super.extractBackground(g, mouseX, mouseY, delta); => super.extractBackground(g);
+super.extractBackground(g, mx, my, pt); => super.extractBackground(g);
+super.extractBackground(g, mx, my, delta); => super.extractBackground(g);
+w.extractRenderState(g, mouseX, y, delta) => w.extractRenderState(g)
+
+# Oberflaeche: eigene Pipeline-Art
+RenderPipelines.GUI_TEXTURED => eu.deusmp.deucore.compat.Pipelines.GUI_TEXTURED
+
+# HUD-Elemente ohne DeltaTracker-Parameter
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry; => import eu.deusmp.deucore.compat.hud.HudElementRegistry;
+
+# Texturen: kein DynamicTexture mehr
+net.minecraft.client.renderer.texture.DynamicTexture => eu.deusmp.deucore.compat.DynTexture
+DynamicTexture => DynTexture
+Minecraft.getInstance().getTextureManager().register( => eu.deusmp.deucore.compat.DynTexture.register(
+
+# Weggefallene oder umbenannte Methoden
+Mth.clamp( => Math.clamp(
+this.isHoveredOrFocused() => (this.isHovered() || this.isFocused())
+w.isHoveredOrFocused() => (w.isHovered() || w.isFocused())
+this.active && isHoveredOrFocused(); => this.active && (isHovered() || isFocused());
+mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / Math.max(1, mc.getWindow().getScreenWidth()) => mc.mouseHandler.getScaledXPos(mc.getWindow())
+mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / Math.max(1, mc.getWindow().getScreenHeight()) => mc.mouseHandler.getScaledYPos(mc.getWindow())
+getFluidInCamera() => getFogType()
+box.getColor().getTextureDiffuseColor() => eu.deusmp.deucore.compat.DyeColors.of(box.getColor())
+type.pipeline().isCull() => true
+
+# Oberflaechen-Mixins: blit bekommt jetzt eine GuiPipeline
+blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => blitSprite(Lnet/minecraft/client/gui/GuiPipeline;
+blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => blit(Lnet/minecraft/client/gui/GuiPipeline;
+RenderPipeline pipeline, Identifier => net.minecraft.client.gui.GuiPipeline pipeline, Identifier
+com.mojang.blaze3d.pipeline.RenderPipeline pipeline, net. => net.minecraft.client.gui.GuiPipeline pipeline, net.
+
+# Textfelder: visible ist geschuetzt
+box.visible = false; => box.setVisible(false);
+box.visible = true; => box.setVisible(true);
+b.visible = false; => b.setVisible(false);
+
+# Scout: Bildschirm-Ereignis ohne Maus
+register((AfterExtract)(s, g, mx, my, dt) -> { => register((AfterExtract)(s, g) -> {
+
+# Mixins auf Zeichen-Methoden: Maus und Zeit kommen aus g
+(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) { => (GuiGraphicsExtractor g, CallbackInfo ci) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();
+ChunkLoadStatusView view, CallbackInfo ci) { => ChunkLoadStatusView view, boolean flag, CallbackInfo ci) {
+protected abstract void extractPanorama(GuiGraphicsExtractor g, float delta); => protected abstract void extractPanorama(GuiGraphicsExtractor g);
+extractPanorama(g, delta); => extractPanorama(g);
+innerFill(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => innerFill(Lnet/minecraft/client/gui/GuiPipeline;
+innerBlit(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => innerBlit(Lnet/minecraft/client/gui/GuiPipeline;
+ResourceManager manager, Identifier id, CallbackInfoReturnable<TextureContents> => net.minecraft.server.packs.resources.ResourceProvider manager, Identifier id, CallbackInfoReturnable<TextureContents>
+
+# Inventar: geklickt wird mit dem Fach-Widget
+((ContainerTweakAccessor) screen).deucore$click(slot, slot.index, => ((ContainerTweakAccessor) screen).deucore$click(eu.deusmp.deucore.compat.SlotWidgets.of(screen, slot), slot.index,
+
+# Tab-Liste: die Breite wird in extractContents berechnet
+@ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13)) => @ModifyConstant(method = "extractContents", constant = @Constant(intValue = 13))
+
+# Bildfilter und Pack-Himmel: Zeichendurchgaenge haben ein festes Layout, Texturen sind TextureHandle
+pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline())); => pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline(), net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)));
+main.getColorTextureView(), Optional.empty())) { => net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, main.getColorTextureView(), Optional.empty())) {
+RenderSystem.getCompiledPipeline(pipeline(layer.blend)) => RenderSystem.getCompiledPipeline(pipeline(layer.blend), pass.activeSubpass())
+Optional.empty(), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL => Optional.empty(), ColorTargetState.WRITE_ALL
+import net.minecraft.client.renderer.texture.AbstractTexture; => import net.minecraft.client.renderer.texture.TextureHandle;
+AbstractTexture texture = => TextureHandle texture =
+texture.getTextureView(), texture.getSampler() => texture.textureView(), texture.sampler()

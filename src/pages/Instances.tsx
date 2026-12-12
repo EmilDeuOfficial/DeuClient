@@ -12,7 +12,7 @@ export function InstanceEditor({ open, instance, onClose }: { open: boolean; ins
   const { t, toast } = useApp();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('grass');
-  const [mcVersion, setMcVersion] = useState('26.3');
+  const [mcVersion, setMcVersion] = useState('26.4');
   const [loader, setLoader] = useState<LoaderType>('fabric');
   const [noDeu, setNoDeu] = useState(false);
   const [snapshots, setSnapshots] = useState(false);
@@ -24,7 +24,7 @@ export function InstanceEditor({ open, instance, onClose }: { open: boolean; ins
     if (!open) return;
     setName(instance?.name ?? '');
     setIcon(instance?.icon ?? 'grass');
-    setMcVersion(instance?.mcVersion ?? '26.3');
+    setMcVersion(instance?.mcVersion ?? '26.4');
     setLoader(instance?.loader ?? 'fabric');
     setNoDeu(!!instance?.noDeu);
   }, [open, instance]);
