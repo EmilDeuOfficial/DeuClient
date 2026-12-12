@@ -2,6 +2,7 @@ package eu.deusmp.deucore;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -38,15 +39,17 @@ public final class SkyPacks {
         String name;
     }
 
-    private static ResourceManager loadedFor;
+    /** die Packs, aus denen gelesen wurde: nach jedem Neuladen sind es andere (der Manager selbst bleibt derselbe) */
+    private static List<PackResources> loadedFor = List.of();
     private static String loadedDimension = "";
     private static List<Layer> loaded = List.of();
 
     /** Alle Himmel-Ebenen dieser Dimension aus den aktiven Resourcepacks, in der Reihenfolge der Dateinummern */
     public static List<Layer> layers(String dimension) {
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        if (rm == loadedFor && dimension.equals(loadedDimension)) return loaded;
-        loadedFor = rm;
+        List<PackResources> packs = rm.listPacks().toList();
+        if (packs.equals(loadedFor) && dimension.equals(loadedDimension)) return loaded;
+        loadedFor = packs;
         loadedDimension = dimension;
         loaded = load(rm, dimension);
         return loaded;

@@ -94,6 +94,32 @@ public final class Theme {
     }
 
     /**
+     * Farbe eines Zeichenaufrufs der Oberflaeche. Umgefaerbt wird nur, was der DeuClient selbst zeichnet: fremde Mods
+     * (und ihr Gruen) laufen durch dieselben Methoden von Minecraft und bleiben, wie sie sind.
+     */
+    public static int gui(int argb) {
+        int mapped = c(argb);
+        return mapped == argb || !drawnByDeu() ? argb : mapped;
+    }
+
+    /** true, wenn der Aufruf der Zeichenmethode aus dem DeuClient oder aus einem seiner Mixins kommt */
+    private static boolean drawnByDeu() {
+        return StackWalker.getInstance().walk(frames -> {
+            // hier stehen erst diese Klasse, dann die Zeichenklasse von Minecraft, danach ihr Aufrufer
+            var caller = frames.dropWhile(f -> f.getClassName().equals(Theme.class.getName())).iterator();
+            if (!caller.hasNext()) return false;
+            String graphics = caller.next().getClassName();
+            while (caller.hasNext()) {
+                StackWalker.StackFrame f = caller.next();
+                if (f.getClassName().equals(graphics)) continue;
+                return f.getClassName().startsWith("eu.deusmp.") || f.getClassName().startsWith("de.erik.")
+                        || f.getMethodName().contains("deucore$");
+            }
+            return false;
+        });
+    }
+
+    /**
      * true, wenn beim Mischen dieser beiden Farben vorab umgefaerbt werden muss: eine ist ein Themegruen, die andere
      * nicht. Die Zwischentoene wuerden sonst nicht mehr als Gruen erkannt (gruene Ecken, halb gefaerbte Verlaeufe).
      */

@@ -17,26 +17,26 @@ public abstract class ThemeColorMixin {
 
     @ModifyVariable(method = FILL, at = @At("HEAD"), argsOnly = true, ordinal = 5)
     private int deucore$fillColor(int color) {
-        return Theme.c(color);
+        return Theme.gui(color);
     }
 
     @ModifyVariable(method = GRADIENT, at = @At("HEAD"), argsOnly = true, ordinal = 5)
     private int deucore$gradientTop(int color) {
-        return Theme.c(color);
+        return Theme.gui(color);
     }
 
     @ModifyVariable(method = GRADIENT, at = @At("HEAD"), argsOnly = true, ordinal = 6)
     private int deucore$gradientBottom(int color) {
-        return Theme.c(color);
+        return Theme.gui(color);
     }
 
     @ModifyVariable(method = BLIT, at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int deucore$blitColor(int color) {
-        return Theme.c(color);
+        return Theme.gui(color);
     }
 
     @ModifyVariable(method = {TEXT, PLAIN}, at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int deucore$textColor(int color) {
-        return eu.deusmp.deucore.DarkMode.text(Theme.c(color));
+        return eu.deusmp.deucore.DarkMode.text(Theme.gui(color));
     }
 }
