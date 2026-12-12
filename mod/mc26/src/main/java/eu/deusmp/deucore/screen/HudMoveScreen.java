@@ -5,8 +5,10 @@ import de.erik.glasshud.config.HudConfig;
 import de.erik.glasshud.hud.HudRenderer;
 import de.erik.glasshud.hud.widgets.Widget;
 import de.erik.glasshud.hud.widgets.Widgets;
+import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.Features;
+import eu.deusmp.deucore.map.Minimap;
 import eu.deusmp.deucore.screen.Ui.IconButton;
 import eu.deusmp.deucore.screen.Ui.IconButton.Style;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,6 +27,8 @@ import java.util.List;
 public class HudMoveScreen extends Screen {
     private static final int SNAP = 5, EDGE = 4, GAP = 4, GRID = 10;
     private static final int ROW = 13, HEAD = 13, LINE = 5, PAD = 4;
+    /** die Minimap ist keine Glas-Anzeige, laeuft hier aber mit */
+    private static final String MAP = "minimap";
     private final Screen parent;
     private String dragId;
     private int grabX, grabY;
@@ -67,6 +71,10 @@ public class HudMoveScreen extends Screen {
             now.scale = def.scale;
         }
         HudConfig.save();
+        DeuConfig cfg = DeuConfig.get();
+        cfg.minimapCorner = 0;
+        cfg.minimapScale = 100;
+        DeuConfig.save();
     }
 
     /** Oberstes Element unter der Maus (zuletzt gezeichnet liegt oben) */
@@ -76,7 +84,15 @@ public class HudMoveScreen extends Screen {
             HudRenderer.Rect r = HudRenderer.bounds(w.id);
             if (r != null && r.contains(x, y)) hit = w.id;
         }
+        HudRenderer.Rect map = bounds(MAP);
+        if (map != null && map.contains(x, y)) hit = MAP;
         return hit;
+    }
+
+    /** Flaeche eines Elements, null = gerade nicht zu sehen */
+    private HudRenderer.Rect bounds(String id) {
+        if (!id.equals(MAP)) return HudRenderer.bounds(id);
+        return Minimap.minimap() ? Minimap.area(this.width, this.height) : null;
     }
 
     /* ================= Rechtsklick-Menue ================= */
@@ -84,7 +100,18 @@ public class HudMoveScreen extends Screen {
     private void openMenu(int x, int y) {
         menu.clear();
         menuId = widgetAt(x, y);
-        if (menuId != null) {
+        if (MAP.equals(menuId)) {
+            menu.add(new Entry("Minimap", null, null));
+            menu.add(new Entry("Einstellungen", Ui.I_GEAR, () -> openFeature(MAP)));
+            menu.add(new Entry("Größe zurücksetzen", Ui.I_ZOOM, () -> {
+                DeuConfig.get().minimapScale = 100;
+                DeuConfig.save();
+            }));
+            menu.add(new Entry("Ausblenden", Ui.I_CLOSE, () -> {
+                DeuConfig.get().minimap = false;
+                DeuConfig.save();
+            }));
+        } else if (menuId != null) {
             String id = menuId;
             Widget widget = widget(id);
             menu.add(new Entry(widget.name, null, null));
@@ -99,7 +126,14 @@ public class HudMoveScreen extends Screen {
             }));
         } else {
             List<Widget> hidden = Widgets.ALL.stream().filter(w -> !HudConfig.get().w(w.id).enabled).toList();
-            menu.add(new Entry(hidden.isEmpty() ? "Alle Anzeigen sind aktiv" : "Anzeige hinzufügen", null, null));
+            boolean noMap = !DeuConfig.get().minimap;
+            menu.add(new Entry(hidden.isEmpty() && !noMap ? "Alle Anzeigen sind aktiv" : "Anzeige hinzufügen", null, null));
+            if (noMap) {
+                menu.add(new Entry("Minimap", Ui.I_PLUS, () -> {
+                    DeuConfig.get().minimap = true;
+                    DeuConfig.save();
+                }));
+            }
             for (Widget w : hidden) {
                 menu.add(new Entry(w.name, Ui.I_PLUS, () -> {
                     HudConfig.get().w(w.id).enabled = true;
@@ -138,8 +172,12 @@ public class HudMoveScreen extends Screen {
     }
 
     private void openSettings(String id) {
+        openFeature("hud_" + id);
+    }
+
+    private void openFeature(String feature) {
         Features.all(p -> new DeuModMenuScreen(p, DeuModMenuScreen.Tab.COSMETICS)).stream()
-                .filter(f -> f.id().equals("hud_" + id)).findFirst()
+                .filter(f -> f.id().equals(feature)).findFirst()
                 .ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f)));
     }
 
@@ -198,7 +236,7 @@ public class HudMoveScreen extends Screen {
         if (super.mouseClicked(e, doubleClick)) return true;
         String id = widgetAt(e.x(), e.y());
         if (id == null || e.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-        HudRenderer.Rect r = HudRenderer.bounds(id);
+        HudRenderer.Rect r = bounds(id);
         dragId = id;
         grabX = (int) e.x() - r.x();
         grabY = (int) e.y() - r.y();
@@ -213,7 +251,7 @@ public class HudMoveScreen extends Screen {
     }
 
     private void drag(int mouseX, int mouseY) {
-        HudRenderer.Rect r = HudRenderer.bounds(dragId);
+        HudRenderer.Rect r = bounds(dragId);
         if (r == null) return;
         int rawX = mouseX - grabX, rawY = mouseY - grabY;
         List<HudRenderer.Rect> others = others(dragId);
@@ -230,7 +268,7 @@ public class HudMoveScreen extends Screen {
         dragId = id;
         grabX = grabY = 0;
         drag(x, y);
-        HudRenderer.Rect r = HudRenderer.bounds(id);
+        HudRenderer.Rect r = bounds(id);
         eu.deusmp.deucore.DeuCore.LOGGER.info("[DeuCore demo] {} nach {},{} -> {}", id, x, y, r);
     }
 
@@ -240,6 +278,8 @@ public class HudMoveScreen extends Screen {
             HudRenderer.Rect r = HudRenderer.bounds(w.id);
             if (r != null && !w.id.equals(id)) out.add(r);
         }
+        HudRenderer.Rect map = bounds(MAP);
+        if (map != null && !MAP.equals(id)) out.add(map);
         return out;
     }
 
@@ -307,12 +347,24 @@ public class HudMoveScreen extends Screen {
     private void moveTo(String id, HudRenderer.Rect r, int x, int y) {
         x = Math.max(0, Math.min(this.width - r.w(), x));
         y = Math.max(0, Math.min(this.height - r.h(), y));
+        if (id.equals(MAP)) {
+            moveMap(r, x, y);
+            return;
+        }
         HudConfig.W w = HudConfig.get().w(id);
         // Anker nach Bildschirmdrittel: das Element bleibt auch bei anderer Fenstergroesse an seiner Seite
         w.ax = anchor(x + r.w() / 2, this.width);
         w.ay = anchor(y + r.h() / 2, this.height);
         w.offX = x - w.ax * (this.width - r.w()) / 2;
         w.offY = y - w.ay * (this.height - r.h()) / 2;
+    }
+
+    /** Lage der Minimap als Anteil des freien Platzes, wie in Minimap.bounds (Rahmen 4, Rand 9) */
+    private void moveMap(HudRenderer.Rect r, int x, int y) {
+        DeuConfig cfg = DeuConfig.get();
+        cfg.minimapCorner = Minimap.FREE;
+        cfg.minimapX = Math.max(0f, Math.min(1f, (x + 4 - 9) / (float) Math.max(1, this.width - (r.w() - 8) - 18)));
+        cfg.minimapY = Math.max(0f, Math.min(1f, (y + 4 - 9) / (float) Math.max(1, this.height - (r.h() - 8) - 18)));
     }
 
     private static int anchor(int center, int size) {
@@ -325,6 +377,7 @@ public class HudMoveScreen extends Screen {
             dragId = null;
             guideX = guideY = -1;
             HudConfig.save();
+            DeuConfig.save();
             return true;
         }
         return super.mouseReleased(e);
@@ -334,6 +387,12 @@ public class HudMoveScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         String id = menu.isEmpty() ? widgetAt(mouseX, mouseY) : null;
         if (id == null || scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        if (id.equals(MAP)) {
+            DeuConfig cfg = DeuConfig.get();
+            cfg.minimapScale = Math.max(50, Math.min(180, cfg.minimapScale + (scrollY > 0 ? 5 : -5)));
+            DeuConfig.save();
+            return true;
+        }
         HudConfig.W w = HudConfig.get().w(id);
         int pct = Math.round(w.scale * 100) + (scrollY > 0 ? 5 : -5);
         w.scale = Math.max(50, Math.min(300, pct)) / 100f;
@@ -360,6 +419,7 @@ public class HudMoveScreen extends Screen {
         if (guideX >= 0) g.fill(guideX, 0, guideX + 1, this.height, 0x902EFF7A);
         if (guideY >= 0) g.fill(0, guideY, this.width, guideY + 1, 0x902EFF7A);
         HudRenderer.renderAll(g, this.minecraft, true);
+        if (Minimap.minimap()) Minimap.preview(g, delta);
         if (placeId != null) {
             HudRenderer.Rect r = HudRenderer.bounds(placeId);
             if (r != null) {
@@ -371,9 +431,9 @@ public class HudMoveScreen extends Screen {
         }
         // Element unter der Maus (bzw. des Menues) leicht aufhellen - ohne Rahmen
         String hover = !menu.isEmpty() ? menuId : dragId != null ? dragId : widgetAt(mouseX, mouseY);
-        HudRenderer.Rect r = hover == null ? null : HudRenderer.bounds(hover);
+        HudRenderer.Rect r = hover == null ? null : bounds(hover);
         if (r != null) {
-            float size = HudConfig.get().w(hover).scale;
+            float size = hover.equals(MAP) ? 1f : HudConfig.get().w(hover).scale;
             DeuRender.roundRect(g, r.x(), r.y(), r.w(), r.h(), Math.round(7 * size), 0x1EFFFFFF);
         }
         Ui.centered(g, "Ziehen zum Verschieben, Mausrad ändert die Größe", this.width / 2, this.height / 2 - 22, Ui.TEXT);
@@ -389,6 +449,7 @@ public class HudMoveScreen extends Screen {
             return;
         }
         HudConfig.save();
+        DeuConfig.save();
         this.minecraft.gui.setScreen(parent);
     }
 

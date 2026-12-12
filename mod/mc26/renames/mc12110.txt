@@ -48,3 +48,6 @@ disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V => disconnect(Lnet/mine
 camera.position() => camera.getPosition()
 camera.yRot() => camera.getYRot()
 camera.xRot() => camera.getXRot()
+
+# Screen.init bekommt bis 1.21.10 auch Minecraft
+hidden.init(this.width, this.height); => hidden.init(this.minecraft, this.width, this.height);

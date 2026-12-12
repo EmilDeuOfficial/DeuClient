@@ -98,6 +98,8 @@ export async function syncDeuCore(inst: Instance): Promise<string> {
     const staleCore = (/^(divinecore|deucore).*\.jar$/i.test(base) && base !== DEUCORE_FILE) || /^(DiscordGlass|GlassScout|GlassHUD|SpotifyGlass).*\.jar$/i.test(base); // Module sind jetzt in DeuCore eingebaut
     const staleManaged = previous.includes(base) && !wantedFiles.has(base);
     if (staleCore || staleManaged) fs.rmSync(path.join(modsDir, f), { force: true });
+    // Spotify steckt in DeuCore: eine einzeln eingelegte SpotifyControl-Mod wird abgeschaltet (nicht gelöscht), sonst läuft die alte
+    else if (/^SpotifyControl.*\.jar$/i.test(f) && wanted.some((m) => m.core)) fs.renameSync(path.join(modsDir, f), path.join(modsDir, `${f}.disabled`));
   }
 
   const changed: string[] = [];

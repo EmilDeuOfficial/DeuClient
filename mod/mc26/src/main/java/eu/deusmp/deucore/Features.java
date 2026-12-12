@@ -197,6 +197,10 @@ public final class Features {
     /** Baut die Liste aller Funktionen (Glass-Mods nur, wenn installiert) */
     public static List<Feature> all(Function<Screen, Screen> cosmeticsScreen) {
         List<Feature> list = new ArrayList<>();
+        if (Spotify.installed()) {
+            list.add(new Feature("spotify", "Spotify", "Spotify im Spiel: Playlists, Suche, Songtexte in der Welt und gemeinsames Hören. Öffnen mit Strg + M.",
+                    Category.CLIENT, "music", true, null, null, List.of(toggle("Client-Farbe", "spotifyTheme")), Spotify::screen));
+        }
         list.add(new Feature("darkmode", "Dark Mode", "Inventar, Kisten, andere Behälter und die Schnellleiste im dunklen Design des DeuClients, mit runden Ecken und deiner Themefarbe.",
                 Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(
                 new Setting("Schnellleiste", Kind.CYCLE, HotbarArt.NAMES, 0, HotbarArt.NAMES.length - 1, 1, "",

@@ -80,7 +80,7 @@ public final class Minimap {
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> MapData.save());
     }
 
-    static boolean minimap() {
+    public static boolean minimap() {
         return !MINIMAP_REPLACED && DeuConfig.get().minimap;
     }
 
@@ -196,6 +196,36 @@ public final class Minimap {
     }
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        // der HUD-Editor zeichnet sie selbst, dort laesst sie sich ziehen
+        if (Minecraft.getInstance().gui.screen() instanceof eu.deusmp.deucore.screen.HudMoveScreen) return;
+        draw(g, delta.getGameTimeDeltaPartialTick(false));
+    }
+
+    /** Flaeche samt Rahmen und Angaben, so wie sie im HUD-Editor gegriffen wird */
+    public static de.erik.glasshud.hud.HudRenderer.Rect area(int width, int height) {
+        Minecraft mc = Minecraft.getInstance();
+        DeuConfig cfg = DeuConfig.get();
+        int lines = mc.player != null && mc.level != null ? info(mc, mc.player, cfg).size() : infoLines();
+        int[] place = bounds(width, height, lines);
+        int y = place[1];
+        if (cfg.minimapCorner == 0 && mc.player != null && !mc.player.getActiveEffects().isEmpty()) y = 58;
+        return new de.erik.glasshud.hud.HudRenderer.Rect(place[0] - FRAME, y - FRAME, place[2] + FRAME * 2, place[2] + FRAME * 2 + infoHeight(lines));
+    }
+
+    /** Die Minimap im HUD-Editor: in der Welt wie im Spiel, ohne Welt als leerer Rahmen */
+    public static void preview(GuiGraphicsExtractor g, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null) {
+            draw(g, partial);
+            return;
+        }
+        int[] place = bounds(g.guiWidth(), g.guiHeight(), infoLines());
+        boolean round = DeuConfig.get().minimapShape == 1;
+        frame(g, place[0], place[1], place[2], round);
+        Ui.centered(g, Tr.t("Minimap"), place[0] + place[2] / 2, place[1] + place[2] / 2 - 4, 0xFFFFFFFF);
+    }
+
+    private static void draw(GuiGraphicsExtractor g, float partial) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         DeuConfig cfg = DeuConfig.get();
@@ -214,7 +244,6 @@ public final class Minimap {
             y = Math.max(10, (g.guiHeight() - size - infoHeight(info.size())) / 2);
         }
         float zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, cfg.minimapZoom))];
-        float partial = delta.getGameTimeDeltaPartialTick(false);
         Vec3 at = player.getPosition(partial);
         float yaw = player.getViewYRot(partial);
         float turn = cfg.minimapNorthUp ? 0f : (float) Math.toRadians(180 - yaw);

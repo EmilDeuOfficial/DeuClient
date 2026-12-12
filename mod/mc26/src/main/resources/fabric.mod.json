@@ -17,6 +17,7 @@
     ]
   },
   "mixins": ["deucore.mixins.json"],
+  "jars": [{ "file": "META-INF/jars/SpotifyControl.jar" }],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "${minecraft_range}",

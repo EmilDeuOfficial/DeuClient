@@ -205,6 +205,19 @@ public final class Ui {
         }
     }
 
+    /**
+     * Auswahl in einer Liste von Minecraft: dunkel, abgerundet, Rand in der Themefarbe (ohne Fokus blasser).
+     * Listen fremder Mods behalten ihr eigenes Aussehen.
+     *
+     * @return true, wenn gezeichnet wurde
+     */
+    public static boolean selection(GuiGraphicsExtractor g, Object list, int x, int y, int w, int h, boolean focused) {
+        if (!eu.deusmp.deucore.DeuConfig.get().customButtons || !list.getClass().getName().startsWith("net.minecraft.")) return false;
+        DeuRender.roundRect(g, x, y, w, h, 5, 0xD0121418);
+        DeuRender.roundOutline(g, x, y, w, h, 5, focused ? 0xFF2EFF7A : 0x902EFF7A);
+        return true;
+    }
+
     /** Panel im DeuClient-Stil: dunkel, abgerundet, duenner gruener Rand */
     public static void themedPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         DeuRender.roundRect(g, x, y, w, h, 6, 0xF2121418);

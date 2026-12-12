@@ -276,6 +276,8 @@ public class DeuConfig {
     public float wingScale = 1.0f;
     /** Themefarbe: 0 = wie Launcher, sonst Vorgabe aus Theme.NAMES; Farbton fuer "Eigene" */
     public int themeMode = 0;
+    /** das eingebaute Spotify in der Themefarbe des DeuClients statt in seiner eigenen */
+    public boolean spotifyTheme = true;
     public int themeHue = 142;
 
     // ---- Mod-Menü

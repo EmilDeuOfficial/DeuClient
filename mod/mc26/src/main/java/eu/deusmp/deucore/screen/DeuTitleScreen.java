@@ -9,9 +9,14 @@ import eu.deusmp.deucore.screen.Ui.IconButton.Style;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.PlainTextButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -21,12 +26,14 @@ import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -48,6 +55,9 @@ public class DeuTitleScreen extends Screen {
     private final ServerStatusPinger pinger = new ServerStatusPinger();
     private List<ServerData> pinged;
 
+    /** Buttons anderer Mods: beschriftete und reine Symbol-Buttons */
+    private final List<AbstractWidget> wide = new ArrayList<>(), small = new ArrayList<>();
+
     private record DockEntry(ServerData data, DeuRender.PixelImage icon) {}
 
     public DeuTitleScreen() {
@@ -55,7 +65,7 @@ public class DeuTitleScreen extends Screen {
     }
 
     private int logoY() {
-        int needed = 32 + 16 + 5 * (bh + gap) + 2 + 20 + 22 + 20;
+        int needed = 32 + 16 + (5 + modRows()) * (bh + gap) + 2 + 20 + 22 + 20;
         return Math.max(40, Math.min(this.height / 2 - 112, this.height - needed));
     }
 
@@ -65,6 +75,17 @@ public class DeuTitleScreen extends Screen {
         gap = this.height < 300 ? 4 : 6;
         int cx = this.width / 2;
         int x = cx - BW / 2;
+        collectModButtons();
+        // mit Buttons anderer Mods ruecken alle zusammen, wenn das Fenster sonst zu niedrig ist
+        if (!wide.isEmpty() && !fits(12)) {
+            bh = 18;
+            gap = 3;
+            if (!fits(4)) {
+                bh = 16;
+                gap = 2;
+            }
+        }
+        int spacing = !wide.isEmpty() && !fits(12) ? 4 : 12;
         int y = logoY() + 48;
 
         addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_PERSON, Component.translatable("menu.singleplayer"),
@@ -79,7 +100,18 @@ public class DeuTitleScreen extends Screen {
         addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_WINGS, Component.literal("KOSMETIK"), Style.FEATURE, 0,
                 b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))));
         y += bh + gap;
-        y += 12;
+        // Buttons anderer Mods: beschriftete unter den eigenen, zu zweit nebeneinander
+        for (int i = 0; i < wide.size(); i++) {
+            AbstractWidget w = wide.get(i);
+            boolean alone = i == wide.size() - 1 && i % 2 == 0;
+            int half = (BW - gap) / 2;
+            w.setX(i % 2 == 0 ? x : x + BW - half);
+            w.setY(y);
+            w.setWidth(alone ? BW : half);
+            addRenderableWidget(w);
+            if (i % 2 == 1 || alone) y += bh + gap;
+        }
+        y += spacing;
 
         int qy = Math.min(y, this.height - 42);
         addRenderableWidget(new IconButton(cx - 54, qy, 108, 20, Ui.I_POWER, Component.literal("SPIEL BEENDEN"), Style.DANGER, 0, b -> this.minecraft.stop()));
@@ -93,6 +125,14 @@ public class DeuTitleScreen extends Screen {
         addRenderableWidget(new IconButton(qx, 8, s, s, Ui.I_PAINT_BRUSH, Component.empty(), b -> eu.deusmp.deucore.Features.all(p -> p).stream()
                 .filter(f -> f.id().equals("theme")).findFirst().ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f)))));
 
+        // reine Symbol-Buttons anderer Mods: links neben die Schnellzugriffe
+        for (AbstractWidget w : small) {
+            qx -= s + 5;
+            w.setX(qx + (s - w.getWidth()) / 2);
+            w.setY(8 + (s - w.getHeight()) / 2);
+            addRenderableWidget(w);
+        }
+
         // Server-Leiste links
         loadDock();
         int dy = dockTop();
@@ -105,6 +145,48 @@ public class DeuTitleScreen extends Screen {
             addRenderableWidget(new IconButton(this.width - PW - 10, this.height - PH - 12, PW, PH, null, Component.empty(), Style.GHOST, 0,
                     b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))));
         }
+    }
+
+    /* ---------------- Buttons anderer Mods ---------------- */
+
+    private static final Set<String> VANILLA_KEYS = Set.of("menu.singleplayer", "menu.multiplayer", "menu.online",
+            "menu.options", "menu.quit", "menu.playdemo", "menu.resetdemo", "options.language", "options.accessibility",
+            "accessibility.onboarding.accessibility.button");
+
+    /** passen Logo, Buttons und "Spiel beenden" mit diesem Abstand davor noch ueber die Versionszeile? */
+    private boolean fits(int spacing) {
+        return 40 + 48 + (4 + modRows()) * (bh + gap) + spacing + 20 <= this.height - 16;
+    }
+
+    private int modRows() {
+        return (wide.size() + 1) / 2;
+    }
+
+    /**
+     * Mods haengen ihre Buttons an Minecrafts Hauptmenue, das es hier nicht zu sehen gibt. Deshalb wird im Hintergrund
+     * eines aufgebaut (dabei laufen die Mods wie gewohnt) und alles uebernommen, was nicht von Minecraft selbst ist.
+     * Die Buttons bleiben dieselben, mit ihrer Funktion; gezeichnet werden sie wie alle Buttons im DeuClient-Stil.
+     */
+    private void collectModButtons() {
+        wide.clear();
+        small.clear();
+        try {
+            TitleScreen hidden = new TitleScreen();
+            hidden.init(this.width, this.height);
+            for (GuiEventListener child : hidden.children()) {
+                if (!(child instanceof AbstractButton button) || vanilla(button)) continue;
+                if (button.getWidth() <= button.getHeight() + 4) small.add(button);
+                else wide.add(button);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            DeuCore.LOGGER.warn("Buttons anderer Mods im Hauptmenue nicht lesbar", e);
+        }
+    }
+
+    private static boolean vanilla(AbstractButton button) {
+        String type = button.getClass().getName();
+        if (button instanceof PlainTextButton || type.endsWith(".FriendsButton") || type.endsWith(".DraftIconButton")) return true;
+        return button.getMessage().getContents() instanceof TranslatableContents text && VANILLA_KEYS.contains(text.getKey());
     }
 
     /* ---------------- Server-Leiste ---------------- */
@@ -200,7 +282,7 @@ public class DeuTitleScreen extends Screen {
         // Profil oben rechts
         String name = this.minecraft.getUser().getName();
         int chipW = Ui.boldWidth(name) + 34;
-        int chipX = this.width - 8 - 3 * 29 - chipW;
+        int chipX = this.width - 8 - (3 + small.size()) * 29 - chipW;
         DeuRender.roundRect(g, chipX, 8, chipW, 24, 4, Ui.FIELD);
         PlayerFaceExtractor.extractRenderState(g, skin(), chipX + 5, 12, 16);
         Ui.boldText(g, name, chipX + 26, 16, Ui.TEXT);

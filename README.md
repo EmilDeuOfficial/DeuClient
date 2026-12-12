@@ -28,7 +28,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 
 ### DeuCore (Minecraft 1.21 to 26.4)
 
-- Own main menu, loading screen, pause menu, buttons, tooltips and advancement window
+- Own main menu, loading screen, pause menu, buttons, tooltips, list selection and advancement window; buttons that other mods add to the main menu are shown in the same style
 - Mod menu on **Right Shift** with favorites, search and categories
 - HUD with nine elements (coordinates, FPS, ping, speed, compass, clock, effects, armor, keystrokes), moved with the mouse (**F8**), with grid and snapping
 - Six capes and six animated 3D wings ("Mythos-Kollektion"); the wings can replace the elytra
@@ -42,14 +42,15 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Light overlay** (key **F7**): crosses on the floor show where monsters can spawn (red: any time, yellow: at night, green: never)
 - **Mouse Tweaks**: drag with the right button to place single items, drag with the left button to collect or move stacks, move single items with the mouse wheel (behaves like the mod of the same name by YaLTeR, own implementation)
 - **Inventory Tweaks**: refills your hand when blocks, food or a tool run out, and sorts inventories and chests with sort buttons or the middle mouse button (by category, name, amount or ID; continuous, in rows or in columns)
-- **Minimap** in the DeuClient style: turns with your view, square or round, block colors like in the world, coordinates and biome on a HUD card below (can be switched off), entity radar with colored dots (heads while you hold Tab), cave view, waypoints in any color, with your own icon and shape, that also show in the world, death points, chunk grid, slime chunks, biome borders, a trail line behind you that fades after a few seconds; free placement on the screen; many settings for size, opacity, frame, arrow, radar, waypoints and trail
-- **World map** (key **M**): the whole explored world with fine, smooth zoom, mobs and players, highlighted chunk under the mouse, right-click menu, teleport, searchable waypoint panel, biome borders and trail. A waypoint shared in chat can be clicked by other DeuClient users to put it on their map
+- **Minimap** in the DeuClient style (move and resize it in the HUD editor): turns with your view, square or round, block colors like in the world, coordinates and biome on a HUD card below (can be switched off), entity radar with colored dots (heads while you hold Tab), cave view, waypoints in any color, with your own icon and shape, that also show in the world, death points, chunk grid, slime chunks, biome borders, a trail line behind you that fades after a few seconds; free placement on the screen; many settings for size, opacity, frame, arrow, radar, waypoints and trail
+- **World map** (key **M**): the whole explored world with fine, smooth zoom from far out to very close, mobs and players, highlighted chunk under the mouse, right-click menu, teleport, searchable waypoint panel, biome borders and trail. A waypoint shared in chat can be clicked by other DeuClient users to put it on their map
 - **Food HUD**: saturation and exhaustion on the hunger bar, a flashing preview of hunger, saturation and health while holding food, and food values in tooltips (looks and behaves like [AppleSkin](https://modrinth.com/mod/appleskin), which is public domain)
 - **Shulker preview**: the content of a shulker box or ender chest as a grid in the tooltip
 - **Chat heads**: the sender's head in front of chat messages
 - **3D skins**: the second skin layer gets depth
 - **Mod pages in the launcher** show their gallery and load images that the browser cannot, in windows with a solid background
 - **Sky**: your own sky color or a rainbow sky, sunset color, star brightness (also in the daytime) and cloud color; night and weather still darken it; resource pack skies in the OptiFine format (`optifine/sky`) are drawn too (Minecraft 26.1 to 26.4)
+- **Spotify** (built in, from [SpotifyControl](https://github.com/EmilDeuOfficial/SpotifyControl)): player, playlists, search, lyrics in the world and listening parties, open with **Ctrl + M**; it takes the color of the client (can be switched off under Spotify in the mod menu). Needs Spotify Premium for the full features
 - **Color filter**: brightness, contrast, saturation and hue of the whole picture with presets, in the game, in menus or both (Minecraft 26.1 to 26.4)
 - **Durability tooltip**: the remaining durability at the end of the tooltip as numbers, a bar or a word, in the look of the Durability Tooltip mod
 - **Server resource packs** only replace what they really change: unchanged copies of game files in them are ignored, and changed textures are shown exactly as the server made them, including their own buttons; if a server designs its own game menu, the DeuClient wordmark stays out of it

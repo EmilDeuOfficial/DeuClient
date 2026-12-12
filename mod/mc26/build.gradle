@@ -90,9 +90,16 @@ sourceSets {
     }
 }
 
+// SpotifyControl steckt als Mod in der Mod (Jar-in-Jar): 1.21.x ein JAR fuer alle, ab 26.1 je Version eines
+def spotify = obfuscated ? '1.21.x' : target == '26.1' ? '26.1.x' : target
+
 processResources {
     inputs.property 'version', project.version
     inputs.property 'target', conf.toString()
+    from("libs/spotify/SpotifyControl-${spotify}.jar") {
+        into 'META-INF/jars'
+        rename { 'SpotifyControl.jar' }
+    }
     filesMatching('fabric.mod.json') {
         expand 'version': project.version, 'minecraft_range': conf.getProperty('minecraft_range'), 'java': javaRelease
     }

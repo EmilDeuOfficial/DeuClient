@@ -200,6 +200,7 @@ public final class Tr {
         p("Zeigt deine Koordinaten und Blickrichtung.", "Shows your coordinates and facing direction.");
         p("Zeigt die Bilder pro Sekunde mit Diagramm.", "Shows frames per second with a graph.");
         p("Zeigt deinen Ping zum Server.", "Shows your ping to the server.");
+        p("Spotify im Spiel: Playlists, Suche, Songtexte in der Welt und gemeinsames Hören. Öffnen mit Strg + M.", "Spotify in the game: playlists, search, lyrics in the world and listening together. Open with Ctrl + M."); p("Client-Farbe", "Client color");
         p("Zeigt deine Geschwindigkeit.", "Shows your speed.");
         p("Kompassleiste mit Himmelsrichtungen.", "Compass bar with cardinal directions.");
         p("Zeigt die Uhrzeit und die Spielzeit.", "Shows the time and the in-game time.");

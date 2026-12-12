@@ -28,7 +28,7 @@ import java.util.Locale;
  * Dimension, Spur, Chunk-Gitter, Schleim-Chunks und den Export als Bild.
  */
 public class WorldMapScreen extends Screen {
-    private static final float MIN_ZOOM = 0.125f, MAX_ZOOM = 48f;
+    private static final float MIN_ZOOM = 0.03125f, MAX_ZOOM = 48f;
     /** je Raste des Rads (fein, normal, schnell) bzw. je Klick auf Plus und Minus */
     private static final double[] WHEEL = {1.08, 1.15, 1.32};
     private static final double CLICK = 1.35;
@@ -261,7 +261,7 @@ public class WorldMapScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(this.width / 2f, this.height / 2f);
         g.pose().scale(shown, shown);
-        MapView.tiles(g, layer, drawX, drawZ, this.width / 2.0 / shown + 8, this.height / 2.0 / shown + 8, cfg.mapBiomes && !caveView && shown < 2);
+        MapView.tiles(g, layer, drawX, drawZ, this.width / 2.0 / shown + 8, this.height / 2.0 / shown + 8, cfg.mapBiomes && !caveView && shown < 2 && shown >= 0.25f);
         g.pose().popMatrix();
         chunks(g, cfg);
         if (hoverX >= 0 && cfg.worldHover) hover(g, hoverX, hoverY);

@@ -88,3 +88,6 @@ net.minecraft.client.renderer.state.level.SkyRenderState => net.minecraft.client
 
 # Behaelter-Vorschau (ShulkerTooltipMixin)
 method = "extractTooltip" => method = "renderTooltip"
+
+# Auswahlrahmen der Listen
+"extractSelection" => "renderSelection"
