@@ -88,7 +88,7 @@ export function Settings() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <h2 className="font-display text-3xl font-black text-accent-gradient">{t('set.title')}</h2>
+      <h2 className="font-display text-2xl font-bold">{t('set.title')}</h2>
 
       <Section icon="cpu" title={t('set.game')}>
         <div>

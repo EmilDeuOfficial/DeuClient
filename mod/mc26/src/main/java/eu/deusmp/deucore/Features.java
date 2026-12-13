@@ -261,7 +261,7 @@ public final class Features {
                     cycle("Größe", "minimapSize", "Klein", "Mittel", "Groß").in("Karte"),
                     percent("Feine Größe", "minimapScale", 50, 180).in("Karte"),
                     cycle("Ecke", "minimapCorner", "Oben rechts", "Oben links", "Unten rechts", "Unten links", "Frei").in("Karte"),
-                    cycle("Zoom", "minimapZoom", "0,5x", "1x", "2x", "4x").in("Karte"),
+                    cycle("Zoom", "minimapZoom", "0,5x", "1x", "2x", "4x", "8x").in("Karte"),
                     toggle("Norden oben festhalten", "minimapNorthUp").in("Karte"),
                     toggle("Höhlen unter Tage", "minimapCave").in("Karte"),
                     cycle("Helligkeit der Höhle", "caveBright", "Dunkel", "Normal", "Hell").in("Karte"),

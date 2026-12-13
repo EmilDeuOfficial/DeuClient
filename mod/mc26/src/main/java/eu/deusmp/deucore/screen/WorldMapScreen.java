@@ -28,7 +28,7 @@ import java.util.Locale;
  * Dimension, Spur, Chunk-Gitter, Schleim-Chunks und den Export als Bild.
  */
 public class WorldMapScreen extends Screen {
-    private static final float MIN_ZOOM = 0.03125f, MAX_ZOOM = 48f;
+    private static final float MIN_ZOOM = 0.015625f, MAX_ZOOM = 128f;
     /** je Raste des Rads (fein, normal, schnell) bzw. je Klick auf Plus und Minus */
     private static final double[] WHEEL = {1.08, 1.15, 1.32};
     private static final double CLICK = 1.35;

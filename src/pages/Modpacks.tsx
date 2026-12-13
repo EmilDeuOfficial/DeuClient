@@ -63,7 +63,7 @@ function ModpackList() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-3xl font-black text-accent-gradient">{t('pack.title')}</h2>
+          <h2 className="font-display text-2xl font-bold">{t('pack.title')}</h2>
           <p className="mt-1 text-sm text-ink-200/60">{t('pack.subtitle')}</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -240,7 +240,7 @@ function ModpackDetail({ inst }: { inst: Instance }) {
           <InstanceIcon icon={inst.icon} size={96} className="rounded-2xl" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="truncate font-display text-3xl font-black text-accent-gradient">{inst.name}</h2>
+              <h2 className="truncate font-display text-2xl font-bold">{inst.name}</h2>
               {inst.isDefault && <DefaultBadge label={t('inst.default')} />}
             </div>
             <p className="mt-1 max-w-2xl text-sm text-ink-100/70">{inst.description ?? `${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'} · Minecraft ${inst.mcVersion}`}</p>

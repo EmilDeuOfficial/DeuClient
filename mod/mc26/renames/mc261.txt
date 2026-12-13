@@ -23,3 +23,6 @@ net.minecraft.client.gui.contextualbar.ContextualBar; => net.minecraft.client.gu
 
 # Wegpunkte in der Welt
 gameRenderer.gameRenderState() => gameRenderer.getGameRenderState()
+
+# Ladebildschirm abfragen bis 26.1
+.gui.overlay() => .getOverlay()

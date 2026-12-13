@@ -65,7 +65,7 @@ export function AccountMenu() {
       </button>
 
       {open && (
-        <div className="animate-fade-up absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-card">
+        <div className="animate-fade-up origin-top-right absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-card">
           <div className="px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-widest text-ink-200/50">{t('account.switch')}</div>
           {accounts.accounts.map((a) => (
             <div key={a.uuid} className={`group flex items-center gap-2.5 rounded-xl px-2 py-2 transition ${a.uuid === active.uuid ? 'bg-accent-400/10' : 'hover:bg-white/5'}`}>

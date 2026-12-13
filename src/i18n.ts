@@ -115,7 +115,7 @@ const de = {
   'home.lastPlayed': 'Zuletzt gespielt',
   'home.never': 'Noch nie',
   'home.news': 'Funktionen',
-  'home.feature1': 'DeuCore: Mod-Menü, Capes, Flügel und Spieler-Logo',
+  'home.feature1': 'Mod-Menü, Capes, Flügel und Spieler-Logo',
   'home.feature2': 'Integriertes HUD sowie die Module Discord und Scout',
   'home.feature3': 'Mods, Resourcepacks und Shader direkt über Modrinth',
 
@@ -354,7 +354,7 @@ const en: Record<TKey, string> = {
   'home.lastPlayed': 'Last played',
   'home.never': 'Never',
   'home.news': 'Features',
-  'home.feature1': 'DeuCore: mod menu, capes, wings and player logo',
+  'home.feature1': 'Mod menu, capes, wings and player logo',
   'home.feature2': 'Built-in HUD plus the Discord and Scout modules',
   'home.feature3': 'Mods, resource packs and shaders straight from Modrinth',
   'inst.title': 'Your instances',

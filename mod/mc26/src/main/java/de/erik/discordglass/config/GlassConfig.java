@@ -45,7 +45,7 @@ public class GlassConfig {
    public Hotkey menuKey = new Hotkey(InputConstants.KEY_Y, true, false, false);
    public Hotkey muteKey = new Hotkey(InputConstants.KEY_M, true, true, false);
    public Hotkey deafenKey = new Hotkey(InputConstants.KEY_D, true, false, false);
-   public Hotkey hudKey = new Hotkey(InputConstants.KEY_H, true, false, false);
+   public Hotkey hudKey = new Hotkey(InputConstants.KEY_H, true, true, false);
    public Hotkey leaveKey = new Hotkey();
    public int layoutVersion = 0;
    /**
@@ -150,6 +150,15 @@ public class GlassConfig {
             mute.shift = true;
          }
          this.layoutVersion = 2;
+         save();
+      }
+      if (this.layoutVersion < 3) {
+         // Strg + H schaltet im eingebauten Spotify die Anzeige: die alte Vorgabe rueckt einmalig auf Strg + Shift + H
+         Hotkey hud = this.hudKey;
+         if (hud.ctrl && !hud.shift && !hud.alt && (hud.key == InputConstants.KEY_H || hud.key == Hotkey.layoutKey('h', InputConstants.KEY_H))) {
+            hud.shift = true;
+         }
+         this.layoutVersion = 3;
          save();
       }
    }

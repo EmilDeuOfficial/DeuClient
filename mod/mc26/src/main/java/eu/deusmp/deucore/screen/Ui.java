@@ -81,6 +81,10 @@ public final class Ui {
         return font(guiQuarter());
     }
 
+    public static FontDescription uiBoldFont() {
+        return boldStyle().getFont();
+    }
+
     private static Style uiStyle(int q) {
         if (UI_STYLES[q] == null) UI_STYLES[q] = Style.EMPTY.withFont(font(q));
         return UI_STYLES[q];
@@ -241,6 +245,18 @@ public final class Ui {
         int bw = w / 2 - 2, bx = x + w / 2 + 1, bh = 20, by = y + (h - bh) / 2;
         DeuRender.roundRect(g, bx, by, bw, bh, 5, hi ? 0xFF2EFF7A : 0xFF1FD35F);
         iconCentered(g, I_PLAY, bx + bw / 2, by + bh / 2, 10, 0xFF0A0D0F);
+    }
+
+    /** Pack wieder abwaehlen: wie der Start-Button beim Server, nur links und mit dem Pfeil zurueck */
+    public static void packRemove(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hi) {
+        DeuRender.roundRect(g, x, y, w, h, 6, 0xB00C0D10);
+        int bw = w / 2 - 2, bx = x + 1, bh = 20, by = y + (h - bh) / 2;
+        DeuRender.roundRect(g, bx, by, bw, bh, 5, hi ? 0xFF2EFF7A : 0xFF1FD35F);
+        g.pose().pushMatrix();
+        g.pose().translate(bx + bw / 2f, by + bh / 2f);
+        g.pose().rotate((float) Math.PI);
+        iconCentered(g, I_PLAY, 0, 0, 10, 0xFF0A0D0F);
+        g.pose().popMatrix();
     }
 
     /** Pfeil zum Umsortieren eines Servers: oben bzw. unten in der linken Haelfte des Icons */

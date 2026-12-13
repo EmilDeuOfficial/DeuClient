@@ -44,7 +44,7 @@ public final class Minimap {
     public static final boolean WORLDMAP_REPLACED = FabricLoader.getInstance().isModLoaded("xaeroworldmap");
 
     private static final int[] SIZES = {76, 104, 136};
-    public static final float[] ZOOMS = {0.5f, 1f, 2f, 4f};
+    public static final float[] ZOOMS = {0.5f, 1f, 2f, 4f, 8f};
     /** Ecke "Frei": die Lage steht in minimapX und minimapY */
     public static final int FREE = 4;
     private static final int FRAME = 4, GAP = 3, DARK = 0xFF101216;

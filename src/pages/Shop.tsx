@@ -130,7 +130,7 @@ export function Shop() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-3xl font-black text-accent-gradient">Shop</h2>
+          <h2 className="font-display text-2xl font-bold">Shop</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-200/60">
             Probiere die DeuClient-Capes und -Flügel an deinem eigenen Skin aus. Die Mythos-Kollektion ist kostenlos, anlegen kannst du sie im Spiel unter Kosmetik. Gestalte außerdem dein eigenes Cape oder lade ein Bild hoch.
           </p>

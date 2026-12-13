@@ -575,6 +575,34 @@ public final class DeuRender {
     /* ---------------- Hintergründe ---------------- */
 
     /** Animierter Deu-Hintergrund für Menüs außerhalb einer Welt */
+    /** Ecken eines Bildes weich abrunden (Server-, Welt- und Pack-Bilder); Radius = 20 % der Kantenlaenge */
+    public static NativeImage roundCorners(NativeImage image) {
+        if (!DeuConfig.get().customButtons || image == null) return image;
+        int w = image.getWidth(), h = image.getHeight();
+        double r = Math.min(w, h) * 0.2;
+        int ri = (int) Math.ceil(r);
+        for (int cy = 0; cy < ri; cy++) {
+            for (int cx = 0; cx < ri; cx++) {
+                int hit = 0;
+                for (int sy = 0; sy < 4; sy++) {
+                    for (int sx = 0; sx < 4; sx++) {
+                        double dx = cx + (sx + 0.5) / 4.0 - r, dy = cy + (sy + 0.5) / 4.0 - r;
+                        if (dx * dx + dy * dy <= r * r) hit++;
+                    }
+                }
+                if (hit == 16) continue;
+                // gleicher Faktor fuer alle vier Ecken
+                int[][] pts = {{cx, cy}, {w - 1 - cx, cy}, {cx, h - 1 - cy}, {w - 1 - cx, h - 1 - cy}};
+                for (int[] p : pts) {
+                    int c = image.getPixel(p[0], p[1]);
+                    int na = ((c >>> 24) & 255) * hit / 16;
+                    image.setPixel(p[0], p[1], (na << 24) | (c & 0xFFFFFF));
+                }
+            }
+        }
+        return image;
+    }
+
     public static void menuBackground(GuiGraphicsExtractor g, int w, int h, int alpha) {
         long t = System.currentTimeMillis();
         float pulse = pulse(5200);

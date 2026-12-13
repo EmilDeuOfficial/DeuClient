@@ -35,6 +35,12 @@ module.exports = {
           700: 'rgb(var(--c-accent-700) / <alpha-value>)',
         },
       },
+      // alle Uebergaenge (auch beim Darueberfahren) laufen weich aus statt linear anzuhalten
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      },
+      transitionDuration: { DEFAULT: '220ms' },
       fontFamily: {
         sans: ['"Segoe UI Variable Text"', '"Segoe UI"', 'system-ui', 'sans-serif'],
         display: ['"Segoe UI Variable Display"', '"Segoe UI"', 'system-ui', 'sans-serif'],
@@ -46,7 +52,7 @@ module.exports = {
         card: '0 4px 16px rgba(0,0,0,.35)',
       },
       keyframes: {
-        'fade-up': { from: { opacity: 0, transform: 'translateY(6px)' }, to: { opacity: 1, transform: 'none' } },
+        'fade-up': { from: { opacity: 0, transform: 'translateY(4px) scale(0.98)' }, to: { opacity: 1, transform: 'none' } },
         'spin-slow': { to: { transform: 'rotate(360deg)' } },
       },
       animation: {
@@ -56,7 +62,7 @@ module.exports = {
         bounce: 'none',
         pulse: 'none',
         'spin-slow': 'none',
-        'fade-up': 'fade-up .2s ease-out both',
+        'fade-up': 'fade-up .24s cubic-bezier(0.23, 1, 0.32, 1) both',
         'pulse-glow': 'none',
       },
     },

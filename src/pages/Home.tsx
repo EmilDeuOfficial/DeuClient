@@ -101,11 +101,11 @@ export function Home() {
         <RoomGrid />
         <div className="stage-floor-glow pointer-events-none absolute inset-x-0 bottom-0 h-[46%]" />
 
-        {/* Kennzahlen oben links */}
-        <div className="absolute left-4 top-4 z-10 flex flex-wrap gap-2">
-          <Chip icon="clock" value={formatPlayTime(totalPlay)} label={t('home.stats.playtime')} />
-          <Chip icon="package" value={String(instances.length)} label={t('home.stats.packs')} onClick={() => openPack(null)} />
-          <Chip icon="puzzle" value={packMods === null ? '-' : String(packMods)} label={t('home.stats.mods')} onClick={() => selectedInstance && openPack(selectedInstance.id)} />
+        {/* Kennzahlen oben links: eine stille Zeile */}
+        <div className="absolute left-5 top-4 z-10 flex flex-wrap gap-x-5 gap-y-1">
+          <Stat value={formatPlayTime(totalPlay)} label={t('home.stats.playtime')} />
+          <Stat value={String(instances.length)} label={t('home.stats.packs')} onClick={() => openPack(null)} />
+          <Stat value={packMods === null ? '-' : String(packMods)} label={t('home.stats.mods')} onClick={() => selectedInstance && openPack(selectedInstance.id)} />
         </div>
 
         {/* Spieler mit Namensschild */}
@@ -117,30 +117,29 @@ export function Home() {
         </div>
         {/* Namensschild ueber dem Start-Knopf */}
         <div className="absolute left-1/2 z-10 -translate-x-1/2" style={{ bottom: 104 }}>
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-ink-950/70 px-4 py-1.5 backdrop-blur">
-            <Icon name="bolt" size={14} className="text-accent-300" />
-            <span className="font-display text-sm font-black tracking-wide text-white">{active?.name ?? t('home.welcomeGuest')}</span>
+          <div className="whitespace-nowrap rounded-md bg-black/55 px-3 py-1">
+            <span className="text-sm font-semibold text-white">{active?.name ?? t('home.welcomeGuest')}</span>
           </div>
         </div>
 
         {/* Start-Knopf mit Modpack-Auswahl */}
         <div className="absolute inset-x-0 bottom-6 z-10 flex justify-center px-6">
-          <div className="flex w-full max-w-[420px] items-stretch overflow-hidden rounded-2xl border border-accent-400/30 bg-ink-950/70 backdrop-blur" style={{ boxShadow: '0 14px 36px -14px rgb(var(--c-accent-500) / 0.55)' }}>
+          <div className="flex w-full max-w-[380px] items-stretch overflow-hidden rounded-xl border border-white/10 bg-ink-900">
             <button
               onClick={play}
               disabled={busy || !selectedInstance}
-              className="group flex h-[62px] min-w-0 flex-1 items-center justify-center gap-3 bg-gradient-to-b from-accent-400 to-accent-500 px-4 text-ink-950 transition hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-70"
+              className="group flex h-[58px] min-w-0 flex-1 items-center justify-center gap-3 bg-accent-400 px-4 text-ink-950 transition-colors hover:bg-accent-300 active:bg-accent-500 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <Icon name="play" size={20} />
               <span className="min-w-0 text-left leading-tight">
-                <span className="block font-display text-lg font-black tracking-[0.26em]">{game.running ? t('home.playing') : launching ? t('home.launching') : t('home.play')}</span>
+                <span className="block font-display text-lg font-bold">{game.running ? t('home.playing') : launching ? t('home.launching') : t('home.play')}</span>
                 <span className="block truncate text-[11px] font-semibold opacity-70">{selectedInstance?.name ?? '-'} · {selectedInstance?.mcVersion}</span>
               </span>
             </button>
             <Select
               value={selectedInstance?.id ?? ''}
               listMinWidth={300}
-              className="h-[62px] w-14"
+              className="h-[58px] w-14"
               onChange={(id) => {
                 if (id === NEW_PACK) openPack(null);
                 else void updateSettings({ selectedInstance: id });
@@ -150,7 +149,7 @@ export function Home() {
                 { value: NEW_PACK, label: t('inst.new'), icon: <Icon name="plus" size={16} className="mx-1.5 text-accent-300" /> },
               ]}
               renderTrigger={() => (
-                <span className="flex h-full w-full items-center justify-center border-l border-white/10 text-accent-300 transition hover:bg-white/[0.06]">
+                <span className="flex h-full w-full items-center justify-center text-ink-100/70 transition-colors hover:bg-white/[0.07] hover:text-white">
                   <Icon name="chevronDown" size={18} strokeWidth={2.5} />
                 </span>
               )}
@@ -159,57 +158,44 @@ export function Home() {
         </div>
       </section>
 
-      {/* ---------- Rechts: Neuigkeiten ---------- */}
-      <aside className="flex flex-col gap-4" style={{ minHeight: 0 }}>
-        <div className="eyebrow flex items-center gap-2 px-1">
-          <Icon name="sparkle" size={12} className="text-accent-400" />
-          {t('home.news')}
+      {/* ---------- Rechts: was der Client mitbringt ---------- */}
+      <aside className="flex flex-col" style={{ minHeight: 0 }}>
+        <h2 className="mb-2 px-1 text-xs font-semibold text-ink-200/50">{t('home.news')}</h2>
+        <div className="card divide-y divide-white/[0.06] overflow-hidden">
+          <FeatureRow icon="sparkle" title="DeuCore" text={t('home.feature1')} hint="R-Shift" onClick={() => setPage('shop' as Page)} />
+          {/* HUD und Module gibt es nur im Spiel: die Zeile erklaert sie nur und fuehrt nirgendwohin */}
+          <FeatureRow icon="bolt" title="HUD & Module" text={t('home.feature2')} />
+          <FeatureRow icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={selectedInstance ? () => openPack(selectedInstance.id) : undefined} />
         </div>
-        <FeatureCard icon="sparkle" title="DeuCore" text={t('home.feature1')} badge="⇧ R-Shift" onClick={() => setPage('shop' as Page)} />
-        {/* HUD und Module gibt es nur im Spiel: die Karte erklaert sie nur und fuehrt nirgendwohin */}
-        <FeatureCard icon="bolt" title="HUD & Module" text={t('home.feature2')} />
-        <FeatureCard icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={selectedInstance ? () => openPack(selectedInstance.id) : undefined} />
       </aside>
     </div>
   );
 }
 
-function Chip({ icon, value, label, onClick }: { icon: IconName; value: string; label: string; onClick?: () => void }) {
+function Stat({ value, label, onClick }: { value: string; label: string; onClick?: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      disabled={!onClick}
-      className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2 text-left backdrop-blur transition enabled:hover:border-accent-400/40 disabled:cursor-default"
-    >
-      <Icon name={icon} size={15} className="text-accent-300" />
-      <span className="leading-tight">
-        <span className="block font-display text-sm font-black">{value}</span>
-        <span className="block text-[9px] font-semibold uppercase tracking-wider text-ink-200/55">{label}</span>
-      </span>
+    <button onClick={onClick} disabled={!onClick} className="group text-left text-xs text-ink-200/55 disabled:cursor-default">
+      <span className="font-semibold text-ink-100">{value}</span>{' '}
+      <span className="lowercase transition-colors group-enabled:group-hover:text-ink-100">{label}</span>
     </button>
   );
 }
 
-function FeatureCard({ icon, title, text, badge, onClick }: { icon: IconName; title: string; text: string; badge?: string; onClick?: () => void }) {
+function FeatureRow({ icon, title, text, hint, onClick }: { icon: IconName; title: string; text: string; hint?: string; onClick?: () => void }) {
   return (
     <button
       onClick={onClick}
       disabled={!onClick}
-      className="card group flex w-full flex-col overflow-hidden text-left transition duration-200 enabled:hover:-translate-y-0.5 enabled:hover:border-accent-400/30 disabled:cursor-default"
+      className="group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors enabled:hover:bg-white/[0.04] disabled:cursor-default"
     >
-      <div className="feature-art relative flex h-[84px] items-center justify-center overflow-hidden">
-        <Icon name={icon} size={38} className="relative text-accent-300/90 transition duration-300 group-enabled:group-hover:scale-110" />
-        {badge && (
-          <kbd className="absolute right-3 top-3 whitespace-nowrap rounded-md border border-white/15 bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-ink-100/90">{badge}</kbd>
-        )}
-      </div>
-      <div className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="font-display text-sm font-black tracking-wide">{title}</div>
-          {onClick && <Icon name="chevronRight" size={14} className="text-ink-200/40 transition group-hover:translate-x-0.5 group-hover:text-accent-300" />}
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-ink-100/65">{text}</p>
-      </div>
+      <Icon name={icon} size={16} className="mt-0.5 shrink-0 text-ink-200/45 transition-colors group-enabled:group-hover:text-accent-300" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold">{title}</span>
+          {hint && <span className="font-mono text-[10px] text-ink-200/40">{hint}</span>}
+        </span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-ink-100/55">{text}</span>
+      </span>
     </button>
   );
 }

@@ -280,6 +280,10 @@ public class DeuConfig {
     public boolean spotifyTheme = true;
     /** aus: das eingebaute Spotify ruht (keine Tasten, keine Anzeigen) */
     public boolean spotifyOn = true;
+    /** die Stumm-Taste von Simple Voice Chat ist schon von M weggelegt */
+    public boolean voiceMuteMoved;
+    /** die DeuClient-Schrift ueberall statt der Minecraft-Schrift (Schilder bleiben) */
+    public boolean clientFont = true;
     public int themeHue = 142;
 
     // ---- Mod-Menü

@@ -63,6 +63,8 @@ public class DeuCore implements ClientModInitializer {
     public static void onClientTick(Minecraft mc) {
         Zoom.tick();
         Fullbright.tick(mc);
+        VoiceChatKeys.tick(mc);
+        ClientFont.tick(mc);
         OwnPing.tick(mc);
         InventoryTweaks.tick(mc);
         LightOverlay.tick(mc);

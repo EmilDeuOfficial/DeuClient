@@ -161,7 +161,7 @@ export function Select<T extends string>({
           <div
             ref={list}
             role="listbox"
-            className="animate-fade-up fixed z-[80] flex flex-col gap-1.5 overflow-y-auto rounded-xl border border-accent-400/25 bg-ink-850/95 p-2 shadow-card"
+            className="animate-fade-up origin-top fixed z-[80] flex flex-col gap-1.5 overflow-y-auto rounded-xl border border-accent-400/25 bg-ink-850/95 p-2 shadow-card"
             style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
           >
             {options.map((o, i) => {
@@ -383,7 +383,7 @@ export function ColorInput({ value, onChange, className = '', compact }: { value
         createPortal(
           <div
             ref={pop}
-            className="animate-fade-up fixed z-[80] space-y-3 rounded-xl border border-accent-400/25 bg-ink-850/95 p-3 shadow-card"
+            className="animate-fade-up origin-top fixed z-[80] space-y-3 rounded-xl border border-accent-400/25 bg-ink-850/95 p-3 shadow-card"
             style={{ left: pos.left, width: 248, top: pos.top, bottom: pos.bottom }}
           >
             <div

@@ -41,8 +41,7 @@ function Shell() {
           <div className="flex h-[68px] shrink-0 items-center px-8">
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="h-5 w-1 rounded-full bg-accent-400" />
-              <span className="font-display text-sm font-bold uppercase tracking-[0.3em] text-ink-100/80">{titles[page]}</span>
+              <span className="font-display text-lg font-semibold text-ink-100">{page === 'home' ? titles[page] : ''}</span>
             </div>
             <AccountMenu />
             </div>

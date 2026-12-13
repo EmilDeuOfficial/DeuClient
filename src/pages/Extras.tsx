@@ -78,7 +78,7 @@ export function Extras() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-3xl font-black text-accent-gradient">{t('extras.title')}</h2>
+          <h2 className="font-display text-2xl font-bold">{t('extras.title')}</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-200/60">{t('extras.subtitle')}</p>
         </div>
         {target && (

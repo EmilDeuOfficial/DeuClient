@@ -15,7 +15,7 @@ public final class Zoom {
     private static float previous = 1f;
     /** Faktor aus dem Mausrad, gilt bis die Zoom-Taste losgelassen wird */
     private static float wheel = 1f;
-    private static final float MIN = 1.5f, MAX = 100f, STEP = 1.25f;
+    private static final float MIN = 1.5f, MAX = 300f, STEP = 1.25f;
 
     private static float level() {
         return LEVELS[Math.floorMod(DeuConfig.get().zoomLevel, LEVELS.length)];

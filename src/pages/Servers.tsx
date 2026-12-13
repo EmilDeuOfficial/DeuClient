@@ -46,7 +46,7 @@ export function Servers() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-3xl font-black text-accent-gradient">Deine Server</h2>
+          <h2 className="font-display text-2xl font-bold">Deine Server</h2>
           <p className="mt-1 max-w-2xl text-sm text-ink-200/60">
             Erstelle einen eigenen Minecraft-Server, der direkt auf deinem PC läuft - mit IP für dich, dein Heimnetz und (per Portfreigabe) deine Freunde.
           </p>
