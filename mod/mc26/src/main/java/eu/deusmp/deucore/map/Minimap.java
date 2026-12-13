@@ -3,6 +3,7 @@ package eu.deusmp.deucore.map;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.erik.glasshud.gui.Glass;
 import eu.deusmp.deucore.DeuConfig;
+import eu.deusmp.deucore.Keys;
 import eu.deusmp.deucore.DeuCore;
 import eu.deusmp.deucore.DeuRender;
 import eu.deusmp.deucore.Theme;
@@ -97,6 +98,11 @@ public final class Minimap {
         return DOWN.add(key);
     }
 
+    /** gerade gedrueckt, und ohne weitere Taste dazu */
+    private static boolean shortcut(int key) {
+        return pressed(key) && Keys.only(false, key);
+    }
+
     /** die Taste gehoert nicht schon dem Zoom */
     private static boolean free(int key) {
         DeuConfig cfg = DeuConfig.get();
@@ -109,10 +115,12 @@ public final class Minimap {
             return;
         }
         MapData.tick(mc);
-        boolean map = pressed(InputConstants.KEY_M), add = pressed(InputConstants.KEY_B), list = pressed(InputConstants.KEY_U);
-        boolean in = pressed(InputConstants.KEY_I), out = pressed(InputConstants.KEY_O);
+        boolean map = shortcut(InputConstants.KEY_M), add = shortcut(InputConstants.KEY_B), list = shortcut(InputConstants.KEY_U);
+        boolean in = shortcut(InputConstants.KEY_I), out = shortcut(InputConstants.KEY_O);
         boolean playing = mc.level != null && mc.player != null && mc.gui.screen() == null;
-        enlarged = playing && minimap() && free(InputConstants.KEY_Z) && Platform.keyDown(InputConstants.KEY_Z);
+        // beginnt nur, wenn Z allein gedrueckt wird, und haelt, solange Z unten bleibt
+        enlarged = playing && minimap() && free(InputConstants.KEY_Z) && Platform.keyDown(InputConstants.KEY_Z)
+                && (enlarged || Keys.only(true, InputConstants.KEY_Z));
         if (playing) {
             if (map && worldmap()) {
                 mc.gui.setScreen(new WorldMapScreen());

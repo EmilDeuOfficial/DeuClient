@@ -74,7 +74,7 @@ public class DeuCore implements ClientModInitializer {
         OnlineCosmetics.tick(mc);
         DemoMode.tick(mc);
         boolean down = Platform.keyDown(InputConstants.KEY_RSHIFT);
-        if (down && !menuKeyWasDown) {
+        if (down && !menuKeyWasDown && Keys.only(false, InputConstants.KEY_RSHIFT)) {
             Screen current = mc.gui.screen();
             boolean allowed = current == null || current instanceof TitleScreen || current instanceof DeuTitleScreen || current instanceof PauseScreen;
             if (allowed) mc.gui.setScreen(new DeuModMenuScreen(current));

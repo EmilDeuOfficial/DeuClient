@@ -76,4 +76,19 @@ public final class Platform {
     public static Screen optionsScreen(Screen parent, Options options) {
         return new OptionsScreen(parent, options, Minecraft.getInstance().level != null);
     }
+
+    /** gueltige Tastennummern von GLFW (andere wuerden Fehler ins Log schreiben) */
+    private static final int[][] KEY_RANGES = {{32, 32}, {39, 39}, {44, 57}, {59, 59}, {61, 61}, {65, 93}, {96, 96}, {161, 162},
+            {256, 269}, {280, 284}, {290, 314}, {320, 336}, {340, 348}};
+
+    /** ist ausser den erlaubten noch eine Taste gedrueckt? gibt die Zahl dieser Tasten zurueck */
+    public static int otherKeys(java.util.function.IntPredicate allowed) {
+        int count = 0;
+        for (int[] range : KEY_RANGES) {
+            for (int key = range[0]; key <= range[1]; key++) {
+                if (keyDown(key) && !allowed.test(key)) count++;
+            }
+        }
+        return count;
+    }
 }

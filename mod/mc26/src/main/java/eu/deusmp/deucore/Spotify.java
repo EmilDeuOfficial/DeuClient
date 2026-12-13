@@ -1,5 +1,6 @@
 package eu.deusmp.deucore;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -12,6 +13,33 @@ public final class Spotify {
 
     public static boolean installed() {
         return FabricLoader.getInstance().isModLoaded("spotifycontrol");
+    }
+
+    /** im Mod-Menue eingeschaltet? */
+    public static boolean enabled() {
+        return DeuConfig.get().spotifyOn;
+    }
+
+    /** die Tasten samt der in Spotify eingestellten Umschalttaste (Strg, Shift, Alt oder keine) */
+    public static int[] withModifiers(int... keys) {
+        int[] modifiers = {};
+        try {
+            Object config = Class.forName("de.emilo.spotifycontrol.config.ConfigManager").getMethod("client").invoke(null);
+            if (config.getClass().getField("requireModifierKey").getBoolean(config)) {
+                String name = String.valueOf(config.getClass().getField("modifierKey").get(config));
+                modifiers = switch (name.toUpperCase(java.util.Locale.ROOT)) {
+                    case "SHIFT" -> new int[] {InputConstants.KEY_LSHIFT, InputConstants.KEY_RSHIFT};
+                    case "ALT" -> new int[] {InputConstants.KEY_LALT, InputConstants.KEY_RALT};
+                    case "NONE" -> new int[] {};
+                    default -> new int[] {InputConstants.KEY_LCONTROL, InputConstants.KEY_RCONTROL};
+                };
+            }
+        } catch (ReflectiveOperationException | LinkageError e) {
+            DeuCore.LOGGER.debug("Spotify-Einstellungen nicht lesbar", e);
+        }
+        int[] out = java.util.Arrays.copyOf(keys, keys.length + modifiers.length);
+        System.arraycopy(modifiers, 0, out, keys.length, modifiers.length);
+        return out;
     }
 
     /** die Spotify-Oberflaeche bei den Einstellungen; "Zurueck" fuehrt zu parent */

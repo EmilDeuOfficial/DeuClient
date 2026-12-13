@@ -43,7 +43,7 @@ public class GlassConfig {
    public int bgStyle = 1;
    public int bgTransparency = 10;
    public Hotkey menuKey = new Hotkey(InputConstants.KEY_Y, true, false, false);
-   public Hotkey muteKey = new Hotkey(InputConstants.KEY_M, true, false, false);
+   public Hotkey muteKey = new Hotkey(InputConstants.KEY_M, true, true, false);
    public Hotkey deafenKey = new Hotkey(InputConstants.KEY_D, true, false, false);
    public Hotkey hudKey = new Hotkey(InputConstants.KEY_H, true, false, false);
    public Hotkey leaveKey = new Hotkey();
@@ -143,10 +143,19 @@ public class GlassConfig {
          this.layoutVersion = 1;
          save();
       }
+      if (this.layoutVersion < 2) {
+         // Strg + M gehoert dem eingebauten Spotify: die alte Vorgabe zum Stummschalten rueckt einmalig auf Strg + Shift + M
+         Hotkey mute = this.muteKey;
+         if (mute.ctrl && !mute.shift && !mute.alt && (mute.key == InputConstants.KEY_M || mute.key == Hotkey.layoutKey('m', InputConstants.KEY_M))) {
+            mute.shift = true;
+         }
+         this.layoutVersion = 2;
+         save();
+      }
    }
 
    private static void remap(Hotkey hk, int usDefault, char letter) {
-      if (hk.key == usDefault && hk.ctrl && !hk.shift && !hk.alt) {
+      if (hk.key == usDefault && hk.ctrl && !hk.alt) {
          hk.key = Hotkey.layoutKey(letter, usDefault);
       }
    }

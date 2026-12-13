@@ -23,8 +23,8 @@ public final class Fullbright {
         DeuConfig cfg = DeuConfig.get();
         // mit gehaltenem F3 gehoert die Taste zu Minecrafts Test-Kuerzeln (F3+G zeigt Chunk-Grenzen)
         boolean down = cfg.fullbrightKey != 0 && mc.player != null && mc.gui.screen() == null
-                && Platform.keyDown(cfg.fullbrightKey) && !Platform.keyDown(InputConstants.KEY_F3);
-        if (down && !keyWasDown) {
+                && Platform.keyDown(cfg.fullbrightKey);
+        if (down && !keyWasDown && Keys.only(false, cfg.fullbrightKey)) {
             cfg.fullbright = !cfg.fullbright;
             DeuConfig.save();
         }

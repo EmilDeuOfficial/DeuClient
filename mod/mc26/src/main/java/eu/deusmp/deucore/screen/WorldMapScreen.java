@@ -558,11 +558,11 @@ public class WorldMapScreen extends Screen {
             home();
             return true;
         }
-        if (e.key() == InputConstants.KEY_M) {
+        if (e.key() == InputConstants.KEY_M && eu.deusmp.deucore.Keys.only(false, e.key())) {
             onClose();
             return true;
         }
-        if (e.key() == InputConstants.KEY_U) {
+        if (e.key() == InputConstants.KEY_U && eu.deusmp.deucore.Keys.only(false, e.key())) {
             this.minecraft.gui.setScreen(new WaypointListScreen(this));
             return true;
         }

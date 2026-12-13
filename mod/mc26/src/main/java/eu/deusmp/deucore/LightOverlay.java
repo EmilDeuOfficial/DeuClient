@@ -56,8 +56,8 @@ public final class LightOverlay {
     public static void tick(Minecraft mc) {
         DeuConfig cfg = DeuConfig.get();
         boolean down = cfg.lightKey != 0 && mc.player != null && mc.gui.screen() == null
-                && Platform.keyDown(cfg.lightKey) && !Platform.keyDown(InputConstants.KEY_F3);
-        if (down && !keyWasDown) {
+                && Platform.keyDown(cfg.lightKey);
+        if (down && !keyWasDown && Keys.only(false, cfg.lightKey)) {
             cfg.lightOverlay = !cfg.lightOverlay;
             DeuConfig.save();
             wait = 0;

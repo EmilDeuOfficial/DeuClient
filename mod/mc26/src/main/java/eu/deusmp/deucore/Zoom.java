@@ -32,8 +32,13 @@ public final class Zoom {
     public static boolean isZooming() {
         Minecraft mc = Minecraft.getInstance();
         DeuConfig cfg = DeuConfig.get();
-        return cfg.zoom && mc.player != null && mc.gui.screen() == null && eu.deusmp.deucore.compat.Platform.keyDown(cfg.zoomKey);
+        boolean down = cfg.zoom && mc.player != null && mc.gui.screen() == null && eu.deusmp.deucore.compat.Platform.keyDown(cfg.zoomKey);
+        // beginnt nur, wenn die Zoom-Taste ohne weitere Taste gedrueckt wird, und haelt, solange sie unten bleibt
+        held = down && (held || Keys.only(true, cfg.zoomKey));
+        return held;
     }
+
+    private static boolean held;
 
     /** zuletzt benutztes Sichtfeld der Welt; bis 1.21.11 merkt es sich CameraMixin */
     public static float seenFov = 70;

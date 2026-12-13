@@ -199,7 +199,7 @@ public final class Features {
         List<Feature> list = new ArrayList<>();
         if (Spotify.installed()) {
             list.add(new Feature("spotify", "Spotify", "Spotify im Spiel: Playlists, Suche, Songtexte in der Welt und gemeinsames Hören. Öffnen mit Strg + M.",
-                    Category.CLIENT, "music", true, null, null, List.of(toggle("Client-Farbe", "spotifyTheme")), Spotify::screen));
+                    Category.CLIENT, "music", true, bool("spotifyOn"), setBool("spotifyOn", false), List.of(toggle("Client-Farbe", "spotifyTheme")), Spotify::screen));
         }
         list.add(new Feature("darkmode", "Dark Mode", "Inventar, Kisten, andere Behälter und die Schnellleiste im dunklen Design des DeuClients, mit runden Ecken und deiner Themefarbe.",
                 Category.DEU, "mod_darkmode", true, bool("darkMode"), DarkMode::set, List.of(

@@ -278,6 +278,8 @@ public class DeuConfig {
     public int themeMode = 0;
     /** das eingebaute Spotify in der Themefarbe des DeuClients statt in seiner eigenen */
     public boolean spotifyTheme = true;
+    /** aus: das eingebaute Spotify ruht (keine Tasten, keine Anzeigen) */
+    public boolean spotifyOn = true;
     public int themeHue = 142;
 
     // ---- Mod-Menü

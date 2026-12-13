@@ -128,8 +128,11 @@ public class DeuTitleScreen extends Screen {
         // reine Symbol-Buttons anderer Mods: links neben die Schnellzugriffe
         for (AbstractWidget w : small) {
             qx -= s + 5;
-            w.setX(qx + (s - w.getWidth()) / 2);
-            w.setY(8 + (s - w.getHeight()) / 2);
+            // so gross wie die eigenen Schnellzugriffe (das Symbol bleibt in der Mitte)
+            w.setWidth(s);
+            w.setHeight(s);
+            w.setX(qx);
+            w.setY(8);
             addRenderableWidget(w);
         }
 

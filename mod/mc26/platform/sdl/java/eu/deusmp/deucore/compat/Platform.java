@@ -36,6 +36,16 @@ public final class Platform {
         return InputConstants.isKeyDown(key);
     }
 
+    /** ist ausser den erlaubten noch eine Taste gedrueckt? gibt die Zahl dieser Tasten zurueck */
+    public static int otherKeys(java.util.function.IntPredicate allowed) {
+        java.nio.ByteBuffer held = SDLKeyboard.SDL_GetKeyboardState();
+        int count = 0;
+        for (int key = 0; held != null && key < held.limit(); key++) {
+            if (held.get(key) != 0 && !allowed.test(key)) count++;
+        }
+        return count;
+    }
+
     /** Taste, die im aktuellen Tastaturlayout den Buchstaben schreibt */
     public static int layoutKey(char c, int fallback) {
         try {
