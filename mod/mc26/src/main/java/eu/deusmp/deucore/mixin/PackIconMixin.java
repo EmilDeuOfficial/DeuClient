@@ -13,6 +13,6 @@ public abstract class PackIconMixin {
     @ModifyExpressionValue(method = "loadPackIcon", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/NativeImage;read(Ljava/io/InputStream;)Lcom/mojang/blaze3d/platform/NativeImage;"))
     private NativeImage deucore$round(NativeImage image) {
-        return DeuRender.roundCorners(image);
+        return DeuRender.roundSharp(image);
     }
 }

@@ -603,6 +603,23 @@ public final class DeuRender {
         return image;
     }
 
+    /**
+     * Wie {@link #roundCorners}, aber kleine Pixelbilder (16x16 u. ae.) werden vorher vergroessert, sonst bestehen die
+     * Ecken aus groben Stufen. Gibt dann ein neues Bild zurueck und schliesst das alte.
+     */
+    public static NativeImage roundSharp(NativeImage image) {
+        if (!DeuConfig.get().customButtons || image == null) return image;
+        int w = image.getWidth(), h = image.getHeight();
+        if (w >= 128 || w != h) return roundCorners(image);
+        int k = (128 + w - 1) / w;
+        NativeImage big = new NativeImage(w * k, h * k, false);
+        for (int y = 0; y < h * k; y++) {
+            for (int x = 0; x < w * k; x++) big.setPixel(x, y, image.getPixel(x / k, y / k));
+        }
+        image.close();
+        return roundCorners(big);
+    }
+
     public static void menuBackground(GuiGraphicsExtractor g, int w, int h, int alpha) {
         long t = System.currentTimeMillis();
         float pulse = pulse(5200);

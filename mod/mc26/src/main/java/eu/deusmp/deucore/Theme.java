@@ -65,7 +65,8 @@ public final class Theme {
 
     /** true: dieses Bild der Oberflaeche wird beim Laden veraendert (eigene Textur oder Dark Mode) */
     public static boolean wants(String namespace, String path) {
-        return (ownTexture(namespace, path) || RecipeButton.applies(namespace, path) || DarkMode.applies(namespace, path))
+        return (ownTexture(namespace, path) || RecipeButton.applies(namespace, path) || DarkMode.applies(namespace, path)
+                || RoundPreview.applies(namespace, path) || GuiArt.applies(namespace, path))
                 && !ServerPacks.provides(namespace, path);
     }
 
@@ -76,10 +77,14 @@ public final class Theme {
     public static NativeImage loaded(String namespace, String path, NativeImage img) {
         // was ein Server geaendert hat, bleibt so, wie er es gemalt hat
         if (!wants(namespace, path)) return img;
+        NativeImage out = img;
         if (ownTexture(namespace, path)) recolor(img);
-        else if (RecipeButton.applies(namespace, path)) return RecipeButton.draw(img, path);
-        else if (DarkMode.applies(namespace, path)) return DarkMode.recolor(img, path);
-        return img;
+        else if (RecipeButton.applies(namespace, path)) out = RecipeButton.draw(img, path);
+        else if (DarkMode.applies(namespace, path)) out = DarkMode.recolor(img, path);
+        else if (GuiArt.applies(namespace, path)) out = GuiArt.load(img, namespace, path);
+        // zuletzt: die Ecken nehmen die fertige Farbe des Fensters
+        if (RoundPreview.applies(namespace, path)) RoundPreview.round(out, path);
+        return out;
     }
 
     private static int launcherColor() {

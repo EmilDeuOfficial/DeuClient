@@ -101,8 +101,8 @@ export function Home() {
         <RoomGrid />
         <div className="stage-floor-glow pointer-events-none absolute inset-x-0 bottom-0 h-[46%]" />
 
-        {/* Kennzahlen oben links: eine stille Zeile */}
-        <div className="absolute left-5 top-4 z-10 flex flex-wrap gap-x-5 gap-y-1">
+        {/* Kennzahlen oben links in einem Kasten */}
+        <div className="absolute left-4 top-4 z-10 flex divide-x divide-white/[0.08] rounded-xl border border-white/10 bg-ink-950/80">
           <Stat value={formatPlayTime(totalPlay)} label={t('home.stats.playtime')} />
           <Stat value={String(instances.length)} label={t('home.stats.packs')} onClick={() => openPack(null)} />
           <Stat value={packMods === null ? '-' : String(packMods)} label={t('home.stats.mods')} onClick={() => selectedInstance && openPack(selectedInstance.id)} />
@@ -167,6 +167,15 @@ export function Home() {
           <FeatureRow icon="bolt" title="HUD & Module" text={t('home.feature2')} />
           <FeatureRow icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={selectedInstance ? () => openPack(selectedInstance.id) : undefined} />
         </div>
+
+        {/* unten rechts: die Profile des Entwicklers */}
+        <div className="mt-auto pt-4">
+          <h2 className="mb-2 px-1 text-xs font-semibold text-ink-200/50">{t('home.more')}</h2>
+          <div className="card divide-y divide-white/[0.06] overflow-hidden border-accent-400/25">
+            <ProfileRow icon="code" title="GitHub" text={t('home.github')} url="https://github.com/EmilDeuOfficial" />
+            <ProfileRow icon="package" title="Modrinth" text={t('home.modrinth')} url="https://modrinth.com/user/Emil_Deu" />
+          </div>
+        </div>
       </aside>
     </div>
   );
@@ -174,9 +183,30 @@ export function Home() {
 
 function Stat({ value, label, onClick }: { value: string; label: string; onClick?: () => void }) {
   return (
-    <button onClick={onClick} disabled={!onClick} className="group text-left text-xs text-ink-200/55 disabled:cursor-default">
-      <span className="font-semibold text-ink-100">{value}</span>{' '}
-      <span className="lowercase transition-colors group-enabled:group-hover:text-ink-100">{label}</span>
+    <button
+      onClick={onClick}
+      disabled={!onClick}
+      className="group min-w-[104px] px-5 py-3 text-left transition-colors first:rounded-l-xl last:rounded-r-xl enabled:hover:bg-white/[0.05] disabled:cursor-default"
+    >
+      <span className="block whitespace-nowrap font-display text-xl font-bold leading-tight text-ink-100">{value}</span>
+      <span className="mt-0.5 block whitespace-nowrap text-xs text-ink-200/60">{label}</span>
+    </button>
+  );
+}
+
+function ProfileRow({ icon, title, text, url }: { icon: IconName; title: string; text: string; url: string }) {
+  return (
+    <button
+      onClick={() => void api.app.openExternal(url)}
+      title={url}
+      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent-400/[0.08]"
+    >
+      <Icon name={icon} size={18} className="shrink-0 text-accent-300" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block truncate text-xs text-ink-100/55">{text}</span>
+      </span>
+      <Icon name="external" size={14} className="shrink-0 text-ink-200/35 transition-colors group-hover:text-accent-300" />
     </button>
   );
 }
