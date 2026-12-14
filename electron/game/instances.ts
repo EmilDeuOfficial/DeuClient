@@ -1,6 +1,6 @@
 /**
  * Instanz-Verwaltung. Jede Instanz hat einen eigenen Ordner:
- *   instances/<id>/instance.json, mods/, saves/, resourcepacks/, shaderpacks/, config/
+ *   instances/<id>/instance.json, mods/, saves/, resourcepacks/, shaderpacks/, datapacks/, config/
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ const DEFAULT_PACK_VERSION = 2;
 
 const DEFAULT_DESCRIPTION = 'Das DeuClient-Modpack mit DeuCore (HUD, Mod-Menü, Capes) sowie den Modulen Discord und Scout.';
 
-const SUBFOLDERS = ['mods', 'saves', 'resourcepacks', 'shaderpacks', 'config', 'screenshots'];
+const SUBFOLDERS = ['mods', 'saves', 'resourcepacks', 'shaderpacks', 'datapacks', 'config', 'screenshots'];
 
 export function instanceDir(id: string): string {
   return path.join(paths.instances, id);
@@ -233,6 +233,7 @@ export function instanceStats(id: string): InstanceStats {
     mods: count('mods', /\.jar$/i),
     resourcepacks: count('resourcepacks', /\.zip$/i),
     shaders: count('shaderpacks', /\.zip$/i),
+    datapacks: count('datapacks', /\.zip$/i),
     worlds: listWorlds(id).length,
     screenshots: count('screenshots', /\.png$/i),
     sizeMb: Math.round(dirSize(dir) / 1024 / 1024),

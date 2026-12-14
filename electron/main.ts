@@ -418,6 +418,7 @@ function registerIpc() {
   handle('modrinth:update', (instId: string, type, file: string, pid: string, vid: string) =>
     modrinth.updateContent(instId, type, file, pid, vid),
   );
+  handle('content:addFiles', (instId: string, files: string[], prefer) => modrinth.addFiles(instId, files.filter((f) => typeof f === 'string' && path.isAbsolute(f)), prefer));
   handle('modrinth:importMrpack', async () => {
     const r = await dialog.showOpenDialog(mainWindow!, {
       title: 'Modrinth-Modpack importieren',

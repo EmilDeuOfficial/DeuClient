@@ -1,6 +1,6 @@
 /**
  * Modpacks: Übersicht aller Modpacks und Detailansicht eines Modpacks.
- * Mods, Resourcepacks und Shader werden ausschließlich hier - innerhalb eines Modpacks - hinzugefügt.
+ * Mods, Resourcepacks, Shader und Datapacks werden ausschließlich hier - innerhalb eines Modpacks - hinzugefügt.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { Instance, InstanceStats, ScreenshotInfo, WorldInfo } from '../../shared/types';
@@ -8,6 +8,7 @@ import { api } from '../api';
 import { Toggle } from '../components/Common';
 import { confirmDialog } from '../components/Confirm';
 import { ContentManager } from '../components/Content';
+import { DropOverlay, DropTarget, useAddFiles, useWindowFileDrop } from '../components/FileDrop';
 import { Icon, type IconName } from '../components/Icons';
 import { InstanceIcon } from '../components/InstanceIcon';
 import { useApp } from '../store';
@@ -44,6 +45,7 @@ function ModpackList() {
   const [editing, setEditing] = useState(false);
   const compact = settings?.packView === 'compact';
   const play = (id: string) => (accounts.activeUuid ? launch(id) : toast(t('home.loginFirst'), 'error'));
+  const addFiles = useAddFiles();
   const [core, setCore] = useState<string[]>([]);
   useEffect(() => void api.app.deuCore().then((i) => setCore(i?.minecraft ?? [])), []);
 
@@ -97,8 +99,9 @@ function ModpackList() {
       {compact ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5">
           {instances.map((inst) => (
-            <div
+            <DropTarget
               key={inst.id}
+              onFiles={(files) => void addFiles(inst.id, files)}
               onClick={() => openPack(inst.id)}
               className={`card card-hover flex cursor-pointer items-center gap-3 p-2.5 ${inst.id === selectedInstance?.id ? 'border-accent-400/50' : ''}`}
             >
@@ -128,7 +131,7 @@ function ModpackList() {
               >
                 <Icon name="play" size={14} />
               </button>
-            </div>
+            </DropTarget>
           ))}
           <button
             onClick={() => setEditing(true)}
@@ -143,11 +146,12 @@ function ModpackList() {
             const selected = inst.id === selectedInstance?.id;
             const hasCore = inst.loader === 'fabric' && core.includes(inst.mcVersion);
             return (
-              <div
+              <DropTarget
                 key={inst.id}
+                onFiles={(files) => void addFiles(inst.id, files)}
                 style={{ animationDelay: `${i * 40}ms` }}
                 onClick={() => openPack(inst.id)}
-                className={`card card-hover group relative flex cursor-pointer flex-col overflow-hidden ${selected ? 'border-accent-400/50' : ''}`}
+                className={`card card-hover group flex cursor-pointer flex-col overflow-hidden ${selected ? 'border-accent-400/50' : ''}`}
               >
                 {/* Banner */}
                 <div className="relative h-24 overflow-hidden bg-ink-800">
@@ -181,7 +185,7 @@ function ModpackList() {
                     <Icon name="puzzle" size={15} /> {t('pack.open')}
                   </button>
                 </div>
-              </div>
+              </DropTarget>
             );
           })}
 
@@ -204,12 +208,22 @@ function ModpackList() {
 
 /* ====================== Detailansicht ====================== */
 
-type Tab = 'overview' | 'mod' | 'resourcepack' | 'shader' | 'worlds' | 'screenshots' | 'settings';
+type Tab = 'overview' | 'mod' | 'resourcepack' | 'shader' | 'datapack' | 'worlds' | 'screenshots' | 'settings';
 
 function ModpackDetail({ inst }: { inst: Instance }) {
   const { t, openPack, launch, launching, game, accounts, toast, updateSettings, selectedInstance } = useApp();
   const [tab, setTab] = useState<Tab>('overview');
   const [editing, setEditing] = useState(false);
+  // zählt hineingezogene Dateien, damit der offene Reiter neu liest
+  const [dropped, setDropped] = useState(0);
+  const addFiles = useAddFiles();
+  const dragging = useWindowFileDrop(async (files) => {
+    const current = tab === 'mod' || tab === 'resourcepack' || tab === 'shader' || tab === 'datapack' ? tab : undefined;
+    const res = await addFiles(inst.id, files, current);
+    if (!res?.added.length) return;
+    if (!res.added.some((a) => a.type === current)) setTab(res.added[0].type);
+    setDropped((n) => n + 1);
+  });
 
   useEffect(() => {
     if (selectedInstance?.id !== inst.id) void updateSettings({ selectedInstance: inst.id });
@@ -221,6 +235,7 @@ function ModpackDetail({ inst }: { inst: Instance }) {
     { id: 'mod', label: t('mods.mods'), icon: 'puzzle' },
     { id: 'resourcepack', label: t('mods.resourcepacks'), icon: 'image' },
     { id: 'shader', label: t('mods.shaders'), icon: 'sun' },
+    { id: 'datapack', label: t('mods.datapacks'), icon: 'package' },
     { id: 'worlds', label: t('pack.worlds'), icon: 'globe' },
     { id: 'screenshots', label: t('pack.screenshots'), icon: 'image' },
     { id: 'settings', label: t('pack.settings'), icon: 'settings' },
@@ -280,9 +295,11 @@ function ModpackDetail({ inst }: { inst: Instance }) {
         </div>
       </section>
 
-      <div key={tab} className="animate-fade-up">
+      {dragging && <DropOverlay label={`${t('drop.here')} ${inst.name}`} />}
+
+      <div key={`${tab}-${dropped}`} className="animate-fade-up">
         {tab === 'overview' && <Overview inst={inst} onTab={setTab} />}
-        {(tab === 'mod' || tab === 'resourcepack' || tab === 'shader') && <ContentManager inst={inst} type={tab} />}
+        {(tab === 'mod' || tab === 'resourcepack' || tab === 'shader' || tab === 'datapack') && <ContentManager inst={inst} type={tab} />}
         {tab === 'worlds' && <Worlds inst={inst} />}
         {tab === 'screenshots' && <Screenshots inst={inst} />}
         {tab === 'settings' && <PackSettings inst={inst} onEdit={() => setEditing(true)} />}
@@ -318,10 +335,11 @@ function Overview({ inst, onTab }: { inst: Instance; onTab: (t: Tab) => void }) 
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-4 xl:grid-cols-6">
+      <div className="grid grid-cols-3 gap-4 xl:grid-cols-7">
         <StatCard icon="puzzle" label={t('mods.mods')} value={stats?.mods ?? '-'} onClick={() => onTab('mod')} />
         <StatCard icon="image" label={t('mods.resourcepacks')} value={stats?.resourcepacks ?? '-'} onClick={() => onTab('resourcepack')} />
         <StatCard icon="sun" label={t('mods.shaders')} value={stats?.shaders ?? '-'} onClick={() => onTab('shader')} />
+        <StatCard icon="package" label={t('mods.datapacks')} value={stats?.datapacks ?? '-'} onClick={() => onTab('datapack')} />
         <StatCard icon="globe" label={t('pack.worlds')} value={stats?.worlds ?? '-'} onClick={() => onTab('worlds')} />
         <StatCard icon="image" label={t('pack.screenshots')} value={stats?.screenshots ?? '-'} onClick={() => onTab('screenshots')} />
         <StatCard icon="package" label={t('pack.size')} value={stats ? `${stats.sizeMb} MB` : '-'} />
@@ -366,6 +384,7 @@ function Overview({ inst, onTab }: { inst: Instance; onTab: (t: Tab) => void }) 
           <button className="btn-accent" onClick={() => onTab('mod')}><Icon name="plus" size={15} /> {t('mods.mods')}</button>
           <button className="btn-ghost" onClick={() => onTab('resourcepack')}><Icon name="plus" size={15} /> {t('mods.resourcepacks')}</button>
           <button className="btn-ghost" onClick={() => onTab('shader')}><Icon name="plus" size={15} /> {t('mods.shaders')}</button>
+          <button className="btn-ghost" onClick={() => onTab('datapack')}><Icon name="plus" size={15} /> {t('mods.datapacks')}</button>
         </div>
       </section>
     </div>

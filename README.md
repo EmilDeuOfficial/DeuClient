@@ -14,7 +14,9 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 ### Launcher
 
 - Microsoft login with several accounts; tokens are encrypted with Windows DPAPI (Electron `safeStorage`). There is no offline login
-- Modpacks with their own game folder, memory, icon and Minecraft version: mods, resource packs, shaders, worlds, screenshots and settings per modpack
+- Modpacks with their own game folder, memory, icon and Minecraft version: mods, resource packs, shaders, datapacks, worlds, screenshots and settings per modpack
+- Drag your own `.jar` and `.zip` files into a modpack (or onto its card): mods, resource packs, shaders and datapacks are sorted by their content
+- Datapacks of a modpack apply to every world; with DeuCore also to newly created ones
 - Modrinth built in: search, filters, dependencies, updates and `.mrpack` import
 - Fabric modpacks come with Sodium, Lithium, FerriteCore, ImmediatelyFast and EntityCulling preinstalled (a deleted one stays deleted)
 - World editor: name, game mode, difficulty, cheats and game rules; deleted worlds and screenshots go to the Windows recycle bin

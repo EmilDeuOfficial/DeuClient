@@ -1,7 +1,7 @@
 {
   "name": "deuclient",
   "productName": "DeuClient",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "description": "DeuClient - Minecraft launcher with its own Fabric client",
   "author": "EmilDeuOfficial",
   "license": "UNLICENSED",

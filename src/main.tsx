@@ -8,4 +8,7 @@ import './index.css';
 const isConsole = window.location.hash.replace('#', '') === 'console';
 document.title = isConsole ? 'DeuClient - Konsole' : 'DeuClient';
 
+// Eine daneben fallengelassene Datei darf das Fenster nicht durch sich selbst ersetzen
+for (const type of ['dragover', 'drop']) window.addEventListener(type, (e) => e.preventDefault());
+
 createRoot(document.getElementById('root')!).render(<StrictMode>{isConsole ? <ConsoleApp /> : <App />}</StrictMode>);

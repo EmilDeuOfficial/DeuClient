@@ -5,7 +5,15 @@
 
 export type Language = 'de' | 'en';
 export type LoaderType = 'vanilla' | 'fabric';
-export type ContentType = 'mod' | 'resourcepack' | 'shader';
+export type ContentType = 'mod' | 'resourcepack' | 'shader' | 'datapack';
+
+/** Ergebnis von "Dateien in ein Modpack ziehen" */
+export interface AddFilesResult {
+  added: { name: string; type: ContentType }[];
+  /** Namen der Mods, die wegen gleicher Mod-ID deaktiviert wurden */
+  replaced: string[];
+  failed: { name: string; reason: 'type' | 'fabric' | 'pack' | 'managed' | 'error' }[];
+}
 
 /** Öffentliche Account-Infos (Tokens bleiben im Main-Prozess) */
 export interface AccountInfo {
@@ -83,6 +91,7 @@ export interface InstanceStats {
   mods: number;
   resourcepacks: number;
   shaders: number;
+  datapacks: number;
   worlds: number;
   screenshots: number;
   sizeMb: number;

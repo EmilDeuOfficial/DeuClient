@@ -31,13 +31,20 @@ export function ContentManager({ inst, type }: { inst: Instance; type: ContentTy
     void refreshInstalled();
   }, [refreshInstalled]);
 
-  const label = type === 'mod' ? t('mods.mods') : type === 'shader' ? t('mods.shaders') : t('mods.resourcepacks');
+  // Shader-Hinweis nur, solange Iris nicht (aktiviert) im Modpack liegt; null = noch nicht geprüft
+  const [hasIris, setHasIris] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (type === 'shader') void api.modrinth.installed(inst.id, 'mod').then((mods) => setHasIris(mods.some(isIris)));
+  }, [inst.id, type]);
+
+  const label = t(TYPES.find((x) => x.type === type)!.key);
   return (
     <div className="flex flex-col gap-4">
       {type === 'mod' && inst.loader === 'vanilla' && (
         <div className="rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-sm text-amber-100">{t('mods.vanillaHint')}</div>
       )}
-      {type === 'shader' && <div className="rounded-xl border border-ink-300/30 bg-ink-400/10 px-4 py-2.5 text-sm text-ink-100">{t('mods.shaderHint')}</div>}
+      {type === 'shader' && hasIris === false && <div className="rounded-xl border border-ink-300/30 bg-ink-400/10 px-4 py-2.5 text-sm text-ink-100">{t('mods.shaderHint')}</div>}
+      {type === 'datapack' && <div className="rounded-xl border border-ink-300/30 bg-ink-400/10 px-4 py-2.5 text-sm text-ink-100">{t('mods.datapackHint')}</div>}
 
       <div className="flex items-center justify-between">
         <div className="text-sm text-ink-200/70">
@@ -57,11 +64,20 @@ export function ContentManager({ inst, type }: { inst: Instance; type: ContentTy
   );
 }
 
-const TYPES: { type: ContentType; key: 'mods.mods' | 'mods.resourcepacks' | 'mods.shaders' }[] = [
+const TYPES: { type: ContentType; key: 'mods.mods' | 'mods.resourcepacks' | 'mods.shaders' | 'mods.datapacks' }[] = [
   { type: 'mod', key: 'mods.mods' },
   { type: 'resourcepack', key: 'mods.resourcepacks' },
   { type: 'shader', key: 'mods.shaders' },
+  { type: 'datapack', key: 'mods.datapacks' },
 ];
+
+const FOLDER: Record<ContentType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks', datapack: 'datapacks' };
+
+/** Iris an Modrinth-ID oder Name erkennen - nur aktiviert lädt es Shader */
+function isIris(mod: InstalledContent): boolean {
+  const name = /^iris($|[-_+.]|\s*shaders)/i;
+  return mod.enabled && (mod.projectId === 'YL57xq9U' || name.test(mod.title) || name.test(mod.fileName));
+}
 
 /* ====================== Entdecken ====================== */
 
@@ -89,7 +105,9 @@ function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; t
   }, [query]);
 
   useEffect(() => {
-    void api.modrinth.categories().then((c) => setCategories(c.filter((x) => x.project_type === type && x.header === 'categories'))).catch(() => undefined);
+    // Datapacks haben bei Modrinth keine eigenen Kategorien, sie teilen sich die der Mods
+    const group = type === 'datapack' ? 'mod' : type;
+    void api.modrinth.categories().then((c) => setCategories(c.filter((x) => x.project_type === group && x.header === 'categories'))).catch(() => undefined);
   }, [type]);
 
   // "Nur kompatibel" übernimmt Version und Loader der Instanz
@@ -269,7 +287,7 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
     setShown(null);
     if (!id || !inst) return;
     void api.modrinth.project(id).then(setProject);
-    const loaders = type === 'mod' ? [inst.loader === 'fabric' ? 'fabric' : 'minecraft'] : type === 'resourcepack' ? ['minecraft'] : undefined;
+    const loaders = type === 'mod' ? [inst.loader === 'fabric' ? 'fabric' : 'minecraft'] : type === 'resourcepack' ? ['minecraft'] : type === 'datapack' ? ['datapack'] : undefined;
     void api.modrinth.versions(id, loaders, [inst.mcVersion]).then(setVersions).catch(() => undefined);
   }, [id, inst, type]);
 
@@ -514,7 +532,7 @@ function Installed({ inst, type, version, onChanged }: { inst: Instance; type: C
       <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
         <div className="text-sm font-semibold text-ink-100/80">{items.length} {t(TYPES.find((x) => x.type === type)!.key)}</div>
         <div className="flex gap-2">
-          <button className="btn-ghost !py-1.5 text-xs" onClick={() => inst && api.instances.openFolder(inst.id, type === 'mod' ? 'mods' : type === 'shader' ? 'shaderpacks' : 'resourcepacks')}>
+          <button className="btn-ghost !py-1.5 text-xs" onClick={() => inst && api.instances.openFolder(inst.id, FOLDER[type])}>
             <Icon name="folder" size={13} /> {t('mods.openFolder')}
           </button>
           {updates.length > 1 && (

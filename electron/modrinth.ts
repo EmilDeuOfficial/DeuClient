@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
 import type {
-  ContentType, InstalledContent, InstallResult, Instance, ModrinthCategory, ModrinthProject,
+  AddFilesResult, ContentType, InstalledContent, InstallResult, Instance, ModrinthCategory, ModrinthProject,
   ModrinthSearchParams, ModrinthSearchResult, ModrinthVersion, ProgressEvent,
 } from '../shared/types';
 import { DEUCORE_FILE, managedModsFor, removeManaged } from './game/deucore';
@@ -20,7 +20,7 @@ import { readJson, writeJson } from './util/store';
 const API = 'https://api.modrinth.com/v2';
 export const FABRIC_API_ID = 'P7dR8mSH';
 
-const FOLDERS: Record<ContentType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
+const FOLDERS: Record<ContentType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks', datapack: 'datapacks' };
 const q = (v: unknown) => encodeURIComponent(JSON.stringify(v));
 
 /* ---------------- Metadaten-Index pro Instanz ---------------- */
@@ -75,6 +75,7 @@ export function projectVersions(id: string, loaders?: string[], gameVersions?: s
 function loadersFor(inst: Instance, type: ContentType): string[] | undefined {
   if (type === 'mod') return [inst.loader === 'fabric' ? 'fabric' : 'minecraft'];
   if (type === 'resourcepack') return ['minecraft'];
+  if (type === 'datapack') return ['datapack'];
   return undefined; // Shader: iris/optifine/canvas … - kein Filter
 }
 
@@ -130,7 +131,8 @@ export async function install(
 
     // Ältere Version desselben Projekts entfernen
     for (const [fname, entry] of Object.entries(idx)) {
-      if (entry.projectId === pid && fname !== file.filename) {
+      // ein Projekt kann es als Mod und als Datapack geben - nur denselben Typ ersetzen
+      if (entry.projectId === pid && entry.type === contentType && fname !== file.filename) {
         fs.rmSync(path.join(folder, fname), { force: true });
         fs.rmSync(path.join(folder, `${fname}.disabled`), { force: true });
         delete idx[fname];
@@ -149,12 +151,12 @@ export async function install(
     installedProjects.add(pid);
     result.installed.push(proj.title);
 
-    // Benötigte Dependencies (nur Mods)
+    // Benötigte Dependencies (Mods; bei Datapacks andere Datapacks)
     for (const dep of version.dependencies) {
       if (dep.dependency_type !== 'required') continue;
       let depProject = dep.project_id ?? undefined;
       if (!depProject && dep.version_id) depProject = (await fetchJson<ModrinthVersion>(`${API}/version/${dep.version_id}`)).project_id;
-      if (depProject) await installOne(depProject, undefined, 'mod', true);
+      if (depProject) await installOne(depProject, undefined, contentType === 'datapack' ? 'datapack' : 'mod', true);
     }
   };
 
@@ -355,6 +357,97 @@ export function ensureEssentials(instanceId: string, onProgress?: (e: ProgressEv
     .then(() => installEssentials(instanceId, onProgress));
   essentialQueue.set(instanceId, run);
   return run;
+}
+
+/* ---------------- Eigene Dateien (Drag and Drop) ---------------- */
+
+/** Mod-Id aus der fabric.mod.json; null = keine Fabric-Mod */
+function fabricModId(jar: string): string | null {
+  try {
+    const entry = new AdmZip(jar).getEntry('fabric.mod.json');
+    return entry ? ((JSON.parse(entry.getData().toString('utf8')) as { id?: string }).id ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Art einer zip-Datei an ihrem Inhalt erkennen; `prefer` entscheidet bei kombinierten Packs */
+function packType(zipFile: string, prefer?: ContentType): ContentType | null {
+  const names = new AdmZip(zipFile).getEntries().map((e) => e.entryName);
+  const has = (re: RegExp) => names.some((n) => re.test(n));
+  if (has(/^pack\.mcmeta$/)) {
+    const data = has(/^data\//);
+    if (data && has(/^assets\//)) return prefer === 'datapack' ? 'datapack' : 'resourcepack';
+    return data ? 'datapack' : 'resourcepack';
+  }
+  return has(/^([^/]+\/)?shaders\//) ? 'shader' : null;
+}
+
+/** Selbst gewählte .jar- und .zip-Dateien in das Modpack kopieren */
+export function addFiles(instanceId: string, files: string[], prefer?: ContentType): AddFilesResult {
+  const dir = instanceDir(instanceId);
+  const managed = new Set([DEUCORE_FILE, ...managedModsFor(getInstance(instanceId)).map((m) => m.file)]);
+  const idx = loadIndex(instanceId);
+  const result: AddFilesResult = { added: [], replaced: [], failed: [] };
+
+  for (const source of files) {
+    const name = path.basename(source);
+    const fail = (reason: AddFilesResult['failed'][number]['reason']) => result.failed.push({ name, reason });
+    try {
+      let type: ContentType;
+      let modId: string | null = null;
+      if (/\.jar$/i.test(name)) {
+        if (managed.has(name)) {
+          fail('managed');
+          continue;
+        }
+        modId = fabricModId(source);
+        if (!modId) {
+          fail('fabric');
+          continue;
+        }
+        type = 'mod';
+      } else if (/\.zip$/i.test(name)) {
+        const detected = packType(source, prefer);
+        if (!detected) {
+          fail('pack');
+          continue;
+        }
+        type = detected;
+      } else {
+        fail('type');
+        continue;
+      }
+
+      const folder = path.join(dir, FOLDERS[type]);
+      fs.mkdirSync(folder, { recursive: true });
+      const dest = path.join(folder, name);
+
+      // dieselbe Mod in anderer Version: alte Datei deaktivieren, sonst startet Fabric nicht
+      const twins = modId
+        ? fs.readdirSync(folder).filter((f) => /\.jar$/i.test(f) && f !== name && fabricModId(path.join(folder, f)) === modId)
+        : [];
+      if (modId === 'deucore' || twins.some((f) => managed.has(f))) {
+        fail('managed');
+        continue;
+      }
+
+      if (path.resolve(source) !== path.resolve(dest)) {
+        fs.copyFileSync(source, dest);
+        fs.rmSync(`${dest}.disabled`, { force: true });
+        delete idx[name];
+      }
+      for (const twin of twins) {
+        fs.renameSync(path.join(folder, twin), path.join(folder, `${twin}.disabled`));
+        result.replaced.push(twin);
+      }
+      result.added.push({ name, type });
+    } catch {
+      fail('error');
+    }
+  }
+  saveIndex(instanceId, idx);
+  return result;
 }
 
 /* ---------------- .mrpack-Import ---------------- */

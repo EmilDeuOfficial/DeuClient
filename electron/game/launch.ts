@@ -22,6 +22,7 @@ import { friendlyMessage } from '../util/errors';
 import { readJson } from '../util/store';
 import { applyToInstance as applyCosmetics } from '../capes';
 import { applyDefaults } from '../setup';
+import { syncDatapacks } from './datapacks';
 import { syncDeuCore } from './deucore';
 import { addPlayTime, getInstance, instanceDir, prepareOptions, updateInstance } from './instances';
 import { downloadTemurin, findJavaFor } from './java';
@@ -249,6 +250,11 @@ export async function launchGame(opts: LaunchOptions, hooks: LaunchHooks): Promi
   p('prepare', 'Bereite Instanz vor', 0.95);
   prepareOptions(inst);
   hooks.log([`[DeuClient] ${await syncDeuCore(inst)}`]);
+  try {
+    syncDatapacks(inst.id);
+  } catch (e) {
+    hooks.log([`[DeuClient] Datapacks: ${(e as Error).message}`]);
+  }
   applyCosmetics(inst);
   applyDefaults(inst);
 

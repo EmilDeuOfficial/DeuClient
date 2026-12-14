@@ -3,7 +3,7 @@
  * Jede Funktion entspricht einem IPC-Kanal im Main-Prozess (electron/main.ts).
  */
 import type {
-  AccountsState, ContentType, EventMap, GameState, InstalledContent, InstallResult, Instance, JavaInstall,
+  AccountsState, AddFilesResult, ContentType, EventMap, GameState, InstalledContent, InstallResult, Instance, JavaInstall,
   LaunchOptions, McVersion, ModrinthCategory, ModrinthProject, ModrinthSearchParams, ModrinthSearchResult,
   ModrinthVersion, NewInstanceInput, Settings, UpdateStatus, SystemInfo, WorldInfo, WorldSettings, ScreenshotInfo, InstanceStats, ServerConfig, ServerRuntime, NewServerInput, ServerAddresses, CustomCape, EquippedCosmetics,
 } from '../shared/types';
@@ -11,6 +11,7 @@ import type {
 declare global {
   interface Window {
     deu: {
+      pathForFile: (file: File) => string;
       invoke: (channel: string, ...args: unknown[]) => Promise<any>;
       on: (channel: string, cb: (payload: any) => void) => () => void;
     };
@@ -24,6 +25,10 @@ export function onEvent<K extends keyof EventMap>(channel: K, cb: (payload: Even
 }
 
 export const api = {
+  content: {
+    addFiles: (instId: string, files: File[], prefer?: ContentType) =>
+      inv<AddFilesResult>('content:addFiles', instId, files.map((f) => window.deu.pathForFile(f)), prefer),
+  },
   window: {
     minimize: () => inv<void>('window:minimize'),
     maximize: () => inv<void>('window:maximize'),
