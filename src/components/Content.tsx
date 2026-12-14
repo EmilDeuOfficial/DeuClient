@@ -492,7 +492,7 @@ function Installed({ inst, type, version, onChanged }: { inst: Instance; type: C
       const res = await api.modrinth.checkUpdates(inst.id, type);
       setItems(res);
       const n = res.filter((r) => r.update).length;
-      toast(n ? `${n} Update(s)` : '✓ Alles aktuell', n ? 'info' : 'success');
+      toast(n ? t('mods.updatesFound').replace('{n}', String(n)) : t('mods.upToDate'), n ? 'info' : 'success');
     } catch (e) {
       toast((e as Error).message, 'error');
     } finally {

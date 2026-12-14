@@ -194,6 +194,8 @@ const EN: Record<string, string> = {
   'SHA256 stimmt nicht': 'SHA256 does not match',
   'Beschädigte NBT-Datei': 'Damaged NBT file',
   'Keine NBT-Datei': 'Not an NBT file',
+  'Kein Bild': 'Not an image',
+  'Bild zu gross': 'Image too large',
   // ---- Fortschritt beim Start und bei Downloads
   'Prüfe Microsoft-Account': 'Checking Microsoft account',
   'Lade Libraries': 'Loading libraries',
