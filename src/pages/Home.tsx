@@ -172,6 +172,7 @@ export function Home() {
         <div className="mt-auto pt-4">
           <h2 className="mb-2 px-1 text-xs font-semibold text-ink-200/50">{t('home.more')}</h2>
           <div className="card divide-y divide-white/[0.06] overflow-hidden border-accent-400/25">
+            <ProfileRow featured icon="coffee" title="Ko-fi" text={t('home.kofi')} url="https://ko-fi.com/emildeu" />
             <ProfileRow icon="code" title="GitHub" text={t('home.github')} url="https://github.com/EmilDeuOfficial" />
             <ProfileRow icon="package" title="Modrinth" text={t('home.modrinth')} url="https://modrinth.com/user/Emil_Deu" />
           </div>
@@ -194,17 +195,20 @@ function Stat({ value, label, onClick }: { value: string; label: string; onClick
   );
 }
 
-function ProfileRow({ icon, title, text, url }: { icon: IconName; title: string; text: string; url: string }) {
+/** featured: hinterlegt und mit gefülltem Symbol (Ko-fi) */
+function ProfileRow({ icon, title, text, url, featured = false }: { icon: IconName; title: string; text: string; url: string; featured?: boolean }) {
   return (
     <button
       onClick={() => void api.app.openExternal(url)}
       title={url}
-      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent-400/[0.08]"
+      className={`group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors ${featured ? 'bg-accent-400/15 hover:bg-accent-400/25' : 'hover:bg-accent-400/[0.08]'}`}
     >
-      <Icon name={icon} size={18} className="shrink-0 text-accent-300" />
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${featured ? 'bg-accent-400 text-ink-950' : 'text-accent-300'}`}>
+        <Icon name={icon} size={18} />
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{title}</span>
-        <span className="block truncate text-xs text-ink-100/55">{text}</span>
+        <span className={`block text-sm font-semibold ${featured ? 'text-accent-200' : ''}`}>{title}</span>
+        <span className={`block truncate text-xs ${featured ? 'text-ink-100/80' : 'text-ink-100/55'}`}>{text}</span>
       </span>
       <Icon name="external" size={14} className="shrink-0 text-ink-200/35 transition-colors group-hover:text-accent-300" />
     </button>
