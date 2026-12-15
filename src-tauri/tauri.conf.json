@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DeuClient",
+  "version": "1.5.0",
+  "identifier": "eu.deuclient.app",
+  "build": {
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../dist",
+    "beforeDevCommand": "npm run dev:web",
+    "beforeBuildCommand": "npm run build:renderer"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "DeuClient",
+        "width": 1240,
+        "height": 780,
+        "minWidth": 900,
+        "minHeight": 580,
+        "decorations": false,
+        "center": true,
+        "backgroundColor": "#0b0b0c",
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../resources/default-profile": "default-profile",
+      "../resources/mods": "mods"
+    },
+    "windows": {
+      "nsis": {
+        "template": "nsis/installer.nsi",
+        "installerHooks": "nsis/theme.nsh",
+        "installerIcon": "../build/icon.ico",
+        "headerImage": "../build/installerHeader.bmp",
+        "sidebarImage": "../build/installerSidebar.bmp",
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "English"
+        ]
+      }
+    }
+  }
+}

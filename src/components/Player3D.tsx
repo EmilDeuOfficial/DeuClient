@@ -4,6 +4,7 @@
  * wingRenderer.ts per WebGL als transparentes Canvas mit derselben Kamera darueber gezeichnet.
  * Ziehen mit der Maus dreht den Spieler. Nur Anzeige - nichts wird angelegt.
  */
+import { api } from '../api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WingRenderer, fitWingZoom, loadWingAssets, wingExtent, type WingAssets, type WingLayout } from './wingRenderer';
 
@@ -11,7 +12,7 @@ const S = 5; // Pixel pro Skin-Pixel
 const TEX = 8; // Aufloesung der Flaechen-Bilder pro Skin-Pixel
 
 /** Kamera der CSS-Szene: perspective des Containers, Lage der Szenenmitte (top) und Neigung nach vorn */
-const SCENE = { perspective: 800, originY: 0.52, tiltX: -8 };
+const SCENE = { perspective: 800, originY: 0.52, tiltX: 0 };
 /** Cape in Skin-Pixeln: Groesse w x h x t, Mittelpunkt z (negativ = hinten), Neigung um die Oberkante (pivotY) */
 const CAPE = { w: 10, h: 16, t: 1, z: -2.9, tilt: -7, pivotY: -8 };
 
@@ -46,13 +47,31 @@ const FACES: Face[] = ['top', 'bottom', 'right', 'front', 'left', 'back'];
 /** Welt der Fluegel im WebGL-Canvas: dieselben Masse wie die CSS-Szene (Koerperteile verdecken die Fluegel nur im Tiefenpuffer) */
 const WING_LAYOUT: WingLayout = { unit: S, ...SCENE, parts: PARTS, cape: CAPE };
 
+/** Fremde Bilder (Skin von textures.minecraft.net) kommen ueber das Backend als data:-URL, sonst "verschmutzt" das Canvas */
+const remoteImages = new Map<string, Promise<string>>();
+
 function loadImage(src?: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     if (!src) return resolve(null);
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
+    const show = (url: string) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    };
+    if (/^https:\/\//i.test(src)) {
+      let p = remoteImages.get(src);
+      if (!p) {
+        p = api.app.imageData(src);
+        remoteImages.set(src, p);
+      }
+      p.then(show, () => {
+        remoteImages.delete(src);
+        resolve(null);
+      });
+    } else {
+      show(src);
+    }
   });
 }
 
@@ -276,10 +295,17 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
     let off = false;
     void loadImage(skinUrl).then((img) => {
       if (off) return;
-      const skin = makeSkin(img);
-      const next: Record<string, string> = {};
-      for (const p of PARTS) for (const f of FACES) next[`${p.id}.${f}`] = faceUrl(skin, p, f);
-      setFaces(next);
+      const build = (source: HTMLImageElement | null) => {
+        const skin = makeSkin(source);
+        const next: Record<string, string> = {};
+        for (const p of PARTS) for (const f of FACES) next[`${p.id}.${f}`] = faceUrl(skin, p, f);
+        return next;
+      };
+      try {
+        setFaces(build(img));
+      } catch {
+        setFaces(build(null)); // Skin nicht lesbar: Platzhalter statt leerer Anzeige
+      }
     });
     return () => { off = true; };
   }, [skinUrl]);
@@ -305,7 +331,7 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
         onPointerUp={() => { endDrag(); }}
         onPointerCancel={() => { endDrag(); }}
       >
-        {shadow && <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: feet + 9, width: 210, height: 30 }} />}
+        {shadow && <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: feet - 6, width: 200, height: 26 }} />}
         <div style={{ position: 'absolute', left: '50%', top: `${originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>
           {PARTS.map((p) => (
             <div key={p.id} style={{ position: 'absolute', left: p.x * S, top: p.y * S, width: 0, height: 0, transformStyle: 'preserve-3d' }}>

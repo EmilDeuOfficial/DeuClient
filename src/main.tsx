@@ -1,6 +1,8 @@
 /** Einstiegspunkt der Oberfläche: "#console" öffnet das Konsolenfenster, sonst den Launcher. */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './bridge';
+import './press';
 import App from './App';
 import ConsoleApp from './ConsoleApp';
 import './index.css';

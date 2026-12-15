@@ -49,6 +49,7 @@ const paths = {
   bolt: 'M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',
   coffee: 'M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 3v2M10.5 3v2M14 3v2',
+  music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -58,15 +58,15 @@ export function ConfirmHost() {
 
   if (!cur) return null;
   return createPortal(
-    <div className="fixed inset-0 top-10 z-[80] flex items-center justify-center bg-ink-950/70 p-6" onMouseDown={() => close(false)}>
-      <div className="animate-fade-up card w-full max-w-[420px] border-accent-400/20 p-6" role="alertdialog" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 top-9 z-[80] flex items-center justify-center bg-black/60 p-6" onMouseDown={() => close(false)}>
+      <div className="animate-fade-up w-full max-w-[420px] rounded-2xl border border-white/[0.07] bg-ink-850 p-6 shadow-card" role="alertdialog" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-4">
-          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cur.danger ? 'bg-red-500/15 text-red-300' : 'bg-accent-400/15 text-accent-300'}`}>
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cur.danger ? 'bg-red-500/15 text-red-300' : 'bg-white/[0.07] text-accent-400'}`}>
             <Icon name={cur.danger ? 'trash' : 'sparkle'} size={18} />
           </span>
           <div className="min-w-0">
-            {cur.title && <div className="font-display text-base font-bold text-white">{cur.title}</div>}
-            <div className={`whitespace-pre-line break-words text-sm leading-relaxed text-ink-200/80 ${cur.title ? 'mt-1.5' : 'pt-2'}`}>{cur.message}</div>
+            {cur.title && <div className="font-display text-base font-semibold text-white">{cur.title}</div>}
+            <div className={`whitespace-pre-line break-words text-sm leading-relaxed text-ink-200 ${cur.title ? 'mt-1.5' : 'pt-2'}`}>{cur.message}</div>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">

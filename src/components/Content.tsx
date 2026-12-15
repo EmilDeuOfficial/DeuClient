@@ -43,11 +43,11 @@ export function ContentManager({ inst, type }: { inst: Instance; type: ContentTy
       {type === 'mod' && inst.loader === 'vanilla' && (
         <div className="rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-sm text-amber-100">{t('mods.vanillaHint')}</div>
       )}
-      {type === 'shader' && hasIris === false && <div className="rounded-xl border border-ink-300/30 bg-ink-400/10 px-4 py-2.5 text-sm text-ink-100">{t('mods.shaderHint')}</div>}
-      {type === 'datapack' && <div className="rounded-xl border border-ink-300/30 bg-ink-400/10 px-4 py-2.5 text-sm text-ink-100">{t('mods.datapackHint')}</div>}
+      {type === 'shader' && hasIris === false && <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-sm text-ink-100">{t('mods.shaderHint')}</div>}
+      {type === 'datapack' && <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-sm text-ink-100">{t('mods.datapackHint')}</div>}
 
       <div className="flex items-center justify-between">
-        <div className="text-sm text-ink-200/70">
+        <div className="text-sm text-ink-200/90">
           {adding ? `${label} ${t('mods.for')} ${inst.name} (${inst.mcVersion}) ${t('pack.addHint')}` : ''}
         </div>
         <button className={adding ? 'btn-ghost' : 'btn-accent'} onClick={() => setAdding((a) => !a)}>
@@ -64,7 +64,7 @@ export function ContentManager({ inst, type }: { inst: Instance; type: ContentTy
   );
 }
 
-const TYPES: { type: ContentType; key: 'mods.mods' | 'mods.resourcepacks' | 'mods.shaders' | 'mods.datapacks' }[] = [
+export const TYPES: { type: ContentType; key: 'mods.mods' | 'mods.resourcepacks' | 'mods.shaders' | 'mods.datapacks' }[] = [
   { type: 'mod', key: 'mods.mods' },
   { type: 'resourcepack', key: 'mods.resourcepacks' },
   { type: 'shader', key: 'mods.shaders' },
@@ -74,14 +74,14 @@ const TYPES: { type: ContentType; key: 'mods.mods' | 'mods.resourcepacks' | 'mod
 const FOLDER: Record<ContentType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks', datapack: 'datapacks' };
 
 /** Iris an Modrinth-ID oder Name erkennen - nur aktiviert lädt es Shader */
-function isIris(mod: InstalledContent): boolean {
+export function isIris(mod: InstalledContent): boolean {
   const name = /^iris($|[-_+.]|\s*shaders)/i;
   return mod.enabled && (mod.projectId === 'YL57xq9U' || name.test(mod.title) || name.test(mod.fileName));
 }
 
 /* ====================== Entdecken ====================== */
 
-function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; type: ContentType; installedIds: Set<string>; onInstalled: () => void }) {
+export function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; type: ContentType; installedIds: Set<string>; onInstalled: () => void }) {
   const { t, toast } = useApp();
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -186,7 +186,7 @@ function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; t
               ]}
             />
           )}
-          <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-ink-100/80">
+          <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-ink-100">
             <Toggle checked={onlyCompatible} onChange={setOnlyCompatible} /> {inst?.mcVersion}
           </label>
         </div>
@@ -221,10 +221,10 @@ function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; t
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
                   <div className="truncate font-bold">{h.title}</div>
-                  <div className="truncate text-[11px] text-ink-200/50">by {h.author}</div>
+                  <div className="truncate text-[11px] text-ink-200/70">by {h.author}</div>
                 </div>
-                <div className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink-100/65">{h.description}</div>
-                <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-200/60">
+                <div className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink-100/85">{h.description}</div>
+                <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-200/80">
                   <span className="flex items-center gap-1"><Icon name="download" size={12} /> {formatNumber(h.downloads)}</span>
                   <span className="flex items-center gap-1"><Icon name="heart" size={12} /> {formatNumber(h.follows)}</span>
                   <button
@@ -245,7 +245,7 @@ function Discover({ inst, type, installedIds, onInstalled }: { inst: Instance; t
         })}
       </div>
 
-      {!loading && !hits.length && !error && <div className="py-16 text-center text-ink-200/50">{t('mods.noResults')}</div>}
+      {!loading && !hits.length && !error && <div className="py-16 text-center text-ink-200/70">{t('mods.noResults')}</div>}
       {loading && (
         <div className="flex justify-center py-8">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-400/20 border-t-accent-400" />
@@ -307,12 +307,12 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
             <div className="relative flex items-start gap-5">
               <ModIcon url={project.icon_url} className="h-24 w-24 rounded-2xl" iconSize={34} />
               <div className="min-w-0 flex-1">
-                <h3 className="font-display text-2xl font-black text-accent-gradient">{project.title}</h3>
-                <p className="mt-1 text-sm text-ink-100/75">{project.description}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-200/70">
+                <h3 className="font-display text-2xl font-bold text-white">{project.title}</h3>
+                <p className="mt-1 text-sm text-ink-100/95">{project.description}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-200/90">
                   <span className="badge bg-white/10"><Icon name="download" size={11} className="mr-1" />{formatNumber(project.downloads)}</span>
                   <span className="badge bg-white/10"><Icon name="heart" size={11} className="mr-1" />{formatNumber(project.followers)}</span>
-                  {project.categories.map((c) => <span key={c} className="badge bg-ink-400/20 text-ink-100">{c}</span>)}
+                  {project.categories.map((c) => <span key={c} className="badge bg-white/[0.07] text-ink-100">{c}</span>)}
                 </div>
               </div>
               <div className="flex shrink-0 flex-col gap-2">
@@ -329,7 +329,7 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
           </div>
           <div className="flex gap-1 border-b border-white/[0.07] px-6">
             {(['desc', ...(project.gallery?.length ? ['gallery' as const] : []), 'versions'] as const).map((k) => (
-              <button key={k} onClick={() => setTab(k)} className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === k ? 'border-accent-400 text-accent-200' : 'border-transparent text-ink-200/60 hover:text-white'}`}>
+              <button key={k} onClick={() => setTab(k)} className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === k ? 'border-accent-400 text-accent-200' : 'border-transparent text-ink-200/80 hover:text-white'}`}>
                 {k === 'desc' ? t('mods.description') : k === 'gallery' ? `${t('mods.gallery')} (${project.gallery.length})` : `${t('mods.versions')} (${versions.length})`}
               </button>
             ))}
@@ -339,12 +339,12 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
           ) : tab === 'gallery' ? (
             <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3">
               {project.gallery.map((g, i) => (
-                <button key={g.url} className="group overflow-hidden rounded-xl border border-white/[0.08] bg-ink-850 text-left transition hover:border-accent-400/40" onClick={() => setShown(i)}>
+                <button key={g.url} className="group overflow-hidden rounded-xl border border-white/[0.08] bg-ink-850 text-left transition hover:border-white/20" onClick={() => setShown(i)}>
                   <img src={g.url} alt={g.title ?? ''} referrerPolicy="no-referrer" onError={retryImage as never} className="aspect-video w-full object-cover transition group-hover:brightness-110" />
                   {(g.title || g.description) && (
                     <div className="p-3">
                       {g.title && <div className="truncate text-sm font-semibold text-ink-50">{g.title}</div>}
-                      {g.description && <div className="mt-0.5 line-clamp-2 text-[11px] text-ink-200/60">{g.description}</div>}
+                      {g.description && <div className="mt-0.5 line-clamp-2 text-[11px] text-ink-200/80">{g.description}</div>}
                     </div>
                   )}
                 </button>
@@ -352,13 +352,13 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
             </div>
           ) : (
             <div className="divide-y divide-white/[0.05] p-3">
-              {!versions.length && <div className="p-6 text-center text-sm text-ink-200/50">{t('mods.noResults')}</div>}
+              {!versions.length && <div className="p-6 text-center text-sm text-ink-200/70">{t('mods.noResults')}</div>}
               {versions.slice(0, 50).map((v) => (
                 <div key={v.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-white/[0.03]">
-                  <span className={`badge ${v.version_type === 'release' ? 'bg-emerald-400/15 text-emerald-200' : v.version_type === 'beta' ? 'bg-amber-300/15 text-amber-200' : 'bg-red-400/15 text-red-200'}`}>{v.version_type}</span>
+                  <span className={`badge ${v.version_type === 'release' ? 'bg-white/[0.07] text-accent-300' : v.version_type === 'beta' ? 'bg-amber-300/15 text-amber-200' : 'bg-red-400/15 text-red-200'}`}>{v.version_type}</span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold">{v.name}</div>
-                    <div className="truncate text-[11px] text-ink-200/50">{v.loaders.join(', ')} · {v.game_versions.slice(-4).join(', ')} · {new Date(v.date_published).toLocaleDateString()}</div>
+                    <div className="truncate text-[11px] text-ink-200/70">{v.loaders.join(', ')} · {v.game_versions.slice(-4).join(', ')} · {new Date(v.date_published).toLocaleDateString()}</div>
                   </div>
                   <button className="btn-ghost !px-3 !py-1.5 text-xs" disabled={installing === project.id} onClick={() => onInstall(project.id, project.title, v.id)}>
                     <Icon name="download" size={12} /> {t('mods.install')}
@@ -417,8 +417,8 @@ function Lightbox({ items, index, onClose, onMove }: { items: ModrinthProject['g
       <img src={item.raw_url ?? item.url} alt={item.title ?? ''} referrerPolicy="no-referrer" onError={retryImage as never} className="max-h-[80vh] max-w-full rounded-lg object-contain" onMouseDown={(e) => e.stopPropagation()} />
       <div className="mt-3 text-center" onMouseDown={(e) => e.stopPropagation()}>
         {item.title && <div className="font-semibold text-ink-50">{item.title}</div>}
-        {item.description && <div className="mt-0.5 max-w-2xl text-xs text-ink-200/70">{item.description}</div>}
-        <div className="mt-2 flex items-center justify-center gap-3 text-xs text-ink-200/60">
+        {item.description && <div className="mt-0.5 max-w-2xl text-xs text-ink-200/90">{item.description}</div>}
+        <div className="mt-2 flex items-center justify-center gap-3 text-xs text-ink-200/80">
           {items.length > 1 && <button className="btn-ghost !px-3 !py-1.5" onClick={() => onMove(-1)}><span className="inline-block rotate-180"><Icon name="chevronRight" size={14} /></span></button>}
           <span>{index + 1} / {items.length}</span>
           {items.length > 1 && <button className="btn-ghost !px-3 !py-1.5" onClick={() => onMove(1)}><Icon name="chevronRight" size={14} /></button>}
@@ -530,7 +530,7 @@ function Installed({ inst, type, version, onChanged }: { inst: Instance; type: C
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-        <div className="text-sm font-semibold text-ink-100/80">{items.length} {t(TYPES.find((x) => x.type === type)!.key)}</div>
+        <div className="text-sm font-semibold text-ink-100">{items.length} {t(TYPES.find((x) => x.type === type)!.key)}</div>
         <div className="flex gap-2">
           <button className="btn-ghost !py-1.5 text-xs" onClick={() => inst && api.instances.openFolder(inst.id, FOLDER[type])}>
             <Icon name="folder" size={13} /> {t('mods.openFolder')}
@@ -545,7 +545,7 @@ function Installed({ inst, type, version, onChanged }: { inst: Instance; type: C
           </button>
         </div>
       </div>
-      {!items.length && <div className="py-14 text-center text-sm text-ink-200/50">{t('mods.empty')}</div>}
+      {!items.length && <div className="py-14 text-center text-sm text-ink-200/70">{t('mods.empty')}</div>}
       <div className="divide-y divide-white/[0.05]">
         {items.map((it) => (
           <div key={it.fileName} className={`flex items-center gap-4 px-5 py-3 transition hover:bg-white/[0.02] ${!it.enabled ? 'opacity-50' : ''}`}>
@@ -557,11 +557,11 @@ function Installed({ inst, type, version, onChanged }: { inst: Instance; type: C
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="truncate font-semibold">{it.title}</span>
-                {it.managed && <span className="badge bg-accent-400/20 text-accent-200">{t('mods.managed')}</span>}
-                {it.bundled && <span className="badge bg-ink-300/25 text-ink-100">{t('mods.module')}</span>}
-                {it.update && <span className="badge bg-emerald-400/20 text-emerald-200">→ {it.update.versionNumber}</span>}
+                {it.managed && <span className="badge bg-white/[0.08] text-ink-100">{t('mods.managed')}</span>}
+                {it.bundled && <span className="badge bg-white/[0.07] text-ink-100">{t('mods.module')}</span>}
+                {it.update && <span className="badge bg-white/[0.07] text-accent-300">→ {it.update.versionNumber}</span>}
               </div>
-              <div className="truncate font-mono text-[11px] text-ink-200/45">
+              <div className="truncate font-mono text-[11px] text-ink-200/65">
                 {it.description ? `${it.description.slice(0, 90)} · ` : ''}{it.versionNumber ? `${it.versionNumber} · ` : ''}{it.fileName} · {(it.size / 1024 / 1024).toFixed(2)} MB
               </div>
             </div>

@@ -13,7 +13,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 
 ### Launcher
 
-- Microsoft login with several accounts; tokens are encrypted with Windows DPAPI (Electron `safeStorage`). There is no offline login
+- Microsoft login with several accounts; tokens are encrypted with Windows DPAPI. There is no offline login
 - Modpacks with their own game folder, memory, icon and Minecraft version: mods, resource packs, shaders, datapacks, worlds, screenshots and settings per modpack
 - Drag your own `.jar` and `.zip` files into a modpack (or onto its card): mods, resource packs, shaders and datapacks are sorted by their content
 - Datapacks of a modpack apply to every world; with DeuCore also to newly created ones
@@ -148,22 +148,27 @@ powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
 
 The installer is written to `release\DeuClient-Setup.exe`.
 
-Launcher only (uses the DeuCore jars already in `resources/mods/` for `npm run start` and `npm run dev`):
+Launcher only (uses the DeuCore jars already in `resources/mods/`):
 
 ```powershell
 npm install
 ```
 
 ```powershell
-npm run start
+npm run dev
 ```
+
+The launcher runs on a Rust backend with Tauri 2 (`src-tauri/`). The interface in `src/` talks to it through `src/bridge.ts`, which maps every call to one Rust command (`ipc`) that dispatches by channel name. Data lives in `%APPDATA%\.deuclient`. Accounts are stored in `accounts-rust.json`; launchers older than v1.5 (Electron) used a different token format, so everybody signs in once after updating.
+
+You need the Rust toolchain (stable, MSVC target) and the Visual Studio Build Tools.
 
 | Command | Result |
 | --- | --- |
-| `npm run dev` | Vite dev server with hot reload for the interface |
-| `npm run start` | Builds and starts the launcher |
-| `npm run typecheck` | TypeScript check for interface and main process |
-| `npm run build` | Icons, embedded mods, launcher and installer (all mod versions must be built first) |
+| `npm run dev` | Vite dev server plus the Tauri window |
+| `npm run dev:web` | Only the Vite dev server (interface in a browser, no backend) |
+| `npm run typecheck` | TypeScript check for the interface |
+| `npx tauri build --debug --no-bundle` | Debug build with the interface embedded (`src-tauri/target/debug/deuclient.exe`) |
+| `npm run build` | Icons, embedded mods, release build and installer (`release/DeuClient-Setup.exe`; all mod versions must be built first) |
 | `npm run release` | Publishes the built installer as a GitHub release |
 
 More in the wiki: [Building](https://github.com/EmilDeuOfficial/DeuClient/wiki/Building), [Development](https://github.com/EmilDeuOfficial/DeuClient/wiki/Development), [Releases](https://github.com/EmilDeuOfficial/DeuClient/wiki/Releases-and-Updates).
@@ -171,7 +176,7 @@ More in the wiki: [Building](https://github.com/EmilDeuOfficial/DeuClient/wiki/B
 ## Project layout
 
 ```text
-electron/    Launcher main process (login, game start, modpacks, Modrinth, servers, worlds)
+src-tauri/   Launcher backend in Rust (Tauri): login, game start, modpacks, Modrinth, servers, worlds, updater, installer theme
 src/         Launcher interface (React, Tailwind)
 shared/      Types shared by both
 mod/         DeuCore: one source (mc26) for Minecraft 1.21 to 26.4
@@ -179,7 +184,6 @@ resources/   Files shipped with the launcher (DeuCore jars, default settings)
 server/      Online service for cosmetics (Cloudflare Worker)
 tools/       Build and asset scripts (icons, fonts, capes, wings)
 img/         Logo and icon sources
-installer/   NSIS installer theme
 public/      Static files of the interface
 ```
 

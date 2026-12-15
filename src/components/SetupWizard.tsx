@@ -117,14 +117,14 @@ export function SetupWizard() {
 
   if (!settings) return null;
   return (
-    <div className="fixed inset-0 top-10 z-[70] flex items-center justify-center bg-ink-950 p-6">
-      <div className="animate-fade-up card flex max-h-full w-full max-w-3xl flex-col overflow-hidden border-accent-400/20 bg-ink-900">
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
+    <div className="fixed inset-0 top-9 z-[70] flex items-center justify-center bg-ink-950 p-6">
+      <div className="animate-fade-up flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-4">
           <div>
-            <div className="font-display text-lg font-bold text-accent-gradient">Willkommen beim DeuClient</div>
-            <div className="mt-0.5 text-xs text-ink-200/60">Wir stellen das Spiel passend zu dir und deinem PC ein.</div>
+            <div className="font-display text-lg font-semibold text-white">Willkommen beim DeuClient</div>
+            <div className="mt-0.5 text-xs text-ink-200/80">Wir stellen das Spiel passend zu dir und deinem PC ein.</div>
           </div>
-          <button className="text-xs font-semibold text-ink-200/60 hover:text-white" onClick={skip}>
+          <button className="text-xs font-medium text-ink-200/80 transition-colors hover:text-white" onClick={skip}>
             Überspringen
           </button>
         </div>
@@ -132,8 +132,8 @@ export function SetupWizard() {
         <div className="flex items-center gap-2 px-6 pt-4">
           {STEPS.map((s, i) => (
             <div key={s} className="flex flex-1 items-center gap-2">
-              <span className={`h-1.5 flex-1 rounded-full transition ${i <= step ? 'bg-accent-400' : 'bg-white/10'}`} />
-              <span className={`text-[10px] font-bold uppercase tracking-[0.2em] ${i === step ? 'text-accent-400' : 'text-ink-200/40'}`}>{s}</span>
+              <span className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= step ? 'bg-accent-400' : 'bg-white/10'}`} />
+              <span className={`text-xs font-medium ${i === step ? 'text-ink-100' : 'text-ink-200/60'}`}>{s}</span>
             </div>
           ))}
         </div>
@@ -147,11 +147,11 @@ export function SetupWizard() {
                   <button
                     key={g.id}
                     onClick={() => choose(g.id)}
-                    className={`rounded-xl border px-4 py-4 text-left transition ${goal === g.id ? 'border-accent-400/70 bg-accent-400/10' : 'border-white/10 hover:border-white/25'}`}
+                    className={`rounded-xl px-4 py-4 text-left transition-colors duration-200 ${goal === g.id ? 'bg-white/[0.08] ring-1 ring-inset ring-white/25' : 'bg-white/[0.03] hover:bg-white/[0.06]'}`}
                   >
-                    <Icon name={g.icon} size={22} className={goal === g.id ? 'text-accent-400' : 'text-ink-200/70'} />
-                    <div className="mt-2 font-bold">{g.title}</div>
-                    <div className="mt-1 text-xs leading-relaxed text-ink-200/60">{g.text}</div>
+                    <Icon name={g.icon} size={22} className={goal === g.id ? 'text-accent-400' : 'text-ink-200/90'} />
+                    <div className="mt-2 font-semibold">{g.title}</div>
+                    <div className="mt-1 text-xs leading-relaxed text-ink-200/80">{g.text}</div>
                   </button>
                 ))}
               </div>
@@ -160,16 +160,16 @@ export function SetupWizard() {
 
           {step === 1 && (
             <div className="space-y-5">
-              <div className="rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3 text-sm">
+              <div className="rounded-xl bg-white/[0.03] px-4 py-3 text-sm">
                 <div className="font-semibold text-ink-100">Dein PC</div>
-                <div className="mt-1 text-xs text-ink-200/60">
+                <div className="mt-1 text-xs text-ink-200/80">
                   {`${(totalMb / 1024).toFixed(0)} GB Arbeitsspeicher${sys ? `, ${sys.cpuCores} Prozessorkerne` : ''}`}
                 </div>
               </div>
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label className="label !mb-0">Arbeitsspeicher für Minecraft</label>
-                  <span className="text-sm font-bold text-accent-400">{(ramMb / 1024).toFixed(1)} GB</span>
+                  <span className="text-sm font-semibold text-accent-400">{(ramMb / 1024).toFixed(1)} GB</span>
                 </div>
                 <input
                   type="range"
@@ -181,20 +181,20 @@ export function SetupWizard() {
                   style={{ ['--fill' as string]: `${ramPct}%` }}
                   onChange={(e) => setRamMb(+e.target.value)}
                 />
-                <div className="mt-1.5 text-[11px] text-ink-200/50">{`Empfohlen für dich: ${(recommendedRam(totalMb, goal) / 1024).toFixed(1)} GB. Mehr ist nicht immer besser.`}</div>
+                <div className="mt-1.5 text-[11px] text-ink-200/70">{`Empfohlen für dich: ${(recommendedRam(totalMb, goal) / 1024).toFixed(1)} GB. Mehr ist nicht immer besser.`}</div>
               </div>
-              <div className="rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
+              <div className="rounded-xl bg-white/[0.03] px-4 py-3">
                 <div className="text-sm font-semibold text-ink-100">{`Java-Einstellungen: ${JVM_NAMES[jvmKey]}`}</div>
-                <div className="mt-1 text-xs text-ink-200/60">
+                <div className="mt-1 text-xs text-ink-200/80">
                   {jvmKey === 'lowmem' && 'Dein PC hat wenig Speicher, deshalb nutzen wir ein sparsames Profil.'}
                   {jvmKey === 'performance' && 'Ein Profil, das Ruckler durch Speicherbereinigung klein hält.'}
                   {jvmKey === 'default' && 'Das bewährte Standardprofil.'}
                 </div>
               </div>
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-3">
+              <label className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-3">
                 <div>
                   <div className="text-sm font-semibold text-ink-100">Spiel mit hoher Priorität starten</div>
-                  <div className="text-xs text-ink-200/60">Windows gibt Minecraft mehr Rechenzeit. Hilft bei Hintergrundprogrammen.</div>
+                  <div className="text-xs text-ink-200/80">Windows gibt Minecraft mehr Rechenzeit. Hilft bei Hintergrundprogrammen.</div>
                 </div>
                 <Toggle checked={priority} onChange={setPriority} />
               </label>
@@ -205,10 +205,10 @@ export function SetupWizard() {
             <div className="space-y-2">
               <div className="mb-1 text-sm font-semibold text-ink-100">Welche Funktionen willst du?</div>
               {FEATURES.map((f) => (
-                <label key={f.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-ink-950/40 px-4 py-2.5">
+                <label key={f.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-2.5">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-ink-100">{f.title}</div>
-                    <div className="text-xs text-ink-200/60">{f.text}</div>
+                    <div className="text-xs text-ink-200/80">{f.text}</div>
                   </div>
                   <Toggle checked={!!picked[f.id]} onChange={(v) => setPicked((p) => ({ ...p, [f.id]: v }))} />
                 </label>
@@ -219,19 +219,19 @@ export function SetupWizard() {
           {step === 3 && (
             <div className="space-y-3">
               <div className="text-sm font-semibold text-ink-100">Das stellen wir für dich ein:</div>
-              <ul className="space-y-1.5 text-sm text-ink-100/90">
+              <ul className="space-y-1.5 text-sm text-ink-100">
                 <li>{`Ziel: ${GOALS.find((g) => g.id === goal)?.title}`}</li>
                 <li>{`Arbeitsspeicher: ${(ramMb / 1024).toFixed(1)} GB`}</li>
                 <li>{`Java-Einstellungen: ${JVM_NAMES[jvmKey]}`}</li>
                 <li>{`Hohe Priorität: ${priority ? 'ja' : 'nein'}`}</li>
                 <li>{`Funktionen an: ${chosen.length ? chosen.map((f) => f.title).join(' · ') : 'keine'}`}</li>
               </ul>
-              <div className="text-xs text-ink-200/60">Alles lässt sich später in den Einstellungen und im Mod-Menü im Spiel (Rechts-Shift) ändern.</div>
+              <div className="text-xs text-ink-200/80">Alles lässt sich später in den Einstellungen und im Mod-Menü im Spiel (Rechts-Shift) ändern.</div>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/[0.07] px-6 py-4">
+        <div className="flex items-center justify-between border-t border-white/[0.06] px-6 py-4">
           <button className="btn-ghost" disabled={step === 0 || saving} onClick={() => setStep(step - 1)}>
             Zurück
           </button>

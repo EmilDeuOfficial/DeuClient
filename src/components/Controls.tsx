@@ -141,7 +141,7 @@ export function Select<T extends string>({
         onKeyDown={onKey}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={renderTrigger ? className : `input flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${open ? '!border-accent-400/60 ring-2 ring-accent-400/20' : ''} ${className}`}
+        className={renderTrigger ? className : `input flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${open ? '!border-white/30' : ''} ${className}`}
       >
         {renderTrigger ? (
           renderTrigger({ open, selected })
@@ -149,9 +149,9 @@ export function Select<T extends string>({
           <>
             <span className="flex min-w-0 items-center gap-2.5">
               {selected?.icon}
-              <span className="min-w-0 truncate">{selected?.label ?? <span className="text-ink-200/40">{placeholder ?? '-'}</span>}</span>
+              <span className="min-w-0 truncate">{selected?.label ?? <span className="text-ink-200/60">{placeholder ?? '-'}</span>}</span>
             </span>
-            <Icon name="chevronDown" size={15} strokeWidth={2.5} className={`shrink-0 text-accent-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+            <Icon name="chevronDown" size={15} strokeWidth={2.5} className={`shrink-0 text-ink-200/70 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
           </>
         )}
       </button>
@@ -161,7 +161,7 @@ export function Select<T extends string>({
           <div
             ref={list}
             role="listbox"
-            className="animate-fade-up origin-top fixed z-[80] flex flex-col gap-1.5 overflow-y-auto rounded-xl border border-accent-400/25 bg-ink-850/95 p-2 shadow-card"
+            className="animate-fade-up origin-top fixed z-[80] flex flex-col gap-0.5 overflow-y-auto rounded-xl border border-white/[0.08] bg-ink-800 p-1.5 shadow-card"
             style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
           >
             {options.map((o, i) => {
@@ -177,15 +177,15 @@ export function Select<T extends string>({
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(o)}
                   className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors disabled:opacity-40 ${
-                    isSel ? 'bg-accent-400/15 text-accent-200' : i === active ? 'bg-white/[0.06] text-white' : 'text-ink-100/90'
+                    isSel ? 'bg-white/[0.08] text-white' : i === active ? 'bg-white/[0.05] text-white' : 'text-ink-100'
                   }`}
                 >
                   {o.icon}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{o.label}</span>
-                    {o.sub && <span className="block truncate text-[11px] text-ink-200/55">{o.sub}</span>}
+                    {o.sub && <span className="block truncate text-[11px] text-ink-200/75">{o.sub}</span>}
                   </span>
-                  {isSel && <Icon name="check" size={14} strokeWidth={3} className="shrink-0 text-accent-300" />}
+                  {isSel && <Icon name="check" size={14} strokeWidth={3} className="shrink-0 text-accent-400" />}
                 </button>
               );
             })}
@@ -205,7 +205,7 @@ export function Checkbox({ checked, onChange, disabled, className = '' }: { chec
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition duration-200 disabled:opacity-40 ${
-        checked ? 'border-accent-400 bg-accent-500 text-ink-950' : 'border-white/20 bg-ink-950/60 hover:border-accent-400/60'
+        checked ? 'border-accent-400 bg-accent-400 text-ink-950' : 'border-white/20 bg-ink-900 hover:border-white/40'
       } ${className}`}
     >
       {checked && <Icon name="check" size={13} strokeWidth={3.5} />}
@@ -265,10 +265,10 @@ export function NumberInput({
         }}
       />
       <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 flex-col">
-        <button type="button" tabIndex={-1} disabled={disabled || value >= max} onClick={() => bump(1)} className="flex h-4 w-6 items-center justify-center rounded text-accent-400 transition hover:bg-accent-400/15 disabled:opacity-30">
+        <button type="button" tabIndex={-1} disabled={disabled || value >= max} onClick={() => bump(1)} className="flex h-4 w-6 items-center justify-center rounded text-ink-200/80 transition hover:bg-white/10 hover:text-white disabled:opacity-30">
           <Icon name="chevronDown" size={12} strokeWidth={3} className="rotate-180" />
         </button>
-        <button type="button" tabIndex={-1} disabled={disabled || value <= min} onClick={() => bump(-1)} className="flex h-4 w-6 items-center justify-center rounded text-accent-400 transition hover:bg-accent-400/15 disabled:opacity-30">
+        <button type="button" tabIndex={-1} disabled={disabled || value <= min} onClick={() => bump(-1)} className="flex h-4 w-6 items-center justify-center rounded text-ink-200/80 transition hover:bg-white/10 hover:text-white disabled:opacity-30">
           <Icon name="chevronDown" size={12} strokeWidth={3} />
         </button>
       </div>
@@ -366,7 +366,7 @@ export function ColorInput({ value, onChange, className = '', compact }: { value
         ref={btn}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={compact ? `h-8 w-8 shrink-0 rounded-lg border border-white/20 transition hover:border-accent-400/60 ${open ? 'ring-2 ring-accent-400/30' : ''} ${className}` : `input flex cursor-pointer items-center gap-3 text-left ${open ? '!border-accent-400/60 ring-2 ring-accent-400/20' : ''} ${className}`}
+        className={compact ? `h-8 w-8 shrink-0 rounded-lg border border-white/20 transition hover:border-white/40 ${open ? 'border-white/50' : ''} ${className}` : `input flex cursor-pointer items-center gap-3 text-left ${open ? '!border-white/30' : ''} ${className}`}
         style={compact ? { background: value } : undefined}
         aria-label="Farbe waehlen"
       >
@@ -374,7 +374,7 @@ export function ColorInput({ value, onChange, className = '', compact }: { value
           <>
             <span className="h-5 w-5 shrink-0 rounded-md border border-white/20" style={{ background: value }} />
             <span className="flex-1 font-mono text-xs uppercase">{value}</span>
-            <Icon name="chevronDown" size={15} strokeWidth={2.5} className={`shrink-0 text-accent-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+            <Icon name="chevronDown" size={15} strokeWidth={2.5} className={`shrink-0 text-ink-200/70 transition-transform ${open ? 'rotate-180' : ''}`} />
           </>
         )}
       </button>
@@ -383,7 +383,7 @@ export function ColorInput({ value, onChange, className = '', compact }: { value
         createPortal(
           <div
             ref={pop}
-            className="animate-fade-up origin-top fixed z-[80] space-y-3 rounded-xl border border-accent-400/25 bg-ink-850/95 p-3 shadow-card"
+            className="animate-fade-up origin-top fixed z-[80] space-y-3 rounded-xl border border-white/[0.08] bg-ink-800 p-3 shadow-card"
             style={{ left: pos.left, width: 248, top: pos.top, bottom: pos.bottom }}
           >
             <div

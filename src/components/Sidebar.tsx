@@ -1,7 +1,8 @@
-/** Schmale Navigationsleiste mit Icons (Name als Tooltip), unten Spielstatus, Update und Version. */
+/** Seitenleiste: Logo, Navigation mit Beschriftung, unten Spielstatus, Update, Einstellungen und Konto. */
 import { useApp, type Page } from '../store';
 import { api } from '../api';
 import { APP_VERSION, shortVersion } from '../version';
+import { AccountMenu } from './AccountMenu';
 import { Icon, type IconName } from './Icons';
 
 const ITEMS: { page: Page; icon: IconName; key: 'nav.home' | 'nav.modpacks' | 'nav.servers' | 'nav.shop' | 'nav.extras' | 'nav.settings' }[] = [
@@ -12,30 +13,18 @@ const ITEMS: { page: Page; icon: IconName; key: 'nav.home' | 'nav.modpacks' | 'n
   { page: 'extras', icon: 'bolt', key: 'nav.extras' },
 ];
 
-/** Kleine Beschriftung rechts neben dem Icon, erscheint beim Darueberfahren */
-function Tip({ children }: { children: string }) {
-  return (
-    <span className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-ink-900 px-2.5 py-1.5 text-xs font-semibold text-ink-100 opacity-0 shadow-card transition-opacity duration-150 group-hover:opacity-100">
-      {children}
-    </span>
-  );
-}
-
-function RailButton({ icon, label, active, onClick }: { icon: IconName; label: string; active: boolean; onClick: () => void }) {
+function NavButton({ icon, label, active, onClick, trailing }: { icon: IconName; label: string; active?: boolean; onClick: () => void; trailing?: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
-      aria-label={label}
-      className={`group relative flex h-11 w-11 items-center justify-center rounded-2xl border transition duration-200 ${
-        active
-          ? 'border-accent-400/25 bg-accent-400/[0.12] text-accent-300'
-          : 'border-transparent text-ink-100/55 hover:bg-white/[0.06] hover:text-white'
+      data-active={active ? 'true' : 'false'}
+      className={`nav-btn group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+        active ? 'text-white' : 'text-ink-200/80 hover:text-ink-100'
       }`}
     >
-      {/* Markierung am linken Rand */}
-      <span className={`absolute -left-[14px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-accent-400 transition-all duration-200 ${active ? 'opacity-100' : 'scale-y-0 opacity-0'}`} />
-      <Icon name={icon} size={20} />
-      <Tip>{label}</Tip>
+      <Icon name={icon} size={18} className={`nav-icon shrink-0 ${active ? 'text-accent-400' : 'text-ink-200/70 group-hover:text-accent-300'}`} />
+      <span className="nav-label min-w-0 flex-1 truncate text-left">{label}</span>
+      {trailing}
     </button>
   );
 }
@@ -43,47 +32,44 @@ function RailButton({ icon, label, active, onClick }: { icon: IconName; label: s
 export function Sidebar() {
   const { page, setPage, t, game, update } = useApp();
   return (
-    <nav className="flex w-[76px] shrink-0 flex-col items-center border-r border-white/[0.06] bg-ink-950/50 pb-4 pt-5">
-      <ul className="flex flex-col items-center gap-2">
-        {ITEMS.map((item) => (
-          <li key={item.page}>
-            <RailButton icon={item.icon} label={t(item.key)} active={page === item.page} onClick={() => setPage(item.page)} />
+    <nav className="flex w-[228px] shrink-0 flex-col px-3 pb-3 pt-3">
+      <ul className="flex flex-col gap-1.5">
+        {ITEMS.map((item, idx) => (
+          <li key={item.page} className="slide-in" style={{ ['--i' as string]: idx + 1 }}>
+            <NavButton icon={item.icon} label={t(item.key)} active={page === item.page} onClick={() => setPage(item.page)} />
           </li>
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-col items-center gap-2">
+      <div className="slide-in mt-auto flex flex-col gap-0.5" style={{ ['--i' as string]: 7 }}>
         {game.running && (
-          <button
+          <NavButton
+            icon="terminal"
+            label={t('launch.console')}
             onClick={() => api.console.open()}
-            aria-label={t('launch.console')}
-            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-200 transition hover:bg-emerald-500/20"
-          >
-            <Icon name="terminal" size={19} />
-            <span className="absolute right-2 top-2 flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            <Tip>{`Minecraft läuft · ${t('launch.console')}`}</Tip>
-          </button>
+            trailing={<span className="h-2 w-2 shrink-0 rounded-full bg-accent-400" title="Minecraft läuft" />}
+          />
         )}
         {update.state === 'downloading' && (
-          <div className="flex h-11 w-11 flex-col items-center justify-center rounded-2xl border border-white/10 text-[10px] font-bold text-ink-100/80" title={t('update.downloading')}>
-            {update.percent ?? 0}%
+          <div className="flex h-10 items-center gap-3 px-3 text-sm text-ink-200/80">
+            <Icon name="download" size={18} className="shrink-0 text-ink-200/70" />
+            <span className="flex-1">{t('update.downloading')}</span>
+            <span className="font-mono text-xs">{update.percent ?? 0}%</span>
           </div>
         )}
         {update.state === 'ready' && (
           <button
             onClick={() => void api.update.install()}
-            aria-label={t('update.install')}
-            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-400 text-ink-950 transition hover:bg-accent-300"
+            className="mb-1 flex h-10 w-full items-center gap-3 rounded-lg bg-accent-400 px-3 text-sm font-semibold text-ink-950 transition-colors hover:bg-accent-300"
           >
-            <Icon name="download" size={19} />
-            <Tip>{`${t('update.install')} ${shortVersion(update.version ?? '')}`}</Tip>
+            <Icon name="download" size={18} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">{`${t('update.install')} ${shortVersion(update.version ?? '')}`}</span>
           </button>
         )}
-        <RailButton icon="settings" label={t('nav.settings')} active={page === 'settings'} onClick={() => setPage('settings')} />
-        <div className="pt-1 text-[9px] font-semibold tracking-wider text-ink-200/35">v{APP_VERSION}</div>
+        <NavButton icon="settings" label={t('nav.settings')} active={page === 'settings'} onClick={() => setPage('settings')} />
+        <div className="my-2 h-px bg-white/[0.06]" />
+        <AccountMenu />
+        <div className="px-3 pt-2 text-[11px] text-ink-200/50">v{APP_VERSION}</div>
       </div>
     </nav>
   );

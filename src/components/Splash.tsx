@@ -4,10 +4,10 @@
  * Initialisierungsschritte aus (Update laden, Online-Prüfung, Accounts auffrischen, Standard-Instanz anlegen).
  */
 import { useEffect, useRef, useState } from 'react';
-import emblem from '../assets/emblem.png';
+import { Emblem } from './Emblem';
 import { api } from '../api';
 import { translate, type TKey } from '../i18n';
-import { shortVersion } from '../version';
+import { APP_VERSION, shortVersion } from '../version';
 import type { Language, UpdateStatus } from '../../shared/types';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -17,7 +17,9 @@ const CHECK_MS = 8000;
 /** ohne Fortschritt beim Laden geht es nach dieser Zeit ohne Update weiter */
 const STALL_MS = 30_000;
 
-export function Splash({ onDone }: { onDone: () => void }) {
+export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: () => void }) {
+  const leavingRef = useRef(onLeaving);
+  leavingRef.current = onLeaving;
   const [lang, setLang] = useState<Language>('de');
   const [status, setStatus] = useState<TKey>('splash.start');
   const [progress, setProgress] = useState(0.04);
@@ -75,7 +77,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
       setProgress(1);
       await wait(450);
       setLeaving(true);
-      await wait(550);
+      leavingRef.current?.();
+      await wait(650);
       if (!cancelled) onDone();
     })();
     return () => {
@@ -89,41 +92,63 @@ export function Splash({ onDone }: { onDone: () => void }) {
     ? `${translate(lang, installing ? 'splash.installing' : 'splash.downloading')} v${shortVersion(update.version ?? '')}`
     : translate(lang, status);
 
+  // Fortschrittsring um das Zeichen
+  const R = 58;
+  const C = 2 * Math.PI * R;
+
   return (
-    <div
-      className={`drag fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink-950 transition-opacity duration-300 ${
-        leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
-    >
-      <img src={emblem} alt="DeuClient" className="relative mb-8 h-28 w-28" draggable={false} />
-
-      <h1 className="relative font-display text-4xl font-black tracking-[0.18em] text-accent-gradient">DEUCLIENT</h1>
-
-      {/* Fortschritt */}
-      <div className="relative mt-12 w-[380px]">
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+    <div className={`drag fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-ink-950 ${leaving ? 'splash-out' : ''}`}>
+      {/* Zeichen + Name: die einzige Ebene im Fluss, damit sie genau in der Fenstermitte steht; Lichtschein sitzt mittig darauf */}
+      <div className="relative flex flex-col items-center">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] max-h-[90vh] max-w-[90vw] -translate-x-1/2 -translate-y-1/2">
           <div
-            className="h-full rounded-full bg-accent-500 transition-[width] duration-300"
-            style={{ width: `${shown * 100}%` }}
+            className="h-full w-full"
+            style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.16), transparent)', animation: 'glowIn 1.6s var(--ease-out) both' }}
           />
         </div>
-        <div className="mt-3 flex items-center justify-between text-xs">
-          <span key={update?.state ?? status} className="animate-fade-up font-semibold text-ink-100/80">
-            {label}
-          </span>
-          <span className="font-mono text-accent-300/80">{Math.round(shown * 100)}%</span>
+        <div className="relative h-[132px] w-[132px]">
+          <svg viewBox="0 0 132 132" className="absolute inset-0 -rotate-90" style={{ animation: 'popIn 0.8s var(--ease-spring) both' }}>
+            <circle cx="66" cy="66" r={R} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="3" />
+            <circle
+              cx="66" cy="66" r={R} fill="none" stroke="rgb(var(--c-accent-400))" strokeWidth="3" strokeLinecap="round"
+              strokeDasharray={C} strokeDashoffset={C * (1 - Math.max(0.02, shown))}
+              style={{ transition: 'stroke-dashoffset 0.6s var(--ease-out)' }}
+            />
+          </svg>
+          <Emblem
+            size={76}
+            className="splash-emblem absolute inset-0 m-auto"
+            style={{ animation: 'popIn 0.9s var(--ease-spring) 0.15s both' }}
+          />
         </div>
-        {offline && <div className="mt-2 text-center text-[11px] text-amber-300/80">{translate(lang, 'splash.offline')}</div>}
-        {/* fester Platz, damit nichts springt, wenn der Knopf erscheint */}
-        <div className="mt-4 flex h-5 justify-center text-[11px]">
-          {installing && <span className="text-ink-100/50">{translate(lang, 'splash.restart')}</span>}
-          {update?.state === 'downloading' && (
-            <button className="no-drag text-ink-100/50 transition-colors hover:text-accent-300" onClick={() => (skipped.current = true)}>
-              {translate(lang, 'splash.background')}
-            </button>
-          )}
+
+        <h1 className="relative mt-9 flex font-display text-[34px] font-bold tracking-tight text-white" aria-label="DeuClient">
+          {'DeuClient'.split('').map((ch, i) => (
+            <span key={i} className="blur-in inline-block" style={{ ['--i' as string]: i, ['--base' as string]: '450ms' }}>
+              {ch}
+            </span>
+          ))}
+        </h1>
+
+        {/* Status unter dem Namen, außerhalb des Flusses */}
+        <div className="absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center pt-5">
+          <div className="relative flex h-5 items-center gap-3 whitespace-nowrap text-xs" style={{ animation: 'riseIn 0.7s var(--ease-out) 1s both' }}>
+            <span key={update?.state ?? status} className="animate-fade-up text-ink-200/85">{label}</span>
+            <span className="font-mono tabular-nums text-ink-200/60">{Math.round(shown * 100)}%</span>
+          </div>
+          {offline && <div className="relative mt-2 text-[11px] text-amber-300/80">{translate(lang, 'splash.offline')}</div>}
+          <div className="relative mt-3 flex h-5 justify-center whitespace-nowrap text-[11px]">
+            {installing && <span className="text-ink-100/70">{translate(lang, 'splash.restart')}</span>}
+            {update?.state === 'downloading' && (
+              <button className="no-drag text-ink-100/70 transition-colors hover:text-ink-100" onClick={() => (skipped.current = true)}>
+                {translate(lang, 'splash.background')}
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      <div className="absolute bottom-7 text-[11px] text-ink-200/45" style={{ animation: 'riseIn 0.8s var(--ease-out) 1.2s both' }}>v{APP_VERSION}</div>
     </div>
   );
 }

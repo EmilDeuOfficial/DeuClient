@@ -12,8 +12,8 @@ function lineClass(line: string): string {
   if (line.startsWith('[DeuClient]')) return 'text-accent-300';
   if (/\b(ERROR|FATAL|Exception|SEVERE)\b/.test(line) || /^\s+at /.test(line)) return 'text-red-300';
   if (/\bWARN(ING)?\b/.test(line)) return 'text-amber-200';
-  if (/\bDEBUG\b/.test(line)) return 'text-ink-200/50';
-  return 'text-ink-100/85';
+  if (/\bDEBUG\b/.test(line)) return 'text-ink-200/70';
+  return 'text-ink-100';
 }
 
 export default function ConsoleApp() {
@@ -82,7 +82,7 @@ export default function ConsoleApp() {
         )}
       </div>
       <div className="min-h-0 flex-1 select-text overflow-auto px-4 py-3 font-mono text-[12px] leading-[1.55]">
-        {!shown.length && <div className="text-ink-200/40">{t('console.empty')}</div>}
+        {!shown.length && <div className="text-ink-200/60">{t('console.empty')}</div>}
         {shown.map((l, i) => (
           <div key={i} className={`whitespace-pre-wrap break-all ${lineClass(l)}`}>{l.startsWith('[DeuClient]') ? translateLine(l, lang) : l}</div>
         ))}

@@ -130,19 +130,19 @@ export function Shop() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-2xl font-bold">Shop</h2>
-          <p className="mt-1 max-w-2xl text-sm text-ink-200/60">
+          <h2 className="font-display text-3xl font-bold tracking-tight">Shop</h2>
+          <p className="mt-1 max-w-2xl text-sm text-ink-200/80">
             Probiere die DeuClient-Capes und -Flügel an deinem eigenen Skin aus. Die Mythos-Kollektion ist kostenlos, anlegen kannst du sie im Spiel unter Kosmetik. Gestalte außerdem dein eigenes Cape oder lade ein Bild hoch.
           </p>
         </div>
       </div>
 
-      <div className="flex w-fit items-center gap-1 rounded-2xl border border-white/10 bg-ink-950/60 p-1">
+      <div className="flex w-fit items-center gap-1 rounded-xl bg-white/[0.05] p-1">
         {([['catalog', 'Capes & Flügel', 'sparkle'], ['editor', 'Cape-Editor', 'edit'], ['mine', `Meine Capes (${mine.length})`, 'image']] as const).map(([id, label, icon]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${tab === id ? 'bg-accent-500 text-ink-950' : 'text-ink-100/70 hover:text-white'}`}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${tab === id ? 'bg-accent-400 text-ink-950' : 'text-ink-100/90 hover:text-white'}`}
           >
             <Icon name={icon} size={18} className="shrink-0" />
             {label}
@@ -228,7 +228,7 @@ function WingPair({ id, size = 56 }: { id: string; size?: number }) {
 
 function Tile({ active, children, title, action, onAction, disabled, note = 'Kostenlos', activeLabel = 'Angelegt' }: { active: boolean; children: React.ReactNode; title: string; action: string; onAction: () => void; disabled?: boolean; note?: string; activeLabel?: string }) {
   return (
-    <div className={`card flex flex-col items-center gap-3 p-4 transition-colors hover:border-accent-400/30 ${active ? 'border-accent-400/60 shadow-accent' : ''}`}>
+    <div className={`card flex flex-col items-center gap-3 p-4 transition-colors hover:border-white/20 ${active ? 'border-accent-400/60 shadow-none' : ''}`}>
       <div className="flex h-28 items-center justify-center">{children}</div>
       <div className="text-center">
         <div className="font-bold">{title}</div>
@@ -267,7 +267,7 @@ function Catalog() {
             <button className="btn-ghost !py-1.5 text-xs" onClick={() => setTrying({ cape: '', wings: '' })}><Icon name="x" size={12} /> Zurücksetzen</button>
           )}
         </div>
-        <Player3D skinUrl={skinUrl} cape={trying.cape} wings={trying.wings} />
+        <Player3D skinUrl={skinUrl} cape={trying.cape} wings={trying.wings} startAngle={0} />
       </aside>
       <div className="space-y-4">
         {COLLECTIONS.map((c) => {
@@ -275,19 +275,19 @@ function Catalog() {
           return (
             <section key={c.id} className="space-y-4">
               <button
-                className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-left transition-colors hover:border-accent-400/30"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-left transition-colors hover:border-white/20"
                 aria-expanded={open}
                 onClick={() => toggle(c.id)}
               >
-                <Icon name="chevronDown" size={18} className={`shrink-0 text-ink-200/60 transition-transform ${open ? '' : '-rotate-90'}`} />
-                <h3 className="font-display text-xl font-black text-accent-gradient">{c.name}</h3>
-                <span className="ml-auto text-xs font-semibold text-ink-200/50">{c.capes.length + c.wings.length}</span>
+                <Icon name="chevronDown" size={18} className={`shrink-0 text-ink-200/80 transition-transform ${open ? '' : '-rotate-90'}`} />
+                <h3 className="font-display text-xl font-bold text-white">{c.name}</h3>
+                <span className="ml-auto text-xs font-semibold text-ink-200/70">{c.capes.length + c.wings.length}</span>
               </button>
               {open && (
                 <>
                   <div>
                     <h4 className="mb-3 font-display text-lg font-bold">Capes</h4>
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+                    <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
                       {c.capes.map(([id, name]) => (
                         <Tile key={id} active={trying.cape === id} title={name} action="Testen" activeLabel="Aktiv" onAction={() => setTrying({ ...trying, cape: id })}>
                           <CapeFront src={`./cosmetics/cape/${id}.png`} size={96} />
@@ -490,7 +490,7 @@ function CapeEditor({ seed, onSaved }: { seed: EditorSeed | null; onSaved: (c: C
               <button key={c} onClick={() => setColor(c)} className={`h-6 w-6 rounded-md border-2 ${color === c ? 'border-white' : 'border-transparent'}`} style={{ background: c }} />
             ))}
           </div>
-          <label className="mt-2 flex items-center gap-2 text-xs text-ink-200/70">
+          <label className="mt-2 flex items-center gap-2 text-xs text-ink-200/90">
             <ColorInput compact value={color} onChange={setColor} /> Eigene Farbe
           </label>
         </div>
@@ -542,7 +542,7 @@ function CapeEditor({ seed, onSaved }: { seed: EditorSeed | null; onSaved: (c: C
             />
           ))}
         </div>
-        <div className="mt-3 text-xs text-ink-200/55">
+        <div className="mt-3 text-xs text-ink-200/75">
           {part === 'cape' ? `Vorderseite des Capes (${cols} × ${rows} Pixel) - Klicken und ziehen zum Malen` : `Elytra-Flügel (${cols} × ${rows} Pixel) - Klicken und ziehen zum Malen`}
         </div>
         {part === 'elytra' && elytraGrid && (
@@ -559,7 +559,7 @@ function CapeEditor({ seed, onSaved }: { seed: EditorSeed | null; onSaved: (c: C
           <CapeFront src={preview} size={160} crisp />
           <div className="text-center">
             <img src={preview} alt="" style={{ width: 128, height: 64, imageRendering: 'pixelated' }} className="rounded border border-white/10" />
-            <div className="mt-1 text-[10px] text-ink-200/50">{`Textur ${64 * res}×${32 * res} (inkl. Elytra)`}</div>
+            <div className="mt-1 text-[10px] text-ink-200/70">{`Textur ${64 * res}×${32 * res} (inkl. Elytra)`}</div>
           </div>
         </div>
         <div>
@@ -567,7 +567,7 @@ function CapeEditor({ seed, onSaved }: { seed: EditorSeed | null; onSaved: (c: C
           <input className="input" maxLength={32} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <button className="btn-accent" onClick={save}><Icon name="check" size={15} /> Cape speichern</button>
-        <p className="text-[11px] leading-relaxed text-ink-200/50">
+        <p className="text-[11px] leading-relaxed text-ink-200/70">
           Eigene Capes werden in allen Modpacks mit DeuCore angelegt.
         </p>
       </section>
@@ -660,10 +660,10 @@ function MyCapes({ capes, equipped, onEquip, onDelete, onEdit, onUploaded }: {
         }}
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-400/15 text-accent-300"><Icon name="upload" size={20} /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-accent-400"><Icon name="upload" size={20} /></span>
           <div>
             <div className="font-bold">Cape hochladen</div>
-            <div className="text-xs text-ink-200/60">PNG im Cape-Format (64×32 oder HD) wird unverändert übernommen - jedes andere Bild wird in bester Cape-Qualität (HD 1024×512) umgewandelt. Auch per Drag & Drop.</div>
+            <div className="text-xs text-ink-200/80">PNG im Cape-Format (64×32 oder HD) wird unverändert übernommen - jedes andere Bild wird in bester Cape-Qualität (HD 1024×512) umgewandelt. Auch per Drag & Drop.</div>
           </div>
         </div>
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
@@ -671,13 +671,13 @@ function MyCapes({ capes, equipped, onEquip, onDelete, onEdit, onUploaded }: {
       </section>
 
       {!capes.length ? (
-        <div className="card p-10 text-center text-sm text-ink-200/55">Noch keine eigenen Capes - gestalte eins im Cape-Editor oder lade ein Bild hoch.</div>
+        <div className="card p-10 text-center text-sm text-ink-200/75">Noch keine eigenen Capes - gestalte eins im Cape-Editor oder lade ein Bild hoch.</div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
+        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
           {capes.map((c) => {
             const active = equipped.cape === `custom:${c.id}`;
             return (
-              <div key={c.id} className={`card flex flex-col items-center gap-3 p-4 transition-colors hover:border-accent-400/30 ${active ? 'border-accent-400/60 shadow-accent' : ''}`}>
+              <div key={c.id} className={`card flex flex-col items-center gap-3 p-4 transition-colors hover:border-white/20 ${active ? 'border-accent-400/60 shadow-none' : ''}`}>
                 <div className="flex h-28 items-center"><CapeFront src={c.dataUrl} size={96} /></div>
                 <div className="w-full truncate text-center font-bold">{c.name}</div>
                 <div className="flex w-full flex-col gap-2">

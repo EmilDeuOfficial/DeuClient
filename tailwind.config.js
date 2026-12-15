@@ -49,10 +49,10 @@ module.exports = {
       boxShadow: {
         accent: '0 0 0 1px rgb(var(--c-accent-400) / .4)',
         glow: '0 0 0 1px rgba(255,255,255,.08)',
-        card: '0 4px 16px rgba(0,0,0,.35)',
+        card: '0 8px 28px rgba(0,0,0,.45)',
       },
       keyframes: {
-        'fade-up': { from: { opacity: 0, transform: 'translateY(4px) scale(0.98)' }, to: { opacity: 1, transform: 'none' } },
+        'fade-up': { from: { opacity: 0, transform: 'translateY(4px) scale(0.985)' }, to: { opacity: 1, transform: 'none' } },
         'spin-slow': { to: { transform: 'rotate(360deg)' } },
       },
       animation: {

@@ -9,6 +9,7 @@ import { formatNumber, ModIcon } from '../components/Common';
 import { Select } from '../components/Controls';
 import { InstanceIcon } from '../components/InstanceIcon';
 import { Icon, type IconName } from '../components/Icons';
+import { SpotifyPromo } from '../components/MyProjects';
 import { useApp } from '../store';
 import type { TKey } from '../i18n';
 
@@ -78,18 +79,20 @@ export function Extras() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-2xl font-bold">{t('extras.title')}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-ink-200/60">{t('extras.subtitle')}</p>
+          <h2 className="font-display text-3xl font-bold tracking-tight">{t('extras.title')}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-ink-200/80">{t('extras.subtitle')}</p>
         </div>
         {target && (
           <label className="flex shrink-0 items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-200/60">{t('extras.target')}</span>
+            <span className="text-xs font-medium text-ink-200/80">{t('extras.target')}</span>
             <Select className="!w-60" value={target.id} onChange={setTargetId} options={fabricPacks.map((i) => ({ value: i.id, label: i.name, sub: i.mcVersion, icon: <InstanceIcon icon={i.icon} size={26} /> }))} />
           </label>
         )}
       </div>
 
-      {!target && <div className="card p-8 text-center text-ink-200/60">{t('extras.needsFabric')}</div>}
+      <SpotifyPromo />
+
+      {!target && <div className="card p-8 text-center text-ink-200/80">{t('extras.needsFabric')}</div>}
 
       {target && CATEGORIES.map((cat) => {
         const missing = cat.mods.filter((s) => projects[s] && !installed.has(projects[s].id) && available[s] !== false);
@@ -97,19 +100,19 @@ export function Extras() {
           <section key={cat.id} className="card overflow-hidden">
             <div className={`flex items-center justify-between bg-white/[0.02] px-6 py-4`}>
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-black/30 text-accent-200">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-accent-400">
                   <Icon name={cat.icon} size={19} />
                 </span>
                 <div>
                   <div className="font-display text-lg font-bold">{t(cat.title)}</div>
-                  <div className="text-xs text-ink-100/70">{t(cat.desc)}</div>
+                  <div className="text-xs text-ink-100/90">{t(cat.desc)}</div>
                 </div>
               </div>
               <button className="btn-accent" disabled={!missing.length || busy !== null} onClick={() => install(missing)}>
                 <Icon name={missing.length ? 'download' : 'check'} size={15} /> {missing.length ? `${t('extras.installAll')} (${missing.length})` : t('extras.allInstalled')}
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-px bg-white/[0.04] xl:grid-cols-3">
+            <div className="stagger grid grid-cols-2 gap-px bg-white/[0.04] xl:grid-cols-3">
               {cat.mods.map((slug) => {
                 const p = projects[slug];
                 const isInstalled = p ? installed.has(p.id) : false;
@@ -119,13 +122,13 @@ export function Extras() {
                     {p ? <ModIcon url={p.icon_url} className="h-12 w-12 rounded-xl" /> : <div className="h-12 w-12 animate-pulse rounded-xl bg-ink-700" />}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold">{p?.title ?? slug}</div>
-                      <div className="line-clamp-2 text-[11px] text-ink-200/60">{p?.description ?? '…'}</div>
-                      {p && <div className="mt-0.5 text-[10px] text-ink-200/40"><Icon name="download" size={10} className="mr-0.5 inline" />{formatNumber(p.downloads)}</div>}
+                      <div className="line-clamp-2 text-[11px] text-ink-200/80">{p?.description ?? '…'}</div>
+                      {p && <div className="mt-0.5 text-[10px] text-ink-200/60"><Icon name="download" size={10} className="mr-0.5 inline" />{formatNumber(p.downloads)}</div>}
                     </div>
                     {isInstalled ? (
-                      <span className="badge bg-emerald-400/15 text-emerald-200"><Icon name="check" size={11} className="mr-1" />{t('mods.isInstalled')}</span>
+                      <span className="badge bg-white/[0.07] text-accent-300"><Icon name="check" size={11} className="mr-1" />{t('mods.isInstalled')}</span>
                     ) : avail === false ? (
-                      <span className="badge bg-white/5 text-ink-200/50">nicht für {target.mcVersion}</span>
+                      <span className="badge bg-white/5 text-ink-200/70">nicht für {target.mcVersion}</span>
                     ) : (
                       <button className="btn-ghost !px-3 !py-1.5 text-xs" disabled={!p || busy !== null} onClick={() => install([slug])}>
                         <Icon name="download" size={12} className={busy === slug ? 'animate-bounce' : ''} /> {busy === slug ? t('mods.installing') : t('mods.install')}

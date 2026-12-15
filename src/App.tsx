@@ -1,6 +1,5 @@
-/** Hauptlayout: Titelleiste, Seitenleiste, Kopfzeile mit Account, animierte Seiten, Fortschrittsleiste. */
+/** Hauptlayout: Titelleiste, Seitenleiste mit Konto, abgerundete Inhaltsfläche mit animierten Seiten, Fortschrittsleiste. */
 import { useCallback, useEffect, useState } from 'react';
-import { AccountMenu } from './components/AccountMenu';
 import { Background } from './components/Background';
 import { LaunchBar, Toasts } from './components/Common';
 import { ConfirmHost } from './components/Confirm';
@@ -18,35 +17,29 @@ import { AppProvider, useApp } from './store';
 import { setTranslateLanguage } from './autotranslate';
 
 function Shell() {
-  const { page, packId, t, reloadInstances, progress, download, settings } = useApp();
+  const { page, packId, reloadInstances, progress, download, settings } = useApp();
 
   // Texte mit fest im Code stehendem Deutsch (Shop, Server ...) bei Sprache Englisch uebersetzen
   const language = settings?.language ?? 'de';
   useEffect(() => setTranslateLanguage(language), [language]);
   const [booted, setBooted] = useState(false);
+  /** true, sobald der Ladebildschirm abtritt: ab dann laufen die Einlauf-Animationen */
+  const [entered, setEntered] = useState(false);
+  const onSplashLeaving = useCallback(() => setEntered(true), []);
   const onSplashDone = useCallback(() => {
     setBooted(true);
     void reloadInstances(); // Standard-Instanz wurde ggf. gerade angelegt
   }, [reloadInstances]);
 
-  const titles = { home: t('nav.home'), modpacks: t('nav.modpacks'), servers: t('nav.servers'), shop: t('nav.shop'), extras: t('nav.extras'), settings: t('nav.settings') };
-
   return (
-    <div className="flex h-full flex-col">
+    <div className={`flex h-full flex-col ${entered ? '' : 'app-pre'}`}>
       <Background />
       <TitleBar />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
-        <main className="relative flex min-w-0 flex-1 flex-col">
-          <div className="flex h-[68px] shrink-0 items-center px-8">
-            <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-lg font-semibold text-ink-100">{page === 'home' ? titles[page] : ''}</span>
-            </div>
-            <AccountMenu />
-            </div>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto pb-8 pl-8 pr-[22px] pt-2 [scrollbar-gutter:stable]">
+        {/* Inhalt: eine ruhige, abgerundete Fläche neben der Seitenleiste */}
+        <main className="panel-in relative mb-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-ink-900" style={{ ['--base' as string]: '80ms' }}>
+          <div className="min-h-0 flex-1 overflow-y-auto pb-8 pl-9 pr-6 pt-8 [scrollbar-gutter:stable]">
             {/* key = page → Animation bei jedem Seitenwechsel */}
             <div key={`${page}-${packId ?? ''}`} className="page-enter">
               {page === 'home' && <Home />}
@@ -64,7 +57,7 @@ function Shell() {
       <Toasts />
       <ConfirmHost />
       {booted && settings && !settings.setupDone && <SetupWizard />}
-      {!booted && <Splash onDone={onSplashDone} />}
+      {!booted && <Splash onDone={onSplashDone} onLeaving={onSplashLeaving} />}
     </div>
   );
 }
