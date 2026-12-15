@@ -138,16 +138,15 @@ pub async fn check_for_updates() -> Value {
 }
 
 /// Startet den Installer losgeloest vom Launcher (still) und danach den Launcher neu, wenn gewuenscht
+/// Startet den Installer losgeloest vom Launcher, still (wie der alte Updater). Mit `restart` startet der Installer
+/// den Launcher danach selbst (--force-run, siehe NSIS_HOOK_POSTINSTALL in nsis/theme.nsh). Der Installer beendet
+/// den laufenden Launcher, falls er noch offen ist.
 fn run_installer(file: &PathBuf, restart: bool) {
-    let exe = std::env::current_exe().ok();
-    let mut line = format!("\"{}\" /S", file.display());
+    let mut cmd = std::process::Command::new(file);
+    cmd.arg("--updated").arg("/S");
     if restart {
-        if let Some(e) = exe {
-            line.push_str(&format!(" & start \"\" \"{}\"", e.display()));
-        }
+        cmd.arg("--force-run");
     }
-    let mut cmd = std::process::Command::new("cmd");
-    cmd.args(["/C", &line]);
     crate::util::hide(&mut cmd);
     #[cfg(windows)]
     {
