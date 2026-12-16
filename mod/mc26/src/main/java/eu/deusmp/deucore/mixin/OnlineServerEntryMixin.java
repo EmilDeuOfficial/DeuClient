@@ -1,12 +1,16 @@
 package eu.deusmp.deucore.mixin;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import eu.deusmp.deucore.ClientFont;
 import eu.deusmp.deucore.DeuConfig;
 import eu.deusmp.deucore.screen.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /** Serverliste: gruener runder Start-Knopf und Pfeile zum Umsortieren im Stil des DeuClients statt der grauen Grafiken. */
@@ -31,5 +35,12 @@ public abstract class OnlineServerEntryMixin {
         } else {
             Ui.serverMove(g, x, y, w, h, up, path.contains("highlighted"));
         }
+    }
+
+    /** MOTD in der Minecraft-Schrift (siehe ClientFont.motd): die Leerzeichen zum Zentrieren passen nur zu deren Breiten */
+    @Redirect(method = "extractContent", at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
+            target = "Lnet/minecraft/client/multiplayer/ServerData;motd:Lnet/minecraft/network/chat/Component;"))
+    private Component deucore$motd(ServerData data) {
+        return ClientFont.motd(data.motd);
     }
 }

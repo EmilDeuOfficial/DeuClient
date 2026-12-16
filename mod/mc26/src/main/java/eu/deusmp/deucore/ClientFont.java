@@ -2,7 +2,9 @@ package eu.deusmp.deucore;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -31,6 +33,15 @@ public final class ClientFont {
             serverFont = ServerPacks.provides("minecraft", "font/default.json");
         }
         active = ready && !serverFont && DeuConfig.get().clientFont && !(mc.gui.screen() instanceof AbstractSignEditScreen);
+    }
+
+    /**
+     * MOTD eines Servers in der Minecraft-Schrift: Server zentrieren ihre MOTD mit Leerzeichen, die auf die Breiten der
+     * Minecraft-Schrift abgestimmt sind. In der DeuClient-Schrift (andere Zeichenbreiten) rutschen die Zeilen sonst gegeneinander.
+     */
+    public static Component motd(Component motd) {
+        if (motd == null || !active) return motd;
+        return Component.empty().withStyle(Style.EMPTY.withFont(VANILLA)).append(motd);
     }
 
     /** Zeilen eines Schilds: ausdruecklich in der Minecraft-Schrift */

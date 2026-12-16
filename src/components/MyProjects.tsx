@@ -43,7 +43,7 @@ export function SpotifyPromo({ target }: { target?: Instance }) {
   const map = useProjects(['spotifycontrol']);
   const p = map['spotifycontrol'];
 
-  const images = useMemo(() => (p?.gallery ?? []).map((g) => g.url || g.raw_url || '').filter(Boolean), [p]);
+  const images = useMemo(() => (p?.gallery ?? []).map((g) => g.raw_url || g.url || '').filter(Boolean), [p]);
   const [slide, setSlide] = useState(0);
   useEffect(() => {
     if (images.length < 2) return;
