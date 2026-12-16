@@ -90,7 +90,7 @@ export function Extras() {
         )}
       </div>
 
-      <SpotifyPromo />
+      <SpotifyPromo target={target} />
 
       {!target && <div className="card p-8 text-center text-ink-200/80">{t('extras.needsFabric')}</div>}
 

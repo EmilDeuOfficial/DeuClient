@@ -270,9 +270,20 @@ function ModpackDetail({ inst }: { inst: Instance }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button className="btn-accent !px-7 !py-2.5" disabled={launching || game.running} onClick={play}>
-            <Icon name="play" size={16} /> {t('home.play')}
-          </button>
+          {game.running ? (
+            <button
+              className="btn !bg-red-500/90 !px-7 !py-2.5 text-white hover:!bg-red-500"
+              onClick={async () => {
+                if (await confirmDialog(t('home.stopConfirm'), { danger: true })) await api.game.kill();
+              }}
+            >
+              <Icon name="stop" size={15} /> {t('home.stop')}
+            </button>
+          ) : (
+            <button className="btn-accent !px-7 !py-2.5" disabled={launching} onClick={play}>
+              <Icon name="play" size={16} /> {t('home.play')}
+            </button>
+          )}
           <button className="btn-icon !h-10 !w-10" onClick={() => api.instances.openFolder(inst.id)} title={t('inst.folder')}>
             <Icon name="folder" size={16} />
           </button>

@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { confirmDialog } from '../components/Confirm';
 import { Icon, type IconName } from '../components/Icons';
 import { Select } from '../components/Controls';
 import { InstanceIcon } from '../components/InstanceIcon';
@@ -61,6 +62,11 @@ export function Home() {
   const playerH = heroH - 56;
   const playerScale = (playerH / 400) * 1.55;
 
+  /** laufendes Minecraft beenden (nach Rueckfrage, nicht gespeicherter Fortschritt geht verloren) */
+  const stopGame = async () => {
+    if (await confirmDialog(t('home.stopConfirm'), { danger: true })) await api.game.kill();
+  };
+
   const play = () => {
     if (!active) return toast(t('home.loginFirst'), 'error');
     if (!selectedInstance) return;
@@ -110,14 +116,24 @@ export function Home() {
           </p>
 
           <div className="rise mt-7 flex items-stretch gap-2" style={{ ['--i' as string]: 3, ['--base' as string]: '250ms' }}>
-            <button
-              onClick={play}
-              disabled={busy || !selectedInstance}
-              className="btn-shine group flex h-12 min-w-[190px] items-center justify-center gap-2.5 rounded-xl bg-accent-400 px-7 text-ink-950 transition duration-200 hover:bg-accent-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <Icon name="play" size={16} />
-              <span className="font-display text-base font-bold">{game.running ? t('home.playing') : launching ? t('home.launching') : t('home.play')}</span>
-            </button>
+            {game.running ? (
+              <button
+                onClick={stopGame}
+                className="group flex h-12 min-w-[190px] items-center justify-center gap-2.5 rounded-xl bg-red-500/90 px-7 text-white transition duration-200 hover:bg-red-500"
+              >
+                <Icon name="stop" size={15} />
+                <span className="font-display text-base font-bold">{t('home.stop')}</span>
+              </button>
+            ) : (
+              <button
+                onClick={play}
+                disabled={busy || !selectedInstance}
+                className="btn-shine group flex h-12 min-w-[190px] items-center justify-center gap-2.5 rounded-xl bg-accent-400 px-7 text-ink-950 transition duration-200 hover:bg-accent-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Icon name="play" size={16} />
+                <span className="font-display text-base font-bold">{launching ? t('home.launching') : t('home.play')}</span>
+              </button>
+            )}
             <Select
               value={selectedInstance?.id ?? ''}
               listMinWidth={300}
@@ -173,13 +189,12 @@ export function Home() {
                   className={`card card-hover group flex items-center gap-3 p-3 text-left ${sel ? '!border-accent-400/50 bg-accent-400/[0.06]' : ''}`}
                   style={{ ['--i' as string]: idx + 6 }}
                 >
-                  <span className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"><InstanceIcon icon={i.icon} size={44} /></span>
+                  <span className="transition-transform duration-300 ease-out group-hover:scale-105"><InstanceIcon icon={i.icon} size={44} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">{i.name}</span>
                     <span className="block text-[11px] text-ink-200/70">{i.mcVersion} · {i.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</span>
                     <span className="block text-[11px] text-ink-200/55">{i.playTimeMs ? formatPlayTime(i.playTimeMs) : t('home.neverPlayed')}</span>
                   </span>
-                  {sel && <span className="pulse-ring h-2 w-2 shrink-0 rounded-full bg-accent-400" />}
                 </button>
               );
             })}

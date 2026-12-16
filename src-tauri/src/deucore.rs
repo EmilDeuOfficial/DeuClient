@@ -99,8 +99,6 @@ fn sync_blocking(inst: &Inst) -> R<String> {
 
     let stale_core = Regex::new(r"(?i)^(divinecore|deucore).*\.jar$").unwrap();
     let stale_mod = Regex::new(r"(?i)^(DiscordGlass|GlassScout|GlassHUD|SpotifyGlass).*\.jar$").unwrap();
-    let spotify = Regex::new(r"(?i)^SpotifyControl.*\.jar$").unwrap();
-    let has_core = wanted.iter().any(|m| m["core"] == true);
     for e in std::fs::read_dir(&mods_dir)?.flatten() {
         let f = e.file_name().to_string_lossy().to_string();
         let base = f.trim_end_matches(".disabled").to_string();
@@ -108,8 +106,6 @@ fn sync_blocking(inst: &Inst) -> R<String> {
         let stale_managed = previous.contains(&base) && !wanted_files.contains(&base);
         if stale || stale_managed {
             let _ = std::fs::remove_file(e.path());
-        } else if spotify.is_match(&f) && has_core {
-            let _ = std::fs::rename(e.path(), mods_dir.join(format!("{f}.disabled")));
         }
     }
 

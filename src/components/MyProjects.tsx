@@ -2,10 +2,11 @@
  * Eigene Projekte des Entwicklers (Emil_Deu), live von Modrinth geladen:
  * Spotify Control als große Karte (Empfohlen) und die Paper-Plugins als Kartenreihe (Server).
  */
-import { useEffect, useState } from 'react';
-import type { ModrinthProject } from '../../shared/types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Instance, ModrinthProject } from '../../shared/types';
 import { api } from '../api';
 import { formatNumber, ModIcon } from './Common';
+import { useApp } from '../store';
 import { Icon } from './Icons';
 
 const LOADER_LABEL: Record<string, string> = { fabric: 'Fabric', paper: 'Paper', purpur: 'Purpur', spigot: 'Spigot', bukkit: 'Bukkit', neoforge: 'NeoForge' };
@@ -29,80 +30,142 @@ function useProjects(slugs: string[]) {
 
 const open = (url: string) => void api.app.openExternal(url);
 
-/** Kleine animierte Tonleiste: wirkt wie ein laufender Equalizer */
-function Equalizer({ bars = 9 }: { bars?: number }) {
-  return (
-    <div className="flex h-24 items-end gap-1.5" aria-hidden>
-      {Array.from({ length: bars }, (_, i) => (
-        <span
-          key={i}
-          className="eq-bar w-2 rounded-full bg-gradient-to-t from-accent-600 to-accent-300"
-          style={{ ['--i' as string]: i, height: `${46 + ((i * 37) % 54)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /** Eigene Texte: die Oberflaeche uebersetzt sie je nach Sprache, die Modrinth-Beschreibung ist immer Englisch */
 const SPOTIFY_TEXT =
   'Spotify-Overlay für Minecraft: Bibliothek durchsuchen und verwalten, Wiedergabe steuern und Hörpartys veranstalten, bei denen der ganze Server dieselbe Musik über Simple Voice Chat hört.';
 
-/** Große Werbekarte für Spotify Control */
-export function SpotifyPromo() {
+/** So lange bleibt ein Galeriebild stehen */
+const SLIDE_MS = 4500;
+
+/** Große Werbekarte für Spotify Control: die Galeriebilder von Modrinth laufen über die ganze Karte, Installieren ins Ziel-Modpack */
+export function SpotifyPromo({ target }: { target?: Instance }) {
+  const { t, toast } = useApp();
   const map = useProjects(['spotifycontrol']);
   const p = map['spotifycontrol'];
-  const url = 'https://modrinth.com/mod/spotifycontrol';
+
+  const images = useMemo(() => (p?.gallery ?? []).map((g) => g.url || g.raw_url || '').filter(Boolean), [p]);
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (images.length < 2) return;
+    const id = window.setInterval(() => setSlide((i) => (i + 1) % images.length), SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [images.length]);
+
+  const [installed, setInstalled] = useState(false);
+  const [available, setAvailable] = useState<boolean | undefined>();
+  const [busy, setBusy] = useState(false);
+  const refresh = useCallback(async () => {
+    if (!target || !p) return;
+    const items = await api.modrinth.installed(target.id, 'mod').catch(() => []);
+    setInstalled(items.some((i) => i.projectId === p.id));
+  }, [target, p]);
+  useEffect(() => {
+    void refresh();
+    setAvailable(undefined);
+    if (!target) return;
+    void api.modrinth.versions('spotifycontrol', ['fabric'], [target.mcVersion]).then((v) => setAvailable(v.length > 0)).catch(() => setAvailable(false));
+  }, [target, refresh]);
+
+  const install = async () => {
+    if (!target || !p || busy) return;
+    setBusy(true);
+    try {
+      await api.modrinth.install(target.id, p.id, 'mod');
+      toast(`${p.title} → ${target.name}`, 'success');
+      await refresh();
+    } catch (e) {
+      toast(`${p.title}: ${(e as Error).message}`, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <section className="rise sheen relative overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ ['--i' as string]: 0 }}>
-      {/* weiche, langsam wandernde Lichtflecken */}
-      <div className="drift-a pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.22), transparent)' }} />
-      <div className="drift-b pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.10), transparent)' }} />
+    <section className="rise sheen relative min-h-[330px] overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ ['--i' as string]: 0 }}>
+      {/* Galerie über die ganze Karte, überblendet alle paar Sekunden */}
+      {images.length > 0 ? (
+        images.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ opacity: i === slide ? 1 : 0, transform: i === slide ? 'scale(1.05)' : 'scale(1)', transition: `opacity 1100ms var(--ease-out), transform ${SLIDE_MS + 1500}ms linear` }}
+          />
+        ))
+      ) : (
+        <div className="drift-a pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.22), transparent)' }} />
+      )}
+      {/* Verlauf von links, damit der Text lesbar bleibt */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/45 via-60% to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink-950/60 to-transparent" />
 
-      <div className="relative flex flex-wrap items-center gap-8 p-7 min-[860px]:flex-nowrap">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex items-center gap-3">
-            {p?.icon_url ? (
-              <ModIcon url={p.icon_url} className="float-y h-14 w-14 rounded-2xl" />
-            ) : (
-              <span className="float-y flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-400/[0.18] text-accent-400"><Icon name="music" size={26} /></span>
-            )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="font-display text-2xl font-bold tracking-tight text-white">Spotify Control</h3>
-                <span className="badge bg-accent-400/[0.16] text-accent-300">Von Emil_Deu</span>
-              </div>
-              <div className="mt-0.5 text-xs text-ink-200/70">Fabric-Mod · Spotify direkt im Spiel</div>
+      <div className="relative z-10 flex min-h-[330px] flex-col justify-center gap-4 p-8">
+        <div className="flex items-center gap-3">
+          {p?.icon_url ? (
+            <ModIcon url={p.icon_url} className="h-14 w-14 rounded-2xl" />
+          ) : (
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-400/[0.18] text-accent-400"><Icon name="music" size={26} /></span>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="font-display text-2xl font-bold tracking-tight text-white">Spotify Control</h3>
+              <span className="badge bg-accent-400/[0.16] text-accent-300">Von Emil_Deu</span>
             </div>
-          </div>
-
-          <p className="max-w-xl text-sm leading-relaxed text-ink-200/80">{SPOTIFY_TEXT}</p>
-
-          <div className="flex flex-wrap gap-2">
-            {['Bibliothek durchsuchen', 'Wiedergabe steuern', 'Hörpartys mit Simple Voice Chat'].map((f) => (
-              <span key={f} className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1 text-xs text-ink-100/90">
-                <Icon name="check" size={11} className="text-accent-400" /> {f}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-1 flex flex-wrap items-center gap-3">
-            <button className="btn-accent btn-shine" onClick={() => open(url)}>
-              <Icon name="external" size={15} /> Auf Modrinth ansehen
-            </button>
-            {p && (
-              <span className="flex items-center gap-4 text-xs text-ink-200/70">
-                <span className="flex items-center gap-1"><Icon name="download" size={12} /> {formatNumber(p.downloads)}</span>
-                <span className="flex items-center gap-1"><Icon name="heart" size={12} /> {formatNumber(p.followers)}</span>
-              </span>
-            )}
+            <div className="mt-0.5 text-xs text-ink-200/75">Fabric-Mod · Spotify direkt im Spiel</div>
           </div>
         </div>
 
-        <div className="hidden shrink-0 items-center justify-center rounded-2xl bg-ink-900/70 px-10 py-8 min-[860px]:flex">
-          <Equalizer />
+        <p className="max-w-lg text-sm leading-relaxed text-ink-100/85">{SPOTIFY_TEXT}</p>
+
+        <div className="flex flex-wrap gap-2">
+          {['Bibliothek durchsuchen', 'Wiedergabe steuern', 'Hörpartys mit Simple Voice Chat'].map((f) => (
+            <span key={f} className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs text-ink-100/90 backdrop-blur-sm">
+              <Icon name="check" size={11} className="text-accent-400" /> {f}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          {installed ? (
+            <span className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/[0.08] px-5 text-sm font-semibold text-accent-300">
+              <Icon name="check" size={15} /> {t('mods.isInstalled')}
+            </span>
+          ) : !target ? (
+            <span className="text-sm text-ink-200/80">{t('extras.needsFabric')}</span>
+          ) : available === false ? (
+            <span className="badge bg-black/40 text-ink-200/80">{`nicht für ${target.mcVersion}`}</span>
+          ) : (
+            <button className="btn-accent btn-shine !px-6 !py-2.5" onClick={install} disabled={busy || !p}>
+              <Icon name="download" size={15} className={busy ? 'animate-bounce' : ''} /> {busy ? t('mods.installing') : t('mods.install')}
+            </button>
+          )}
+          <button className="btn-icon !h-10 !w-10 bg-black/40" onClick={() => open('https://modrinth.com/mod/spotifycontrol')} title="Modrinth">
+            <Icon name="external" size={15} />
+          </button>
+          {p && (
+            <span className="flex items-center gap-4 text-xs text-ink-200/80">
+              <span className="flex items-center gap-1"><Icon name="download" size={12} /> {formatNumber(p.downloads)}</span>
+              <span className="flex items-center gap-1"><Icon name="heart" size={12} /> {formatNumber(p.followers)}</span>
+            </span>
+          )}
         </div>
       </div>
+
+      {/* Punkte unten rechts: zeigen das aktuelle Bild und springen beim Klick */}
+      {images.length > 1 && (
+        <div className="absolute bottom-4 right-5 z-10 flex gap-1.5">
+          {images.map((src, i) => (
+            <button
+              key={src}
+              aria-label={`${i + 1}`}
+              onClick={() => setSlide(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? 'w-5 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
