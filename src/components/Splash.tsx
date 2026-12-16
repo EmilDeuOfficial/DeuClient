@@ -130,7 +130,7 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
         <div className="absolute -inset-[30%] rotate-[-14deg]">
           <div
             className="splash-pattern-drift absolute inset-0"
-            style={{ backgroundImage: `url(${tile}), url(${tile})`, backgroundSize: '112px 112px, 112px 112px', backgroundPosition: '0 0, 56px 56px', opacity: 0.085 }}
+            style={{ backgroundImage: `url(${tile}), url(${tile})`, backgroundSize: '112px 112px, 112px 112px', backgroundPosition: '0 0, 56px 56px', opacity: 0.042 }}
           />
         </div>
       </div>
