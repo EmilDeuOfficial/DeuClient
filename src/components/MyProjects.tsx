@@ -82,24 +82,24 @@ export function SpotifyPromo({ target }: { target?: Instance }) {
 
   return (
     <section className="rise sheen relative min-h-[330px] overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ ['--i' as string]: 0 }}>
-      {/* Galerie über die ganze Karte, überblendet alle paar Sekunden */}
+      {/* Galerie nur auf der rechten Seite, überblendet alle paar Sekunden; links läuft sie weich in den Kartenhintergrund aus */}
       {images.length > 0 ? (
-        images.map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ opacity: i === slide ? 1 : 0, transform: i === slide ? 'scale(1.05)' : 'scale(1)', transition: `opacity 1100ms var(--ease-out), transform ${SLIDE_MS + 1500}ms linear` }}
-          />
-        ))
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] overflow-hidden min-[820px]:block">
+          {images.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ opacity: i === slide ? 1 : 0, transform: i === slide ? 'scale(1.05)' : 'scale(1)', transition: `opacity 1100ms var(--ease-out), transform ${SLIDE_MS + 1500}ms linear` }}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-850 via-ink-850/50 via-35% to-transparent" />
+        </div>
       ) : (
         <div className="drift-a pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.22), transparent)' }} />
       )}
-      {/* Verlauf von links, damit der Text lesbar bleibt */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/45 via-60% to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink-950/60 to-transparent" />
 
       <div className="relative z-10 flex min-h-[330px] flex-col justify-center gap-4 p-8">
         <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export function SpotifyPromo({ target }: { target?: Instance }) {
           </div>
         </div>
 
-        <p className="max-w-lg text-sm leading-relaxed text-ink-100/85">{SPOTIFY_TEXT}</p>
+        <p className="max-w-md text-sm leading-relaxed text-ink-100/85">{SPOTIFY_TEXT}</p>
 
         <div className="flex flex-wrap gap-2">
           {['Bibliothek durchsuchen', 'Wiedergabe steuern', 'Hörpartys mit Simple Voice Chat'].map((f) => (
