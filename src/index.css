@@ -499,3 +499,9 @@ button:not(:disabled):not(.nav-btn):active { scale: 0.965; transition: scale 90m
   .press, .press-lg { animation: none; }
   button:not(:disabled):active { scale: 1; }
 }
+
+/* Ladebildschirm: Logo-Muster im Hintergrund wandert endlos (eine Kachel = 112 px, darum nahtlos) */
+@keyframes patternDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-112px, -112px, 0); } }
+.splash-pattern { animation: fadeOnly 1.8s var(--ease-out) both; }
+.splash-pattern-drift { animation: patternDrift 9s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .splash-pattern-drift { animation: none; } }

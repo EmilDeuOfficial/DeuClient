@@ -2,11 +2,10 @@
  * Eigene Projekte des Entwicklers (Emil_Deu), live von Modrinth geladen:
  * Spotify Control als große Karte (Empfohlen) und die Paper-Plugins als Kartenreihe (Server).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Instance, ModrinthProject } from '../../shared/types';
+import { useEffect, useMemo, useState } from 'react';
+import type { ModrinthProject } from '../../shared/types';
 import { api } from '../api';
 import { formatNumber, ModIcon } from './Common';
-import { useApp } from '../store';
 import { Icon } from './Icons';
 
 const LOADER_LABEL: Record<string, string> = { fabric: 'Fabric', paper: 'Paper', purpur: 'Purpur', spigot: 'Spigot', bukkit: 'Bukkit', neoforge: 'NeoForge' };
@@ -34,12 +33,14 @@ const open = (url: string) => void api.app.openExternal(url);
 const SPOTIFY_TEXT =
   'Spotify-Overlay für Minecraft: Bibliothek durchsuchen und verwalten, Wiedergabe steuern und Hörpartys veranstalten, bei denen der ganze Server dieselbe Musik über Simple Voice Chat hört.';
 
+/** Hinweis: das Modul steckt in DeuCore */
+const SPOTIFY_BUILT_IN = 'Direkt in DeuClient eingebaut: Du musst nichts installieren. Hier siehst du das Projekt auf Modrinth.';
+
 /** So lange bleibt ein Galeriebild stehen */
 const SLIDE_MS = 4500;
 
-/** Große Werbekarte für Spotify Control: die Galeriebilder von Modrinth laufen über die ganze Karte, Installieren ins Ziel-Modpack */
-export function SpotifyPromo({ target }: { target?: Instance }) {
-  const { t, toast } = useApp();
+/** Werbekarte für Spotify Control: steckt schon in DeuCore, hier gibt es nur die Modrinth-Seite; die Galeriebilder laufen rechts durch */
+export function SpotifyPromo() {
   const map = useProjects(['spotifycontrol']);
   const p = map['spotifycontrol'];
 
@@ -50,35 +51,6 @@ export function SpotifyPromo({ target }: { target?: Instance }) {
     const id = window.setInterval(() => setSlide((i) => (i + 1) % images.length), SLIDE_MS);
     return () => window.clearInterval(id);
   }, [images.length]);
-
-  const [installed, setInstalled] = useState(false);
-  const [available, setAvailable] = useState<boolean | undefined>();
-  const [busy, setBusy] = useState(false);
-  const refresh = useCallback(async () => {
-    if (!target || !p) return;
-    const items = await api.modrinth.installed(target.id, 'mod').catch(() => []);
-    setInstalled(items.some((i) => i.projectId === p.id));
-  }, [target, p]);
-  useEffect(() => {
-    void refresh();
-    setAvailable(undefined);
-    if (!target) return;
-    void api.modrinth.versions('spotifycontrol', ['fabric'], [target.mcVersion]).then((v) => setAvailable(v.length > 0)).catch(() => setAvailable(false));
-  }, [target, refresh]);
-
-  const install = async () => {
-    if (!target || !p || busy) return;
-    setBusy(true);
-    try {
-      await api.modrinth.install(target.id, p.id, 'mod');
-      toast(`${p.title} → ${target.name}`, 'success');
-      await refresh();
-    } catch (e) {
-      toast(`${p.title}: ${(e as Error).message}`, 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <section className="rise sheen relative min-h-[330px] overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ ['--i' as string]: 0 }}>
@@ -119,30 +91,14 @@ export function SpotifyPromo({ target }: { target?: Instance }) {
 
         <p className="max-w-md text-sm leading-relaxed text-ink-100/85">{SPOTIFY_TEXT}</p>
 
-        <div className="flex flex-wrap gap-2">
-          {['Bibliothek durchsuchen', 'Wiedergabe steuern', 'Hörpartys mit Simple Voice Chat'].map((f) => (
-            <span key={f} className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs text-ink-100/90 backdrop-blur-sm">
-              <Icon name="check" size={11} className="text-accent-400" /> {f}
-            </span>
-          ))}
+        <div className="flex max-w-md items-center gap-2.5 rounded-xl bg-accent-400/[0.12] px-4 py-3 text-sm text-ink-100">
+          <Icon name="check" size={16} className="shrink-0 text-accent-400" />
+          <span>{SPOTIFY_BUILT_IN}</span>
         </div>
 
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          {installed ? (
-            <span className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/[0.08] px-5 text-sm font-semibold text-accent-300">
-              <Icon name="check" size={15} /> {t('mods.isInstalled')}
-            </span>
-          ) : !target ? (
-            <span className="text-sm text-ink-200/80">{t('extras.needsFabric')}</span>
-          ) : available === false ? (
-            <span className="badge bg-black/40 text-ink-200/80">{`nicht für ${target.mcVersion}`}</span>
-          ) : (
-            <button className="btn-accent btn-shine !px-6 !py-2.5" onClick={install} disabled={busy || !p}>
-              <Icon name="download" size={15} className={busy ? 'animate-bounce' : ''} /> {busy ? t('mods.installing') : t('mods.install')}
-            </button>
-          )}
-          <button className="btn-icon !h-10 !w-10 bg-black/40" onClick={() => open('https://modrinth.com/mod/spotifycontrol')} title="Modrinth">
-            <Icon name="external" size={15} />
+          <button className="btn-accent btn-shine" onClick={() => open('https://modrinth.com/mod/spotifycontrol')}>
+            <Icon name="external" size={15} /> Auf Modrinth ansehen
           </button>
           {p && (
             <span className="flex items-center gap-4 text-xs text-ink-200/80">

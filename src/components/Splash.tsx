@@ -4,6 +4,8 @@
  * Initialisierungsschritte aus (Update laden, Online-Prüfung, Accounts auffrischen, Standard-Instanz anlegen).
  */
 import { useEffect, useRef, useState } from 'react';
+import emblemUrl from '../assets/emblem.png';
+import { tintedUrl } from '../tint';
 import { Emblem } from './Emblem';
 import { api } from '../api';
 import { translate, type TKey } from '../i18n';
@@ -17,6 +19,20 @@ const CHECK_MS = 8000;
 /** ohne Fortschritt beim Laden geht es nach dieser Zeit ohne Update weiter */
 const STALL_MS = 30_000;
 
+/** Kachel fuers Muster: das Logo in der Mitte mit Luft ringsum, damit die versetzten Reihen sich nicht ueberlappen */
+async function patternTile(url: string): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = url;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  canvas.getContext('2d')?.drawImage(img, 72, 72, 112, 112);
+  return canvas.toDataURL('image/png');
+}
+
 export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: () => void }) {
   const leavingRef = useRef(onLeaving);
   leavingRef.current = onLeaving;
@@ -29,6 +45,14 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
   /** "Im Hintergrund laden" gedrückt */
   const skipped = useRef(false);
+  /** Kachel des Hintergrundmusters in der Themefarbe */
+  const [tile, setTile] = useState(emblemUrl);
+  useEffect(() => {
+    const paint = () => void tintedUrl(emblemUrl).then(patternTile).then(setTile).catch(() => undefined);
+    paint();
+    window.addEventListener('deu-theme', paint);
+    return () => window.removeEventListener('deu-theme', paint);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,6 +122,19 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
 
   return (
     <div className={`drag fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-ink-950 ${leaving ? 'splash-out' : ''}`}>
+      {/* Hintergrund: viele kleine Logos im versetzten Muster, dunkel, wandern langsam schräg; zur Mitte hin blenden sie aus */}
+      <div
+        className="splash-pattern pointer-events-none absolute inset-0 overflow-hidden"
+        style={{ maskImage: 'radial-gradient(ellipse 62% 58% at 50% 46%, transparent 0%, rgba(0,0,0,0.5) 55%, #000 100%)', WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 46%, transparent 0%, rgba(0,0,0,0.5) 55%, #000 100%)' }}
+      >
+        <div className="absolute -inset-[30%] rotate-[-14deg]">
+          <div
+            className="splash-pattern-drift absolute inset-0"
+            style={{ backgroundImage: `url(${tile}), url(${tile})`, backgroundSize: '112px 112px, 112px 112px', backgroundPosition: '0 0, 56px 56px', opacity: 0.085 }}
+          />
+        </div>
+      </div>
+
       {/* Zeichen + Name: die einzige Ebene im Fluss, damit sie genau in der Fenstermitte steht; Lichtschein sitzt mittig darauf */}
       <div className="relative flex flex-col items-center">
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] max-h-[90vh] max-w-[90vw] -translate-x-1/2 -translate-y-1/2">

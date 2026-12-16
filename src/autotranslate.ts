@@ -255,6 +255,7 @@ const EN: Record<string, string> = {
   'Standard': 'Default',
   // ---- Empfohlen: eigene Projekte, Server: Plugins und Verwaltung
   'Von Emil_Deu': 'By Emil_Deu',
+  'Direkt in DeuClient eingebaut: Du musst nichts installieren. Hier siehst du das Projekt auf Modrinth.': 'Built right into DeuClient: nothing to install. Here you can see the project on Modrinth.',
   'Fabric-Mod · Spotify direkt im Spiel': 'Fabric mod · Spotify right in the game',
   'Spotify-Overlay für Minecraft: Bibliothek durchsuchen und verwalten, Wiedergabe steuern und Hörpartys veranstalten, bei denen der ganze Server dieselbe Musik über Simple Voice Chat hört.': 'Spotify overlay for Minecraft: search and manage your library, control playback and host listening parties where the whole server hears the same music through Simple Voice Chat.',
   'Bibliothek durchsuchen': 'Browse your library',
