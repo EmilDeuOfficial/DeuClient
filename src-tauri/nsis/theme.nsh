@@ -55,7 +55,10 @@
 !macroend
 
 ; Helle Trennlinien (Static-Steuerelemente im Stil "geaetzte Linie") im Hauptfenster ausblenden
-Function DeuHideLines
+
+; Helfer fuer Installer und Deinstaller (Funktionsnamen mit und ohne "un.")
+!macro deuDefinePaint PFX
+Function ${PFX}DeuHideLines
   Push $R0
   Push $R1
   Push $R2
@@ -80,18 +83,7 @@ Function DeuHideLines
   Pop $R1
   Pop $R0
 FunctionEnd
-
-Function DeuGuiInit
-  !insertmacro deuGuiInit
-  Call DeuHideLines
-FunctionEnd
-
-Function un.DeuGuiInit
-  !insertmacro deuGuiInit
-FunctionEnd
-
-; Alle Steuerelemente eines Fensters einfaerben. Aufruf: Push <Fenster>, Call DeuPaint
-Function DeuPaint
+Function ${PFX}DeuPaint
   Exch $R9
   Push $R8
   Push $R7
@@ -134,6 +126,20 @@ Function DeuPaint
   Pop $R8
   Pop $R9
 FunctionEnd
+!macroend
+!insertmacro deuDefinePaint ""
+!insertmacro deuDefinePaint "un."
+
+Function DeuGuiInit
+  !insertmacro deuGuiInit
+  Call DeuHideLines
+FunctionEnd
+
+Function un.DeuGuiInit
+  !insertmacro deuGuiInit
+FunctionEnd
+
+; Alle Steuerelemente eines Fensters einfaerben. Aufruf: Push <Fenster>, Call DeuPaint
 
 ; Wird beim Oeffnen der Seiten Willkommen, Ordner und Installation aufgerufen
 Function DeuShowPage

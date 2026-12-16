@@ -71,6 +71,7 @@ export function serve(env, { tls, proxy = false, perMinute = 600, signInsPerMinu
     const body = size && req.method !== 'GET' && req.method !== 'HEAD' ? Buffer.concat(chunks) : undefined;
     const headers = new Headers();
     for (const name of ['authorization', 'content-type']) if (req.headers[name]) headers.set(name, req.headers[name]);
+    headers.set('x-client-address', address ?? ''); // fuer die Zaehlung der Fehlermeldungen je Absender
     const answer = await handle(new Request(url, { method: req.method, headers, body }), env);
     log?.(`${req.method} ${url.pathname} ${answer.status}`);
     res.writeHead(answer.status, Object.fromEntries(answer.headers));

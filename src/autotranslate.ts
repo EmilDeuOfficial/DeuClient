@@ -288,11 +288,15 @@ const EN: Record<string, string> = {
   'Für diesen Account ist eine Altersverifizierung (Südkorea) nötig.': 'This account needs age verification (South Korea).',
   'Kinder-Account: Der Account muss von einem Erwachsenen zu einer Familie hinzugefügt werden.': 'Child account: an adult must add the account to a family.',
   'Versionsdatei beschädigt': 'Version file damaged',
+  'Bitte Titel und Beschreibung ausfüllen.': 'Please fill in the title and the description.',
+  'Du hast gerade zu viele Meldungen geschickt. Versuche es später noch einmal.': 'You sent too many reports just now. Try again later.',
+  'Der Meldedienst kennt diese Funktion noch nicht. Bitte melde den Fehler über GitHub.': 'The report service does not know this feature yet. Please report the bug on GitHub.',
   'Fabric-Profil beschädigt': 'Fabric profile damaged',
 };
 
 type Rule = [RegExp, (m: RegExpExecArray) => string];
 const RULES: Rule[] = [
+  [/^Der Meldedienst hat die Meldung abgelehnt \((.*)\)\.$/, (m) => `The report service rejected the report (${m[1]}).`],
   [/^Hohe Priorität: (ja|nein)$/, (m) => `High priority: ${m[1] === 'ja' ? 'yes' : 'no'}`],
   [/^Cape muss 64×32 Pixel oder ein Vielfaches davon groß sein \(ist (\d+)×(\d+)\)\.$/, (m) => `Cape must be 64×32 pixels or a multiple of it (is ${m[1]}×${m[2]}).`],
   [/^Dieser Teil ist noch nicht auf Rust umgestellt: (.*)$/, (m) => `This part has not been ported to Rust yet: ${m[1]}`],

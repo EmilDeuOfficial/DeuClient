@@ -7,6 +7,7 @@ import { SetupWizard } from './components/SetupWizard';
 import { Sidebar } from './components/Sidebar';
 import { Splash } from './components/Splash';
 import { TitleBar } from './components/TitleBar';
+import { ReportDialog } from './components/ReportDialog';
 import { Home } from './pages/Home';
 import { Extras } from './pages/Extras';
 import { Servers } from './pages/Servers';
@@ -54,6 +55,7 @@ function Shell() {
           <LaunchBar />
         </main>
       </div>
+      <ReportDialog />
       <Toasts />
       <ConfirmHost />
       {booted && settings && !settings.setupDone && <SetupWizard />}

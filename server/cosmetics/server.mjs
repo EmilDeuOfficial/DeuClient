@@ -7,6 +7,7 @@
  *   TLS_CERT   Zertifikat und Schluessel (PEM-Dateien) fuer HTTPS ohne Webserver davor
  *   TLS_KEY
  *   DATA       Ordner fuer Datenbank und Geheimnis, Standard ./data neben dieser Datei
+ *   ADMIN_TOKEN Zugangswort fuer /admin; ohne Angabe steht ein erzeugtes Wort in DATA/admin
  * Die Mod verbindet sich nur ueber https:// (Einrichtung siehe README).
  */
 import { randomBytes } from 'node:crypto';
@@ -37,7 +38,14 @@ for (const name of ['log', 'error']) {
 // Geheimnis fuer die Anmeldungen: einmal erzeugen und behalten
 const secretFile = join(data, 'secret');
 if (!existsSync(secretFile)) writeFileSync(secretFile, randomBytes(32).toString('hex'), { mode: 0o600 });
-const env = { DB: database(join(data, 'cosmetics.db')), TOKEN_SECRET: readFileSync(secretFile, 'utf8').trim() };
+// Zugangswort fuer /admin (Fehlermeldungen ansehen): Umgebungsvariable ADMIN_TOKEN oder die Datei "admin" im Datenordner
+const adminFile = join(data, 'admin');
+if (!process.env.ADMIN_TOKEN && !existsSync(adminFile)) writeFileSync(adminFile, randomBytes(24).toString('hex'), { mode: 0o600 });
+const env = {
+  DB: database(join(data, 'cosmetics.db')),
+  TOKEN_SECRET: readFileSync(secretFile, 'utf8').trim(),
+  ADMIN_TOKEN: process.env.ADMIN_TOKEN || readFileSync(adminFile, 'utf8').trim(),
+};
 
 const tls = TLS_CERT && TLS_KEY ? { cert: readFileSync(TLS_CERT), key: readFileSync(TLS_KEY) } : undefined;
 // nur wenn ausschliesslich der eigene Webserver herankommt, darf er die Adresse der Spieler vorgeben

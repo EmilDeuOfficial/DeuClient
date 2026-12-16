@@ -99,6 +99,7 @@ async fn dispatch(win: &WebviewWindow, ch: &str, a: A) -> R<Value> {
         "deucore:info" => Ok(deucore::deucore_info()),
         "app:imageData" => crate::misc::image_data(&a.s(0)).await,
         "app:clearCache" => Ok(json!(crate::misc::clear_cache())),
+        "report:send" => crate::report::send(&a.v(0)).await,
 
         /* ---------- Einstellungen ---------- */
         "settings:get" => Ok(settings::get()),

@@ -106,6 +106,11 @@ public final class OnlineCosmetics {
         return !SERVICE.isEmpty();
     }
 
+    /** Adresse des Dienstes ohne Schraegstrich am Ende (leer = keiner eingerichtet) */
+    public static String serviceUrl() {
+        return SERVICE;
+    }
+
     private static String readService() {
         String url = System.getProperty("deuclient.service", "");
         if (url.isEmpty()) {

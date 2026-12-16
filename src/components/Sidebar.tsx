@@ -3,6 +3,7 @@ import { useApp, type Page } from '../store';
 import { api } from '../api';
 import { APP_VERSION, shortVersion } from '../version';
 import { AccountMenu } from './AccountMenu';
+import { openReport } from './ReportDialog';
 import { Icon, type IconName } from './Icons';
 
 const ITEMS: { page: Page; icon: IconName; key: 'nav.home' | 'nav.modpacks' | 'nav.servers' | 'nav.shop' | 'nav.extras' | 'nav.settings' }[] = [
@@ -66,6 +67,7 @@ export function Sidebar() {
             <span className="min-w-0 flex-1 truncate text-left">{`${t('update.install')} ${shortVersion(update.version ?? '')}`}</span>
           </button>
         )}
+        <NavButton icon="flag" label={t('report.nav')} onClick={openReport} />
         <NavButton icon="settings" label={t('nav.settings')} active={page === 'settings'} onClick={() => setPage('settings')} />
         <div className="my-2 h-px bg-white/[0.06]" />
         <AccountMenu />

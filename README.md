@@ -103,6 +103,8 @@ On a Windows server that already serves your domain over HTTPS with Apache, `ins
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Domain example.com
 ```
 
+Bug reports use the same service. The launcher has a **Report a bug** button in the sidebar, and the DeuCore menu (Right Shift) has a **Report a bug** tab that opens the report form in the browser with the mod and Minecraft version filled in. The owner reads the reports at `https://<domain>/deuclient/admin` with the admin token: on your own server it is created in the file `data/admin` (or set the environment variable `ADMIN_TOKEN`), on Cloudflare `deploy-cosmetics.ps1` sets it and shows it once. Each sender can send five reports per hour, and the report page and the admin page never run foreign scripts (strict content security policy).
+
 After an update of the files in `server/cosmetics`, copy them to the server again and run the script once more; it restarts the service. The mod and the service have to match: DeuClient v1.2.1 changed the sign-in, so older service files reject it. If others do not see your cosmetics, look for lines starting with `Online-Cosmetics:` in the game log (`logs/latest.log` in the modpack folder).
 
 With nginx, forward to the same address and set `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without a web server, set `TLS_CERT`, `TLS_KEY` and `HOST=0.0.0.0`. Then enter the address in `mod/mc26/src/main/resources/assets/deucore/online.json` and build DeuCore and the installer.

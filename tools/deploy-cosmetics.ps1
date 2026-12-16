@@ -58,6 +58,15 @@ try {
         $secret | & npx.cmd --yes wrangler@4 secret put TOKEN_SECRET
         if ($LASTEXITCODE -ne 0) { throw 'Das Geheimnis konnte nicht gesetzt werden' }
     }
+    if ($secrets -notmatch 'ADMIN_TOKEN') {
+        # Zugangswort fuer <Adresse>/admin (Fehlermeldungen ansehen): wird nur jetzt angezeigt, bitte merken
+        $bytes = New-Object byte[] 24
+        [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+        $adminToken = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+        $adminToken | & npx.cmd --yes wrangler@4 secret put ADMIN_TOKEN
+        if ($LASTEXITCODE -ne 0) { throw 'Das Zugangswort fuer /admin konnte nicht gesetzt werden' }
+        Write-Host "Zugangswort fuer /admin (Fehlermeldungen ansehen), bitte merken: $adminToken" -ForegroundColor Yellow
+    }
 
     Write-Host '5/5 Adresse in die Mod eintragen ...'
     if (-not $url) { $url = Read-Host 'Adresse des Dienstes aus der Ausgabe oben (https://....workers.dev)' }

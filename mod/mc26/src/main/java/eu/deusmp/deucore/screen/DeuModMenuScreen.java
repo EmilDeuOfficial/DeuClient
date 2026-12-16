@@ -130,7 +130,8 @@ public class DeuModMenuScreen extends Screen {
         x = tabButton(x, y, h, Ui.I_HUD, "HUD bearbeiten", false, () -> this.minecraft.gui.setScreen(new HudMoveScreen(this)));
         x = tabButton(x, y, h, Ui.I_PAINT_BRUSH, "Themefarbe", false, () -> features.stream().filter(f -> f.id().equals("theme")).findFirst()
                 .ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f))));
-        tabButton(x, y, h, Ui.I_GEAR, "Optionen", false, () -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options)));
+        x = tabButton(x, y, h, Ui.I_GEAR, "Optionen", false, () -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options)));
+        tabButton(x, y, h, Ui.I_INFO, "Fehler melden", false, eu.deusmp.deucore.ReportBug::open);
         addRenderableWidget(new IconButton(panelX() + panelW() - h, y, h, h, Ui.I_CLOSE, Component.empty(), Style.DANGER, 0, b -> onClose()));
     }
 

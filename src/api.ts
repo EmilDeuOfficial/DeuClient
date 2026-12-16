@@ -34,6 +34,9 @@ export const api = {
     maximize: () => inv<void>('window:maximize'),
     close: () => inv<void>('window:close'),
   },
+  report: {
+    send: (input: { title: string; text: string; version: string; mc: string; player: string; includeLog: boolean }) => inv<{ ok: boolean }>('report:send', input),
+  },
   app: {
     systemInfo: () => inv<SystemInfo>('app:systemInfo'),
     checkOnline: () => inv<boolean>('app:checkOnline'),

@@ -53,7 +53,7 @@ public final class Tr {
         p("Mythos-Kollektion", "Mythos Collection"); p("DEIN SPIELER", "YOUR PLAYER"); p("Elytra: Flügel", "Elytra: Wings"); p("Elytra: Cape", "Elytra: Cape");
         p("Mit angelegter Elytra: Elytra in Cape-Textur oder deine Flügel mit Fluganimationen.", "With an elytra equipped: elytra in the cape texture, or your wings with flight animations.");
         p("Ziehen zum Drehen", "Drag to rotate");
-        p("Rückansicht", "Back view"); p("Optionen", "Options"); p("HUD bearbeiten", "Edit HUD"); p("Flügelgröße", "Wing size");
+        p("Rückansicht", "Back view"); p("Optionen", "Options"); p("Fehler melden", "Report a bug"); p("HUD bearbeiten", "Edit HUD"); p("Flügelgröße", "Wing size");
         p("Sternennacht", "Starry night"); p("Flamme", "Flame"); p("Eiskristall", "Ice crystal"); p("Smaragd", "Emerald");
         p("Engel", "Angel"); p("Dämon", "Demon"); p("Eis", "Ice"); p("Phönix", "Phoenix"); p("Schatten", "Shadow");
         // Funktionen

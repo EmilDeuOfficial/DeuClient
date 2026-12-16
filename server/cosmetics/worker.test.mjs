@@ -147,3 +147,62 @@ test('als eigener Server: antwortet, begrenzt Groesse und Anzahl', async () => {
     server.closeAllConnections();
   }
 });
+
+// ---- Fehlermeldungen
+const reportEnv = () => ({ DB: database(), TOKEN_SECRET: 'test', ADMIN_TOKEN: 'a'.repeat(24) });
+const sendReport = (env, body, headers = {}) =>
+  handle(new Request('http://service/report', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'x-client-address': '10.0.0.1', ...headers } }), env);
+const asAdmin = (env, path, init = {}) =>
+  handle(new Request(`http://service${path}`, { ...init, headers: { authorization: `Bearer ${'a'.repeat(24)}`, 'content-type': 'application/json' } }), env);
+
+test('a report is stored and the admin can read, close and delete it', async () => {
+  const e = reportEnv();
+  const ok = await sendReport(e, { kind: 'launcher', title: 'Crash on start', text: 'It closes right away', version: '1.5', mc: '26.4', os: 'Windows 11', player: 'Emil_Deu', info: 'log line' });
+  assert.equal(ok.status, 200);
+  assert.equal((await handle(new Request('http://service/admin/reports'), e)).status, 401);
+  assert.equal((await handle(new Request('http://service/admin/reports', { headers: { authorization: 'Bearer wrongwrongwrongwrongwrong' } }), e)).status, 401);
+  const list = await (await asAdmin(e, '/admin/reports')).json();
+  assert.equal(list.reports.length, 1);
+  assert.equal(list.reports[0].title, 'Crash on start');
+  assert.equal(list.reports[0].kind, 'launcher');
+  assert.equal(list.reports[0].status, 'open');
+  assert.equal('ip_hash' in list.reports[0], false);
+  const id = list.reports[0].id;
+  assert.equal((await asAdmin(e, `/admin/reports/${id}`, { method: 'POST', body: JSON.stringify({ status: 'done' }) })).status, 200);
+  assert.equal((await (await asAdmin(e, '/admin/reports')).json()).reports.length, 0);
+  assert.equal((await (await asAdmin(e, '/admin/reports?status=all')).json()).reports.length, 1);
+  assert.equal((await asAdmin(e, `/admin/reports/${id}`, { method: 'POST', body: JSON.stringify({ status: 'bad' }) })).status, 400);
+  assert.equal((await asAdmin(e, `/admin/reports/${id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await (await asAdmin(e, '/admin/reports?status=all')).json()).reports.length, 0);
+});
+
+test('reports need a title and a text, long fields are cut and unknown kinds become web', async () => {
+  const e = reportEnv();
+  assert.equal((await sendReport(e, { title: 'x', text: 'long enough text' })).status, 400);
+  assert.equal((await sendReport(e, { title: 'Valid title', text: '' })).status, 400);
+  assert.equal((await handle(new Request('http://service/report', { method: 'POST', body: 'nope' }), e)).status, 400);
+  assert.equal((await sendReport(e, { kind: 'evil', title: 'T'.repeat(500), text: 'B'.repeat(9000), info: 'I'.repeat(20000) })).status, 200);
+  const [row] = (await (await asAdmin(e, '/admin/reports')).json()).reports;
+  assert.equal(row.kind, 'web');
+  assert.equal(row.title.length, 120);
+  assert.equal(row.text.length, 4000);
+  assert.equal(row.info.length, 6000);
+});
+
+test('at most five reports per sender and hour', async () => {
+  const e = reportEnv();
+  for (let i = 0; i < 5; i++) assert.equal((await sendReport(e, { title: `Report ${i}`, text: 'some text here' })).status, 200);
+  assert.equal((await sendReport(e, { title: 'Report 6', text: 'some text here' })).status, 429);
+  assert.equal((await sendReport(e, { title: 'Other sender', text: 'some text here' }, { 'x-client-address': '10.0.0.2' })).status, 200);
+});
+
+test('admin routes stay closed without a configured token and the pages carry a strict policy', async () => {
+  const e = { DB: database(), TOKEN_SECRET: 'test' };
+  assert.equal((await handle(new Request('http://service/admin/reports', { headers: { authorization: `Bearer ${'a'.repeat(24)}` } }), e)).status, 401);
+  for (const path of ['/report', '/admin']) {
+    const page = await handle(new Request(`http://service${path}`), e);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-type'), /text\/html/);
+    assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+  }
+});

@@ -49,6 +49,11 @@ Function un.ConfirmShow ; Add a `Delete app data` check box
   ${If} $DeleteAppDataCheckboxState = 1 ; Pre-checked by `/DELETEAPPDATA`
     SendMessage $DeleteAppDataCheckbox ${BM_SETCHECK} ${BST_CHECKED} 0
   ${EndIf}
+
+  ; dunkle Seite wie im Installer (Flaeche, Texte, Kontrollkaestchen)
+  Push $ConfirmPageDialog
+  Call un.DeuPaint
+  Call un.DeuHideLines
 FunctionEnd
 
 Function un.ConfirmLeave
