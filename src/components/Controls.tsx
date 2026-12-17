@@ -79,13 +79,17 @@ export function Select<T extends string>({
       const target = e.target as Node;
       if (!btn.current?.contains(target) && !list.current?.contains(target)) setOpen(false);
     };
+    // Scrollen in der Liste selbst darf die Position nicht neu setzen, sonst springt sie zum gewählten Eintrag zurück
+    const onScroll = (e: Event) => {
+      if (!list.current?.contains(e.target as Node)) reposition();
+    };
     window.addEventListener('mousedown', close);
     window.addEventListener('resize', reposition);
-    window.addEventListener('scroll', reposition, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('mousedown', close);
       window.removeEventListener('resize', reposition);
-      window.removeEventListener('scroll', reposition, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [open, reposition]);
 
@@ -367,7 +371,7 @@ export function ColorInput({ value, onChange, className = '', compact, rainbow }
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={compact ? `h-8 w-8 shrink-0 rounded-lg border border-white/20 transition hover:border-white/40 ${open ? 'border-white/50' : ''} ${className}` : `input flex cursor-pointer items-center gap-3 text-left ${open ? '!border-white/30' : ''} ${className}`}
-        style={compact ? { background: rainbow ? 'conic-gradient(#ff4d5e, #ffd12e, #2eff7a, #2ee6d6, #3b9dff, #9b6bff, #ff5cb8, #ff4d5e)' : value } : undefined}
+        style={compact ? { background: rainbow ? 'conic-gradient(#ff4d5e, #ffd12e, #2eff7a, #2ee6d6, #3b9dff, #9b6bff, #ff5cb8, #ff4d5e)' : value, backgroundOrigin: 'border-box' } : undefined}
         aria-label="Farbe waehlen"
       >
         {!compact && (

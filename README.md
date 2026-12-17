@@ -1,7 +1,7 @@
 # DeuClient
 
 ![Version](https://img.shields.io/badge/version-v1.5.2-2EFF7A)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.4-1C1C1C)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.4.1-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
 
@@ -30,7 +30,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Finds Java or downloads Eclipse Temurin, parallel downloads with checksum verification
 - NSIS installer in a dark design, automatic updates from GitHub releases: a new version is downloaded and installed in the loading screen when the launcher starts
 
-### DeuCore (Minecraft 1.21 to 26.4)
+### DeuCore (Minecraft 1.21 to 26.4.1)
 
 - Own main menu, loading screen, pause menu, buttons, tooltips, list selection and advancement window; buttons that other mods add to the main menu are shown in the same style
 - Mod menu on **Right Shift** with favorites, search and categories
@@ -53,10 +53,10 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Chat heads**: the sender's head in front of chat messages
 - **3D skins**: the second skin layer gets depth
 - **Mod pages in the launcher** show their gallery and load images that the browser cannot, in windows with a solid background
-- **Sky**: your own sky color or a rainbow sky, sunset color, star brightness (also in the daytime) and cloud color; night and weather still darken it; resource pack skies in the OptiFine format (`optifine/sky`) are drawn too (Minecraft 26.1 to 26.4)
+- **Sky**: your own sky color or a rainbow sky, sunset color, star brightness (also in the daytime) and cloud color; night and weather still darken it; resource pack skies in the OptiFine format (`optifine/sky`) are drawn too (Minecraft 26.1 to 26.4.1)
 - **Spotify** (built in, from [SpotifyControl](https://github.com/EmilDeuOfficial/SpotifyControl)): player, playlists, search, lyrics in the world and listening parties, open with **Ctrl + M**; can be switched off in the mod menu; it takes the color of the client (can be switched off under Spotify in the mod menu). Needs Spotify Premium for the full features
 - **DeuClient font** in menus, chat and overlays (signs keep the Minecraft font); **prefer Vulkan** is the default from Minecraft 26.2
-- **Color filter**: brightness, contrast, saturation and hue of the whole picture with presets, in the game, in menus or both (Minecraft 26.1 to 26.4)
+- **Color filter**: brightness, contrast, saturation and hue of the whole picture with presets, in the game, in menus or both (Minecraft 26.1 to 26.4.1)
 - **Durability tooltip**: the remaining durability at the end of the tooltip as numbers, a bar or a word, in the look of the Durability Tooltip mod
 - **Server resource packs** only replace what they really change: unchanged copies of game files in them are ignored, and changed textures are shown exactly as the server made them, including their own buttons; if a server designs its own game menu, the DeuClient wordmark stays out of it
 - **Large server resource packs** with thousands of font images load much faster, so joining does not time out
@@ -70,7 +70,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 
 | Minecraft | DeuCore |
 | --- | --- |
-| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | Full |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | Full |
 | 1.21 to 1.21.11 | Full |
 | Other versions | Not available; the launcher still starts them with Fabric |
 
@@ -96,7 +96,7 @@ You need Windows 10 or 11 (x64). Java is handled by the launcher.
 src-tauri/   Launcher backend in Rust (Tauri): login, game start, modpacks, Modrinth, servers, worlds, updater, installer theme
 src/         Launcher interface (React, Tailwind)
 shared/      Types shared by both
-mod/         DeuCore: one source (mc26) for Minecraft 1.21 to 26.4
+mod/         DeuCore: one source (mc26) for Minecraft 1.21 to 26.4.1
 resources/   Files shipped with the launcher (DeuCore jars, default settings)
 server/      Online service for cosmetics
 tools/       Build and asset scripts (icons, fonts, capes, wings)
