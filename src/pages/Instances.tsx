@@ -1,5 +1,5 @@
 /** Dialog zum Erstellen und Bearbeiten eines Modpacks (Name, Icon, Loader, Minecraft-Version). */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Instance, LoaderType, McVersion } from '../../shared/types';
 import { api } from '../api';
 import { Modal, Toggle } from '../components/Common';
@@ -52,11 +52,13 @@ export function InstanceEditor({ open, instance, onClose }: { open: boolean; ins
     };
   }, [open, loader]);
 
-  // Nur Versionen anbieten, die der gewählte Loader unterstützt
-  const options = useMemo(
-    () => (loader !== 'vanilla' && loaderGames.size ? versions.filter((v) => loaderGames.has(v.id)) : versions),
-    [versions, loaderGames, loader],
-  );
+  // Alle Minecraft-Versionen anzeigen (auch alte); was der gewählte Loader nicht kennt, wird markiert und lässt sich nicht erstellen
+  const options = versions;
+  const supported = (id: string) => loader === 'vanilla' || loaderGames.size === 0 || loaderGames.has(id);
+
+  const themeHex = /^#[0-9a-f]{6}$/i.test(settings?.themeColor ?? '') ? (settings?.themeColor as string) : '#2eff7a';
+  // eigene Farbe = nicht leer und keine der Schnellfarben
+  const customColor = iconColor !== '' && !THEME_PRESETS.includes(iconColor.toLowerCase());
 
   const save = async () => {
     setSaving(true);
@@ -92,21 +94,35 @@ export function InstanceEditor({ open, instance, onClose }: { open: boolean; ins
               </button>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-ink-200/80">{t('inst.iconColor')}</span>
-            <button onClick={() => setIconColor('')} className={`chip ${iconColor === '' ? 'chip-active' : ''}`}>
-              {t('inst.iconColorTheme')}
+        </div>
+        <div>
+          <div className="mb-1.5 flex items-baseline justify-between">
+            <label className="label !mb-0">{t('inst.iconColor')}</label>
+            <span className="text-xs text-ink-200/70">{iconColor === '' ? t('inst.iconColorTheme') : iconColor.toUpperCase()}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* erste Farbe: die Themefarbe (Standard), folgt dem Theme */}
+            <button
+              title={t('inst.iconColorTheme')}
+              aria-label={t('inst.iconColorTheme')}
+              onClick={() => setIconColor('')}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border-2 text-ink-950 transition ${iconColor === '' ? 'border-white' : 'border-transparent hover:border-white/30'}`}
+              style={{ background: themeHex }}
+            >
+              <Icon name="sparkle" size={14} />
             </button>
             {THEME_PRESETS.map((c) => (
               <button
                 key={c}
+                title={c}
                 aria-label={c}
                 onClick={() => setIconColor(c)}
-                className={`h-7 w-7 rounded-lg border-2 transition ${iconColor.toLowerCase() === c ? 'border-white' : 'border-transparent hover:border-white/30'}`}
+                className={`h-8 w-8 rounded-lg border-2 transition ${iconColor.toLowerCase() === c ? 'border-white' : 'border-transparent hover:border-white/30'}`}
                 style={{ background: c }}
               />
             ))}
-            <ColorInput compact value={iconColor || settings?.themeColor || '#2eff7a'} onChange={setIconColor} />
+            {/* eigene Farbe: Regenbogen, solange keine eigene gewaehlt ist */}
+            <ColorInput compact rainbow={!customColor} className={customColor ? '!border-2 !border-white' : '!border-transparent'} value={customColor ? iconColor : themeHex} onChange={setIconColor} />
           </div>
         </div>
         <div>
@@ -147,13 +163,18 @@ export function InstanceEditor({ open, instance, onClose }: { open: boolean; ins
             disabled={!!instance?.isDefault}
             options={[
               ...(options.some((v) => v.id === mcVersion) ? [] : [{ value: mcVersion, label: mcVersion }]),
-              ...options.map((v) => ({ value: v.id, label: v.id, sub: v.type === 'snapshot' ? 'Snapshot' : undefined })),
+              ...options.map((v) => ({ value: v.id, label: v.id, sub: !supported(v.id) ? t('np.unsupported') : v.type === 'snapshot' ? 'Snapshot' : undefined })),
             ]}
           />
+          {!supported(mcVersion) && (
+            <div className="mt-2 text-xs font-semibold text-amber-300">
+              {loaderName(loader)}: {t('np.unsupported')} ({mcVersion})
+            </div>
+          )}
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button className="btn-ghost" onClick={onClose}>{t('inst.cancel')}</button>
-          <button className="btn-accent" onClick={save} disabled={saving || !name.trim()}>
+          <button className="btn-accent" onClick={save} disabled={saving || !name.trim() || !supported(mcVersion)}>
             <Icon name="check" size={15} /> {instance ? t('inst.save') : t('inst.create')}
           </button>
         </div>

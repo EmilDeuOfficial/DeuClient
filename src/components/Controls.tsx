@@ -303,7 +303,7 @@ function hsvToHex(h: number, s: number, v: number): string {
 }
 
 /** Eigener Farbwaehler (statt dem Windows-Dialog): Farbfeld, Farbton-Regler und Hex-Eingabe */
-export function ColorInput({ value, onChange, className = '', compact }: { value: string; onChange: (hex: string) => void; className?: string; compact?: boolean }) {
+export function ColorInput({ value, onChange, className = '', compact, rainbow }: { value: string; onChange: (hex: string) => void; className?: string; compact?: boolean; rainbow?: boolean }) {
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -367,7 +367,7 @@ export function ColorInput({ value, onChange, className = '', compact }: { value
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={compact ? `h-8 w-8 shrink-0 rounded-lg border border-white/20 transition hover:border-white/40 ${open ? 'border-white/50' : ''} ${className}` : `input flex cursor-pointer items-center gap-3 text-left ${open ? '!border-white/30' : ''} ${className}`}
-        style={compact ? { background: value } : undefined}
+        style={compact ? { background: rainbow ? 'conic-gradient(#ff4d5e, #ffd12e, #2eff7a, #2ee6d6, #3b9dff, #9b6bff, #ff5cb8, #ff4d5e)' : value } : undefined}
         aria-label="Farbe waehlen"
       >
         {!compact && (

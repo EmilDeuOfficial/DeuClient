@@ -72,7 +72,7 @@ pub async fn game_versions(loader: &str) -> R<Vec<String>> {
     let mut out: Vec<String> = match loader {
         "quilt" => {
             let list: Vec<Value> = fetch_json(&format!("{QUILT_META}/versions/game")).await?;
-            list.into_iter().filter(|v| v["stable"] == true).filter_map(|v| v["version"].as_str().map(|s| s.to_string())).collect()
+            list.into_iter().filter_map(|v| v["version"].as_str().map(|s| s.to_string())).collect()
         }
         "neoforge" => {
             let mut set = std::collections::BTreeSet::new();

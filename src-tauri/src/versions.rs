@@ -71,7 +71,7 @@ pub async fn get_vanilla_version(id: &str) -> R<Value> {
 /// Fabric: Minecraft-Versionen, die Fabric unterstuetzt
 pub async fn list_fabric_game_versions() -> R<Value> {
     let list: Vec<Value> = fetch_json(&format!("{FABRIC_META}/versions/game")).await?;
-    Ok(Value::Array(list.into_iter().filter(|v| v["stable"] == true).map(|v| v["version"].clone()).collect()))
+    Ok(Value::Array(list.into_iter().map(|v| v["version"].clone()).collect()))
 }
 
 /// Neueste stabile Fabric-Loader-Version fuer eine Minecraft-Version
