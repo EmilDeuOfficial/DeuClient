@@ -114,7 +114,7 @@ const de = {
 
   'home.stats.playtime': 'Gesamte Spielzeit',
   'home.stats.packs': 'Modpacks',
-  'home.stats.mods': 'Mods im Modpack',
+  'home.stats.mods': 'Mods',
   'home.quick': 'Schnellzugriff',
   'home.deuMenu': 'Im Spiel öffnet Rechts-Shift das Mod-Menü',
 
@@ -419,7 +419,7 @@ const en: Record<TKey, string> = {
   'extras.needsFabric': 'Extras need a Fabric modpack.',
   'home.stats.playtime': 'Total play time',
   'home.stats.packs': 'Modpacks',
-  'home.stats.mods': 'Mods in modpack',
+  'home.stats.mods': 'Mods',
   'home.quick': 'Quick access',
   'home.deuMenu': 'In game, Right Shift opens the mod menu',
   'splash.start': 'Starting DeuClient...',

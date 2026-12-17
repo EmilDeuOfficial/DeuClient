@@ -59,8 +59,8 @@ export function Home() {
 
   const winH = useWindowHeight();
   const heroH = Math.min(410, Math.max(340, winH - 380));
-  const playerH = heroH - 40;
-  const playerScale = (playerH / 400) * 1.75;
+  const playerH = heroH - 24;
+  const playerScale = (playerH / 400) * 2.05;
 
   /** laufendes Minecraft beenden (nach Rueckfrage, nicht gespeicherter Fortschritt geht verloren) */
   const stopGame = async () => {
@@ -88,21 +88,20 @@ export function Home() {
         <div className="drift-b pointer-events-none absolute -bottom-40 left-[28%] h-[320px] w-[320px] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.07), transparent)' }} />
 
         {/* Spieler rechts, mit ganz zartem Lichtkegel */}
-        <div className="player-in absolute inset-y-0 right-0 hidden w-[44%] min-[900px]:block" style={{ ['--base' as string]: '350ms' }}>
+        <div className="player-in absolute inset-y-0 right-0 hidden w-[52%] min-[900px]:block" style={{ ['--base' as string]: '350ms' }}>
           <div
             className="pointer-events-none absolute inset-0"
             style={{ background: 'radial-gradient(52% 58% at 50% 44%, rgb(var(--c-accent-400) / 0.14), transparent 72%)' }}
           />
           <div className="absolute inset-x-0 top-4 flex justify-center" style={{ height: playerH }}>
             <div className="relative h-full w-full">
-              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 16, bottom: 34 }} />
+              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 10, bottom: 16 }} />
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-5 text-center text-sm font-medium text-ink-100">Mods</div>
         </div>
 
         {selectedInstance && (
-        <div className="relative flex h-full max-w-[56%] flex-col justify-center gap-0 px-10 max-[900px]:max-w-full">
+        <div className="relative flex h-full max-w-[50%] flex-col justify-center gap-0 px-10 max-[900px]:max-w-full">
           <div className="rise mb-3 text-sm font-medium text-accent-300" style={{ ['--i' as string]: 0, ['--base' as string]: '200ms' }}>
             {greeting}{active ? `, ${active.name}` : ''}
           </div>
