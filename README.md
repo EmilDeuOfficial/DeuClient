@@ -81,99 +81,12 @@ The service in `server/cosmetics` tells DeuClient players what other DeuClient p
 - The service stores one entry per player. Others see it only while it is fresh (8 minutes), and it is deleted after 30 days without use.
 - Switch **Online sync** off in the mod menu to send nothing; your entry is deleted.
 
-Run it on your own server, or on Cloudflare. To try it on your own PC first, run `node server/cosmetics/local.mjs` and start the game with `-Ddeuclient.service=http://127.0.0.1:8787`. Tests: `node --test server/cosmetics/worker.test.mjs`.
-
-### Own server
-
-Needs Node.js 22.13 or newer and no packages. Copy the folder `server/cosmetics` to the server and start it:
-
-```bash
-node server.mjs
-```
-
-It listens on `127.0.0.1:8787` and keeps its database and secret in `data/`. The mod only connects over HTTPS, so put a web server with a certificate in front of it. With a domain that points to the server, [Caddy](https://caddyserver.com/) does that in one command:
-
-```bash
-caddy reverse-proxy --from cosmetics.example.com --to 127.0.0.1:8787
-```
-
-On a Windows server that already serves your domain over HTTPS with Apache, `install-windows.ps1` in that folder does everything: it starts the service at boot and adds `https://<domain>/deuclient/` to the site (run in an administrator PowerShell):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Domain example.com
-```
-
-Bug reports use the same service. The launcher has a **Report a bug** button in the sidebar, and the DeuCore menu (Right Shift) has a **Report a bug** tab that opens the report form in the browser with the mod and Minecraft version filled in. The owner reads the reports at `https://<domain>/deuclient/admin` with the admin token: on your own server it is created in the file `data/admin` (or set the environment variable `ADMIN_TOKEN`), on Cloudflare `deploy-cosmetics.ps1` sets it and shows it once. Each sender can send five reports per hour, and the report page and the admin page never run foreign scripts (strict content security policy).
-
-After an update of the files in `server/cosmetics`, copy them to the server again and run the script once more; it restarts the service. The mod and the service have to match: DeuClient v1.2.1 changed the sign-in, so older service files reject it. If others do not see your cosmetics, look for lines starting with `Online-Cosmetics:` in the game log (`logs/latest.log` in the modpack folder).
-
-With nginx, forward to the same address and set `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without a web server, set `TLS_CERT`, `TLS_KEY` and `HOST=0.0.0.0`. Then enter the address in `mod/mc26/src/main/resources/assets/deucore/online.json` and build DeuCore and the installer.
-
-### Cloudflare
-
-Needs a free Cloudflare account and Node.js:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\deploy-cosmetics.ps1
-```
-
-The script signs you in through the browser, creates the database, uploads the service and writes its address into the mod. Build DeuCore and the installer afterwards.
-
 ## Install
 
-1. Run `DeuClient-Setup.exe` (from a [release](https://github.com/EmilDeuOfficial/DeuClient/releases), or build it yourself).
+1. Run `DeuClient-Setup.exe` (from a [release](https://github.com/EmilDeuOfficial/DeuClient/releases)).
 2. Start DeuClient, sign in with Microsoft and press **Spielen** / **Play**.
 
 You need Windows 10 or 11 (x64). Java is handled by the launcher.
-
-## Build from source
-
-| Tool | Needed for |
-| --- | --- |
-| Node.js 20 or newer | Launcher (tested with Node 24) |
-| JDK 25 or newer | DeuCore |
-| Git | Getting the source |
-
-Everything in one step (all mod versions, then the launcher and installer):
-
-```powershell
-git clone https://github.com/EmilDeuOfficial/DeuClient.git
-```
-
-```powershell
-cd DeuClient
-```
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
-```
-
-The installer is written to `release\DeuClient-Setup.exe`.
-
-Launcher only (uses the DeuCore jars already in `resources/mods/`):
-
-```powershell
-npm install
-```
-
-```powershell
-npm run dev
-```
-
-The launcher runs on a Rust backend with Tauri 2 (`src-tauri/`). The interface in `src/` talks to it through `src/bridge.ts`, which maps every call to one Rust command (`ipc`) that dispatches by channel name. Data lives in `%APPDATA%\.deuclient`. Accounts are stored in `accounts-rust.json`; launchers older than v1.5 (Electron) used a different token format, so everybody signs in once after updating.
-
-You need the Rust toolchain (stable, MSVC target) and the Visual Studio Build Tools.
-
-| Command | Result |
-| --- | --- |
-| `npm run dev` | Vite dev server plus the Tauri window |
-| `npm run dev:web` | Only the Vite dev server (interface in a browser, no backend) |
-| `npm run typecheck` | TypeScript check for the interface |
-| `npx tauri build --debug --no-bundle` | Debug build with the interface embedded (`src-tauri/target/debug/deuclient.exe`) |
-| `npm run build` | Icons, embedded mods, release build and installer (`release/DeuClient-Setup.exe`; all mod versions must be built first) |
-| `npm run release` | Publishes the built installer as a GitHub release |
-
-More in the wiki: [Building](https://github.com/EmilDeuOfficial/DeuClient/wiki/Building), [Development](https://github.com/EmilDeuOfficial/DeuClient/wiki/Development), [Releases](https://github.com/EmilDeuOfficial/DeuClient/wiki/Releases-and-Updates).
 
 ## Project layout
 
@@ -183,7 +96,7 @@ src/         Launcher interface (React, Tailwind)
 shared/      Types shared by both
 mod/         DeuCore: one source (mc26) for Minecraft 1.21 to 26.4
 resources/   Files shipped with the launcher (DeuCore jars, default settings)
-server/      Online service for cosmetics (Cloudflare Worker)
+server/      Online service for cosmetics
 tools/       Build and asset scripts (icons, fonts, capes, wings)
 img/         Logo and icon sources
 public/      Static files of the interface
