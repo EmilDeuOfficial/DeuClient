@@ -58,8 +58,8 @@ export function Home() {
   const busy = launching || game.running;
 
   const winH = useWindowHeight();
-  const heroH = Math.min(410, Math.max(340, winH - 380));
-  const playerH = heroH - 24;
+  const heroH = Math.min(480, Math.max(360, winH - 310));
+  const playerH = heroH - 16;
   const playerScale = (playerH / 400) * 2.05;
 
   /** laufendes Minecraft beenden (nach Rueckfrage, nicht gespeicherter Fortschritt geht verloren) */
@@ -95,7 +95,7 @@ export function Home() {
           />
           <div className="absolute inset-x-0 top-4 flex justify-center" style={{ height: playerH }}>
             <div className="relative h-full w-full">
-              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 10, bottom: 16 }} />
+              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 6, bottom: 12 }} />
             </div>
           </div>
         </div>

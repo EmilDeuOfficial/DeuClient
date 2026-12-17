@@ -436,7 +436,7 @@ input[type='range'].deu-range::-webkit-slider-thumb {
   }
   .card-hover:not(:disabled):hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgb(var(--c-accent-400) / 0.14);
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.8);
   }
   .btn-accent:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgb(var(--c-accent-400) / 0.6); }
   .btn-ghost:not(:disabled):hover, .btn-alt:not(:disabled):hover { transform: translateY(-1px); }
