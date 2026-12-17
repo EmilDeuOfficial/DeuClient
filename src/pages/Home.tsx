@@ -95,7 +95,7 @@ export function Home() {
           />
           <div className="absolute inset-x-0 top-4 flex justify-center" style={{ height: playerH }}>
             <div className="relative h-full w-full">
-              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 6, bottom: 12 }} />
+              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings="" height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 6, bottom: 12 }} />
             </div>
           </div>
         </div>
