@@ -20,6 +20,7 @@ mod msauth;
 mod nbt;
 mod net;
 mod paths;
+mod presence;
 mod report;
 mod settings;
 mod setup;

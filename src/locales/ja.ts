@@ -250,6 +250,7 @@ const ja: Record<TKey, string> = {
   'set.minimize': '最小化',
   'set.close': '閉じる',
   'set.console': '起動時にコンソールを表示',
+  'set.discord': 'DeuClient をプレイ中であることを Discord に表示',
   'set.parallel': '並列ダウンロード',
   'set.language': '言語',
   'set.accounts': 'アカウント',

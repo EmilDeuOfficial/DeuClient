@@ -250,6 +250,7 @@ const ru: Record<TKey, string> = {
   'set.minimize': 'Свернуть',
   'set.close': 'Закрыть',
   'set.console': 'Показывать консоль при запуске',
+  'set.discord': 'Показывать в Discord, что я играю в DeuClient',
   'set.parallel': 'Параллельные загрузки',
   'set.language': 'Язык',
   'set.accounts': 'Аккаунты',

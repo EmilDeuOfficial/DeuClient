@@ -250,6 +250,7 @@ const fr: Record<TKey, string> = {
   'set.minimize': 'Réduire',
   'set.close': 'Fermer',
   'set.console': 'Afficher la console au lancement',
+  'set.discord': 'Afficher sur Discord que je joue à DeuClient',
   'set.parallel': 'Téléchargements en parallèle',
   'set.language': 'Langue',
   'set.accounts': 'Comptes',

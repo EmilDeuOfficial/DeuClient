@@ -250,6 +250,7 @@ const zh: Record<TKey, string> = {
   'set.minimize': '最小化',
   'set.close': '关闭',
   'set.console': '启动时显示控制台',
+  'set.discord': '在 Discord 上显示我正在玩 DeuClient',
   'set.parallel': '并行下载',
   'set.language': '语言',
   'set.accounts': '账号',

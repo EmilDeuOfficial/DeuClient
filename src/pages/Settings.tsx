@@ -240,6 +240,9 @@ export function Settings() {
         <label className="flex items-center justify-between text-sm font-semibold">
           {t('set.console')} <Toggle checked={settings.showConsole} onChange={(v) => updateSettings({ showConsole: v })} />
         </label>
+        <label className="flex items-center justify-between text-sm font-semibold">
+          {t('set.discord')} <Toggle checked={settings.discordPresence} onChange={(v) => updateSettings({ discordPresence: v })} />
+        </label>
         <div>
           <div className="mb-2 flex justify-between">
             <label className="label !mb-0">{t('set.parallel')}</label>

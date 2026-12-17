@@ -250,6 +250,7 @@ const es: Record<TKey, string> = {
   'set.minimize': 'Minimizar',
   'set.close': 'Cerrar',
   'set.console': 'Mostrar la consola al iniciar',
+  'set.discord': 'Mostrar en Discord que juego a DeuClient',
   'set.parallel': 'Descargas en paralelo',
   'set.language': 'Idioma',
   'set.accounts': 'Cuentas',

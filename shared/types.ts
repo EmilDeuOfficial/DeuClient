@@ -117,6 +117,7 @@ export interface Settings {
   afterLaunch: 'keep' | 'minimize' | 'close';
   language: Language;
   showConsole: boolean;
+  discordPresence: boolean;
   parallelDownloads: number;
   selectedInstance: string;
   /** Launcher beim Windows-Start starten */

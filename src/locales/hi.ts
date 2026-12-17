@@ -250,6 +250,7 @@ const hi: Record<TKey, string> = {
   'set.minimize': 'छोटा करें',
   'set.close': 'बंद करें',
   'set.console': 'शुरू करते समय कंसोल दिखाएँ',
+  'set.discord': 'Discord पर दिखाएँ कि मैं DeuClient खेल रहा हूँ',
   'set.parallel': 'समानांतर डाउनलोड',
   'set.language': 'भाषा',
   'set.accounts': 'खाते',

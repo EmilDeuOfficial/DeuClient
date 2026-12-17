@@ -24,6 +24,7 @@ pub fn defaults() -> Map<String, Value> {
         "afterLaunch": "minimize",
         "language": "de",
         "showConsole": true,
+        "discordPresence": true,
         "parallelDownloads": 12,
         "selectedInstance": "deusmp",
         "launchOnStartup": false,
@@ -61,6 +62,10 @@ pub fn save(patch: &Value) -> Value {
         for (k, v) in p {
             cur.insert(k.clone(), v.clone());
         }
+    }
+    // Schalter ausgeschaltet: laufenden Discord-Status sofort entfernen
+    if patch.get("discordPresence").and_then(|v| v.as_bool()) == Some(false) {
+        crate::presence::clear();
     }
     let out = Value::Object(cur.clone());
     let _ = write_json(&PATHS.settings, &out);
