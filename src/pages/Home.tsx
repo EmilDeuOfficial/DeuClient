@@ -59,8 +59,8 @@ export function Home() {
 
   const winH = useWindowHeight();
   const heroH = Math.min(410, Math.max(340, winH - 380));
-  const playerH = heroH - 56;
-  const playerScale = (playerH / 400) * 1.55;
+  const playerH = heroH - 40;
+  const playerScale = (playerH / 400) * 1.75;
 
   /** laufendes Minecraft beenden (nach Rueckfrage, nicht gespeicherter Fortschritt geht verloren) */
   const stopGame = async () => {
@@ -93,12 +93,12 @@ export function Home() {
             className="pointer-events-none absolute inset-0"
             style={{ background: 'radial-gradient(52% 58% at 50% 44%, rgb(var(--c-accent-400) / 0.14), transparent 72%)' }}
           />
-          <div className="absolute inset-x-0 top-6 flex justify-center" style={{ height: playerH }}>
+          <div className="absolute inset-x-0 top-4 flex justify-center" style={{ height: playerH }}>
             <div className="relative h-full w-full">
               <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings={look.wings} height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 16, bottom: 34 }} />
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-5 text-center text-sm font-medium text-ink-100">{active?.name ?? t('home.welcomeGuest')}</div>
+          <div className="absolute inset-x-0 bottom-5 text-center text-sm font-medium text-ink-100">Mods</div>
         </div>
 
         {selectedInstance && (

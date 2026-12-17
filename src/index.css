@@ -489,14 +489,9 @@ input[type='range'].deu-range::-webkit-slider-thumb {
 }
 
 /* ---------- Druck-Feedback fuer jeden Knopf (siehe press.ts): kurzes, leises Einfedern ---------- */
-@keyframes press { 0% { scale: 1; } 35% { scale: 0.955; } 100% { scale: 1; } }
-@keyframes pressLg { 0% { scale: 1; } 35% { scale: 0.99; } 100% { scale: 1; } }
-.press { animation: press 260ms var(--ease-out); }
-.press-lg { animation: pressLg 300ms var(--ease-out); }
 /* Haelt man gedrueckt, bleibt der Knopf leicht eingefedert */
 button:not(:disabled):not(.nav-btn):active { scale: 0.965; transition: scale 90ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
-  .press, .press-lg { animation: none; }
   button:not(:disabled):active { scale: 1; }
 }
 
