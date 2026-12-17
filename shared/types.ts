@@ -3,7 +3,7 @@
  * Nur Typen - nichts hiervon existiert zur Laufzeit.
  */
 
-export type Language = 'de' | 'en';
+export type Language = 'de' | 'en' | 'es' | 'fr' | 'it' | 'pt' | 'ru' | 'zh' | 'ja' | 'hi';
 export type LoaderType = 'vanilla' | 'fabric';
 export type ContentType = 'mod' | 'resourcepack' | 'shader' | 'datapack';
 

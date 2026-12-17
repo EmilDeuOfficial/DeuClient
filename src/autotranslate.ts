@@ -5,6 +5,8 @@
  * einen kurzen Bindestrich ersetzt. Fuer Dialoge (confirm) gibt es tx().
  */
 
+import type { Language } from '../shared/types';
+
 const EN: Record<string, string> = {
   // ---- Shop
   'Capes und Flügel für den DeuClient - alles kostenlos. Gestalte dein eigenes Cape oder lade ein Bild hoch.': 'Capes and wings for DeuClient - all free. Design your own cape or upload an image.',
@@ -368,7 +370,7 @@ const RULES: Rule[] = [
     `Forward port ${m[1]} in your router via UPnP now?\n\nAfterwards your server is reachable from the internet. Only share the IP with people you trust.`],
 ];
 
-let lang: 'de' | 'en' = 'de';
+let lang: Language = 'de';
 const original = new Map<Node, string>();
 const originalAttr = new Map<Element, Map<string, string>>();
 const ATTRS = ['placeholder', 'title', 'aria-label'];
@@ -385,8 +387,8 @@ function lookup(text: string): string | null {
 /** Lange Gedankenstriche entfernen, bei Englisch zusaetzlich uebersetzen */
 function convert(text: string): string {
   const flat = text.replace(/[–—]/g, '-');
-  if (lang !== 'en') return flat;
-  return lookup(flat) ?? flat;
+  if (lang === 'de') return flat;
+  return lookup(flat) ?? flat; // alle anderen Sprachen: fest eingebaute deutsche Saetze erscheinen englisch
 }
 
 export function tx(de: string): string {
@@ -394,8 +396,8 @@ export function tx(de: string): string {
 }
 
 /** Einzelne Zeile uebersetzen, ohne den globalen Uebersetzer zu aktivieren (Konsolenfenster) */
-export function translateLine(de: string, language: 'de' | 'en'): string {
-  return language === 'en' ? lookup(de) ?? de : de;
+export function translateLine(de: string, language: Language): string {
+  return language === 'de' ? de : lookup(de) ?? de;
 }
 
 function processText(n: Text) {
@@ -432,7 +434,7 @@ function walk(root: Node) {
 
 let observer: MutationObserver | null = null;
 
-export function setTranslateLanguage(next: 'de' | 'en') {
+export function setTranslateLanguage(next: Language) {
   // beim Wechsel: bereits uebersetzte Texte auf Deutsch zuruecksetzen und neu verarbeiten
   if (next !== lang) {
     for (const [n, v] of original) if (n.isConnected) n.nodeValue = v;

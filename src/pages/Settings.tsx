@@ -6,6 +6,7 @@ import { Toggle } from '../components/Common';
 import { ColorInput, NumberInput } from '../components/Controls';
 import { Icon, type IconName } from '../components/Icons';
 import { SkinHead } from '../components/SkinHead';
+import { LANGUAGES } from '../i18n';
 import { useApp } from '../store';
 import { THEME_PRESETS } from '../theme';
 import { shortVersion } from '../version';
@@ -259,8 +260,8 @@ export function Settings() {
 
       {tab === 'look' && (
       <Section icon="globe" title={t('set.language')}>
-        <div className="grid grid-cols-2 gap-2">
-          {([['de', '🇩🇪 Deutsch'], ['en', '🇬🇧 English']] as const).map(([code, label]) => (
+        <div className="grid grid-cols-2 gap-2 min-[900px]:grid-cols-3 xl:grid-cols-5">
+          {LANGUAGES.map(([code, label]) => (
             <button
               key={code}
               onClick={() => updateSettings({ language: code })}

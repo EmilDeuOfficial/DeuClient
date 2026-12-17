@@ -71,9 +71,9 @@ pub fn save(patch: &Value) -> Value {
 pub fn str(key: &str) -> String {
     get().get(key).and_then(|v| v.as_str()).unwrap_or("").to_string()
 }
-/// Oberflaeche steht auf Englisch (fuer Texte, die das Betriebssystem anzeigt: Fenstertitel, Dateidialoge)
+/// Oberflaeche steht nicht auf Deutsch, also Englisch fuer Texte, die das Betriebssystem anzeigt (Fenstertitel, Dateidialoge)
 pub fn en() -> bool {
-    str("language") == "en"
+    str("language") != "de"
 }
 pub fn bool(key: &str) -> bool {
     get().get(key).and_then(|v| v.as_bool()).unwrap_or(false)

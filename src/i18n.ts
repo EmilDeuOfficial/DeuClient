@@ -1,5 +1,13 @@
-/** Übersetzungen Deutsch / Englisch. Deutsch ist die Standardsprache. */
+/** Uebersetzungen der Oberflaeche. Deutsch ist die Standardsprache, Englisch die Rueckfalleben fuer fehlende Eintraege. */
 import type { Language } from '../shared/types';
+import es from './locales/es';
+import fr from './locales/fr';
+import hi from './locales/hi';
+import it from './locales/it';
+import ja from './locales/ja';
+import pt from './locales/pt';
+import ru from './locales/ru';
+import zh from './locales/zh';
 
 const de = {
   'nav.home': 'Home',
@@ -603,8 +611,22 @@ const en: Record<TKey, string> = {
   'common.error': 'Error',
 };
 
-const dicts: Record<Language, Record<TKey, string>> = { de, en };
+const dicts: Record<Language, Record<TKey, string>> = { de, en, es, fr, it, pt, ru, zh, ja, hi };
+
+/** Auswahl in den Einstellungen: Eigenname der Sprache */
+export const LANGUAGES: [Language, string][] = [
+  ['de', 'Deutsch'],
+  ['en', 'English'],
+  ['es', 'Español'],
+  ['fr', 'Français'],
+  ['it', 'Italiano'],
+  ['pt', 'Português'],
+  ['ru', 'Русский'],
+  ['zh', '简体中文'],
+  ['ja', '日本語'],
+  ['hi', 'हिन्दी'],
+];
 
 export function translate(lang: Language, key: TKey): string {
-  return dicts[lang]?.[key] ?? de[key] ?? key;
+  return dicts[lang]?.[key] ?? en[key] ?? de[key] ?? key;
 }

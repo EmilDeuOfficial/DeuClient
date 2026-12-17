@@ -24,7 +24,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Shop with capes and wings, 3D preview, own capes from a pixel editor or an image
 - Host your own Paper or Vanilla server on your PC, with live console, player list and optional UPnP port forwarding
 - First-start setup: pick maximum FPS, balanced or best visuals; the launcher then sets memory, Java arguments, process priority and the DeuCore features to fit your PC (repeatable in the settings)
-- Theme color for launcher and game, German and English interface
+- Theme color for launcher and game; launcher in 10 languages (German, English, Spanish, French, Italian, Portuguese, Russian, Chinese, Japanese, Hindi), the game in German and English
 - Finds Java or downloads Eclipse Temurin, parallel downloads with checksum verification
 - NSIS installer in a dark design, automatic updates from GitHub releases: a new version is downloaded and installed in the loading screen when the launcher starts
 
@@ -64,7 +64,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - **Discord**: current call, members, mute and deafen in game, text channels, own friends list
   - Discord asks for permission only when you press **Sign in** in the Discord window (Ctrl+Y), once for all modpacks; never automatically at game start
 - **Scout**: summary card next to another player's inventory when a server lets you open it (for example `/invsee`)
-- German and English, following the Minecraft language
+- The launcher language is chosen in the settings (10 languages; texts that are not translated yet appear in English). The mod follows the Minecraft language: German or English
 
 | Minecraft | DeuCore |
 | --- | --- |
