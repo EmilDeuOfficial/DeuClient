@@ -1,7 +1,7 @@
 /**
  * Renders the in-game logo assets of the DeuCore mods from img/:
  *   - gui/emblem.png      emblem (img/emblem.svg), 256x256
- *   - gui/wordmark.png    DeuClient logo (img/logo.png), 1024 px wide, used for loading screen and main menu
+ *   - gui/wordmark.png    DeuClient pixel lettering (img/wordmark-pixel.png), 1024 px wide, used for loading screen and main menu
  *   - icon.png, icon/icon_32.png, icon/icon_64.png   window and mod icons
  *   - font/logo.png       16x16 glyph shown next to the player name (26.3 only)
  */
@@ -11,7 +11,7 @@ const { Resvg } = require('@resvg/resvg-js');
 
 const root = path.resolve(__dirname, '..');
 const emblemSvg = fs.readFileSync(path.join(root, 'img', 'emblem.svg'), 'utf8');
-const logoPng = fs.readFileSync(path.join(root, 'img', 'logo.png'));
+const logoPng = fs.readFileSync(path.join(root, 'img', 'wordmark-pixel.png'));
 
 const renderSvg = (svg, width) => new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
 
