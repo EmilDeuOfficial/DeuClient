@@ -13,6 +13,8 @@ mod instances;
 mod ipc;
 mod java;
 mod launch;
+mod loaders;
+mod launcherimport;
 mod migrate;
 mod misc;
 mod modrinth;

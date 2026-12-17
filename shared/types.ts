@@ -4,7 +4,7 @@
  */
 
 export type Language = 'de' | 'en' | 'es' | 'fr' | 'it' | 'pt' | 'ru' | 'zh' | 'ja' | 'hi';
-export type LoaderType = 'vanilla' | 'fabric';
+export type LoaderType = 'vanilla' | 'fabric' | 'quilt' | 'forge' | 'neoforge';
 export type ContentType = 'mod' | 'resourcepack' | 'shader' | 'datapack';
 
 /** Ergebnis von "Dateien in ein Modpack ziehen" */
@@ -36,6 +36,8 @@ export interface Instance {
   loaderVersion?: string;
   /** Schlüssel eines eingebauten Icons (siehe src/components/InstanceIcon.tsx) */
   icon: string;
+  /** Eigene Icon-Farbe (#rrggbb); leer = Themefarbe */
+  iconColor?: string;
   created: number;
   lastPlayed?: number;
   /** Standard-Modpack "DeuClient" - kann nicht gelöscht werden */
@@ -97,11 +99,24 @@ export interface InstanceStats {
   sizeMb: number;
 }
 
+/** Modpack eines anderen Launchers (CurseForge App, Modrinth App, Prism Launcher), das sich uebernehmen laesst */
+export interface LauncherPack {
+  source: string;
+  name: string;
+  mcVersion: string;
+  loader: string;
+  mods: number;
+  path: string;
+  supported: boolean;
+}
+
 export interface NewInstanceInput {
   name: string;
   mcVersion: string;
   loader: LoaderType;
   icon: string;
+  /** Eigene Icon-Farbe (#rrggbb); leer = Themefarbe */
+  iconColor?: string;
   /** ohne DeuClient-Mods (nur Fabric) */
   noDeu?: boolean;
 }
@@ -376,6 +391,7 @@ export interface EventMap {
   'game:state': GameState;
   'game:log': string[];
   'download:progress': ProgressEvent;
+  'launchers:progress': { done: number; total: number; name: string };
   'accounts:changed': AccountsState;
   'instances:changed': Instance[];
   'server:log': { id: string; lines: string[] };

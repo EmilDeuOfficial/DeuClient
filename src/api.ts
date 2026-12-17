@@ -5,7 +5,7 @@
 import type {
   AccountsState, AddFilesResult, ContentType, EventMap, GameState, InstalledContent, InstallResult, Instance, JavaInstall,
   LaunchOptions, McVersion, ModrinthCategory, ModrinthProject, ModrinthSearchParams, ModrinthSearchResult,
-  ModrinthVersion, NewInstanceInput, Settings, UpdateStatus, SystemInfo, WorldInfo, WorldSettings, ScreenshotInfo, InstanceStats, ServerConfig, ServerRuntime, NewServerInput, ServerAddresses, CustomCape, EquippedCosmetics,
+  ModrinthVersion, NewInstanceInput, LauncherPack, Settings, UpdateStatus, SystemInfo, WorldInfo, WorldSettings, ScreenshotInfo, InstanceStats, ServerConfig, ServerRuntime, NewServerInput, ServerAddresses, CustomCape, EquippedCosmetics,
 } from '../shared/types';
 
 declare global {
@@ -70,6 +70,8 @@ export const api = {
     list: () => inv<Instance[]>('instances:list'),
     ensureDefault: () => inv<Instance>('instances:ensureDefault'),
     create: (input: NewInstanceInput) => inv<Instance>('instances:create', input),
+    scanLaunchers: () => inv<LauncherPack[]>('launchers:scan'),
+    importLaunchers: (paths: string[]) => inv<Instance[]>('launchers:import', paths),
     update: (id: string, patch: Partial<Instance>) => inv<Instance>('instances:update', id, patch),
     remove: (id: string) => inv<void>('instances:delete', id),
     openFolder: (id: string, sub?: string) => inv<void>('instances:openFolder', id, sub),
@@ -87,6 +89,7 @@ export const api = {
   versions: {
     list: (snapshots = false) => inv<McVersion[]>('versions:list', snapshots),
     fabric: () => inv<string[]>('versions:fabric'),
+    loader: (loader: string) => inv<string[]>('versions:loader', loader),
   },
   game: {
     launch: (opts: LaunchOptions) => inv<void>('game:launch', opts),

@@ -12,6 +12,7 @@ import { confirmDialog } from './Confirm';
 import { Select } from './Controls';
 import { Icon } from './Icons';
 import { InstanceIcon } from './InstanceIcon';
+import { modLoaders, searchLoader } from '../loaders';
 import { useApp } from '../store';
 
 /** Kombinierte Ansicht im Modpack: installierte Inhalte + "Hinzufügen" (Modrinth-Suche) */
@@ -90,7 +91,7 @@ export function Discover({ inst, type, installedIds, onInstalled }: { inst: Inst
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
   const [onlyCompatible, setOnlyCompatible] = useState(true);
   const [gameVersion, setGameVersion] = useState(inst?.mcVersion ?? '');
-  const [loader, setLoader] = useState(inst?.loader === 'fabric' ? 'fabric' : '');
+  const [loader, setLoader] = useState(searchLoader(inst?.loader));
   const [hits, setHits] = useState<ModrinthHit[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -114,7 +115,7 @@ export function Discover({ inst, type, installedIds, onInstalled }: { inst: Inst
   useEffect(() => {
     if (onlyCompatible && inst) {
       setGameVersion(inst.mcVersion);
-      setLoader(inst.loader === 'fabric' ? 'fabric' : '');
+      setLoader(searchLoader(inst.loader));
     }
   }, [onlyCompatible, inst]);
 
@@ -287,7 +288,7 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
     setShown(null);
     if (!id || !inst) return;
     void api.modrinth.project(id).then(setProject);
-    const loaders = type === 'mod' ? [inst.loader === 'fabric' ? 'fabric' : 'minecraft'] : type === 'resourcepack' ? ['minecraft'] : type === 'datapack' ? ['datapack'] : undefined;
+    const loaders = type === 'mod' ? modLoaders(inst.loader) : type === 'resourcepack' ? ['minecraft'] : type === 'datapack' ? ['datapack'] : undefined;
     void api.modrinth.versions(id, loaders, [inst.mcVersion]).then(setVersions).catch(() => undefined);
   }, [id, inst, type]);
 

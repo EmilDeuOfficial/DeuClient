@@ -8,6 +8,7 @@ import { confirmDialog } from '../components/Confirm';
 import { Icon, type IconName } from '../components/Icons';
 import { Select } from '../components/Controls';
 import { InstanceIcon } from '../components/InstanceIcon';
+import { loaderName } from '../loaders';
 import { Player3D } from '../components/Player3D';
 import { useApp, type Page } from '../store';
 import { formatPlayTime } from './Modpacks';
@@ -77,7 +78,7 @@ export function Home() {
   const greeting = t(hour < 5 ? 'home.greet.night' : hour < 11 ? 'home.greet.morning' : hour < 18 ? 'home.greet.day' : 'home.greet.evening');
   const recent = [...instances].sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)).slice(0, 6);
 
-  const loader = selectedInstance ? (selectedInstance.loader === 'fabric' ? 'Fabric' : 'Vanilla') : '';
+  const loader = selectedInstance ? (loaderName(selectedInstance.loader)) : '';
 
   return (
     <div className="mx-auto flex max-w-[1180px] flex-col gap-4">
@@ -142,7 +143,7 @@ export function Home() {
                 else void updateSettings({ selectedInstance: id });
               }}
               options={[
-                ...instances.map((i) => ({ value: i.id, label: i.name, sub: `${i.mcVersion} · ${i.loader}`, icon: <InstanceIcon icon={i.icon} size={30} /> })),
+                ...instances.map((i) => ({ value: i.id, label: i.name, sub: `${i.mcVersion} · ${i.loader}`, icon: <InstanceIcon icon={i.icon} color={i.iconColor} size={30} /> })),
                 { value: NEW_PACK, label: t('inst.new'), icon: <Icon name="plus" size={16} className="mx-1.5 text-accent-300" /> },
               ]}
               renderTrigger={() => (
@@ -188,10 +189,10 @@ export function Home() {
                   className={`card card-hover group flex items-center gap-3 p-3 text-left ${sel ? '!border-accent-400/50 bg-accent-400/[0.06]' : ''}`}
                   style={{ ['--i' as string]: idx + 6 }}
                 >
-                  <span className="transition-transform duration-300 ease-out group-hover:scale-105"><InstanceIcon icon={i.icon} size={44} /></span>
+                  <span className="transition-transform duration-300 ease-out group-hover:scale-105"><InstanceIcon icon={i.icon} color={i.iconColor} size={44} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">{i.name}</span>
-                    <span className="block text-[11px] text-ink-200/70">{i.mcVersion} · {i.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</span>
+                    <span className="block text-[11px] text-ink-200/70">{i.mcVersion} · {loaderName(i.loader)}</span>
                     <span className="block text-[11px] text-ink-200/55">{i.playTimeMs ? formatPlayTime(i.playTimeMs) : t('home.neverPlayed')}</span>
                   </span>
                 </button>

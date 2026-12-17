@@ -175,6 +175,7 @@ async fn dispatch(win: &WebviewWindow, ch: &str, a: A) -> R<Value> {
 
         /* ---------- Versionen ---------- */
         "versions:list" => versions::list_versions(a.b(0)).await,
+        "versions:loader" => Ok(json!(crate::loaders::game_versions(&a.s(0)).await?)),
         "versions:fabric" => versions::list_fabric_game_versions().await,
 
         /* ---------- Java ---------- */
@@ -280,6 +281,12 @@ async fn dispatch(win: &WebviewWindow, ch: &str, a: A) -> R<Value> {
             let inst = r?;
             changed_instances();
             to_v(inst)
+        }
+        "launchers:scan" => Ok(tokio::task::spawn_blocking(crate::launcherimport::scan).await.map_err(|e| crate::errors::AppError::new(e.to_string()))?),
+        "launchers:import" => {
+            let list = crate::launcherimport::import(a.strs(0)).await?;
+            changed_instances();
+            Ok(Value::Array(list))
         }
         "instances:create" => {
             let inst = instances::create_instance(&a.v(0), None)?;

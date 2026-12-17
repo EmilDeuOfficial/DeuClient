@@ -155,6 +155,10 @@ pub fn prepare_options(inst: &Inst) {
     }
 }
 
+fn valid_hex(c: &str) -> bool {
+    c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|ch| ch.is_ascii_hexdigit())
+}
+
 pub fn now_ms() -> f64 {
     std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0)
 }
@@ -169,6 +173,9 @@ pub fn create_instance(input: &Value, id: Option<&str>) -> R<Inst> {
     inst.insert("mcVersion".into(), input["mcVersion"].clone());
     inst.insert("loader".into(), json!(loader));
     inst.insert("icon".into(), json!(input["icon"].as_str().filter(|s| !s.is_empty()).unwrap_or("grass")));
+    if let Some(c) = input["iconColor"].as_str().filter(|c| valid_hex(c)) {
+        inst.insert("iconColor".into(), json!(c));
+    }
     inst.insert("created".into(), json!(now_ms()));
     if input["noDeu"].as_bool().unwrap_or(false) && loader == "fabric" {
         inst.insert("noDeu".into(), json!(true));
@@ -192,7 +199,10 @@ pub fn update_instance(id: &str, patch: &Value) -> R<Inst> {
         if k == "id" || k == "isDefault" {
             continue;
         }
-        if v.is_null() {
+        // Icon-Farbe: leer oder ungueltig = Themefarbe (Eintrag entfernen)
+        if k == "iconColor" && !v.as_str().map(valid_hex).unwrap_or(false) {
+            inst.remove(&k);
+        } else if v.is_null() {
             inst.remove(&k);
         } else {
             inst.insert(k, v);

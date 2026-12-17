@@ -85,7 +85,7 @@ export function Extras() {
         {target && (
           <label className="flex shrink-0 items-center gap-2">
             <span className="text-xs font-medium text-ink-200/80">{t('extras.target')}</span>
-            <Select className="!w-60" value={target.id} onChange={setTargetId} options={fabricPacks.map((i) => ({ value: i.id, label: i.name, sub: i.mcVersion, icon: <InstanceIcon icon={i.icon} size={26} /> }))} />
+            <Select className="!w-60" value={target.id} onChange={setTargetId} options={fabricPacks.map((i) => ({ value: i.id, label: i.name, sub: i.mcVersion, icon: <InstanceIcon icon={i.icon} color={i.iconColor} size={26} /> }))} />
           </label>
         )}
       </div>

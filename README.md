@@ -14,9 +14,10 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 ### Launcher
 
 - Microsoft login with several accounts; tokens are encrypted with Windows DPAPI. There is no offline login
-- Modpacks with their own game folder, memory, icon and Minecraft version: mods, resource packs, shaders, datapacks, worlds, screenshots and settings per modpack
+- Modpacks with Fabric, Quilt, Forge, NeoForge or Vanilla (Forge and NeoForge are set up on the first launch), their own game folder, memory, icon, icon color and Minecraft version: mods, resource packs, shaders, datapacks, worlds, screenshots and settings per modpack
 - Drag your own `.jar` and `.zip` files into a modpack (or onto its card): mods, resource packs, shaders and datapacks are sorted by their content
 - Datapacks of a modpack apply to every world; with DeuCore also to newly created ones
+- **New modpack** menu: import a `.mrpack` file, copy all modpacks from the CurseForge app, the Modrinth App or Prism Launcher, or create your own
 - Modrinth built in: search, filters, dependencies, updates and `.mrpack` import
 - Fabric modpacks come with Sodium, Lithium, FerriteCore, ImmediatelyFast and EntityCulling preinstalled (a deleted one stays deleted)
 - World editor: name, game mode, difficulty, cheats and game rules; deleted worlds and screenshots go to the Windows recycle bin
@@ -25,6 +26,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Host your own Paper or Vanilla server on your PC, with live console, player list and optional UPnP port forwarding
 - First-start setup: pick maximum FPS, balanced or best visuals; the launcher then sets memory, Java arguments, process priority and the DeuCore features to fit your PC (repeatable in the settings)
 - Theme color for launcher and game; launcher in 10 languages (German, English, Spanish, French, Italian, Portuguese, Russian, Chinese, Japanese, Hindi), the game in German and English
+- Discord status "Playing DeuClient" while Minecraft runs (can be turned off in the settings)
 - Finds Java or downloads Eclipse Temurin, parallel downloads with checksum verification
 - NSIS installer in a dark design, automatic updates from GitHub releases: a new version is downloaded and installed in the loading screen when the launcher starts
 

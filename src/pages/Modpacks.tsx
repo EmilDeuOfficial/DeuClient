@@ -13,6 +13,8 @@ import { Icon, type IconName } from '../components/Icons';
 import { InstanceIcon } from '../components/InstanceIcon';
 import { useApp } from '../store';
 import { InstanceEditor } from './Instances';
+import { NewPackMenu } from '../components/NewPackMenu';
+import { loaderName } from '../loaders';
 import { GAME_MODE_KEYS, WorldEditor } from './WorldEditor';
 
 export function formatPlayTime(ms?: number): string {
@@ -43,23 +45,12 @@ function DefaultBadge({ label, className = '' }: { label: string; className?: st
 function ModpackList() {
   const { t, instances, selectedInstance, openPack, launch, launching, game, accounts, toast, settings, updateSettings } = useApp();
   const [editing, setEditing] = useState(false);
+  const [newMenu, setNewMenu] = useState(false);
   const compact = settings?.packView === 'compact';
   const play = (id: string) => (accounts.activeUuid ? launch(id) : toast(t('home.loginFirst'), 'error'));
   const addFiles = useAddFiles();
   const [core, setCore] = useState<string[]>([]);
   useEffect(() => void api.app.deuCore().then((i) => setCore(i?.minecraft ?? [])), []);
-
-  const importPack = async () => {
-    try {
-      const inst = await api.modrinth.importMrpack();
-      if (inst) {
-        toast(`${inst.name} ✓`, 'success');
-        openPack(inst.id);
-      }
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -87,10 +78,7 @@ function ModpackList() {
               );
             })}
           </div>
-          <button className="btn-ghost" onClick={importPack}>
-            <Icon name="upload" size={16} /> {t('inst.import')}
-          </button>
-          <button className="btn-accent" onClick={() => setEditing(true)}>
+          <button className="btn-accent" onClick={() => setNewMenu(true)}>
             <Icon name="plus" size={16} /> {t('inst.new')}
           </button>
         </div>
@@ -105,7 +93,7 @@ function ModpackList() {
               onClick={() => openPack(inst.id)}
               className={`card card-hover flex cursor-pointer items-center gap-3 p-2.5 ${inst.id === selectedInstance?.id ? 'border-accent-400/50' : ''}`}
             >
-              <InstanceIcon icon={inst.icon} size={40} className="shrink-0" />
+              <InstanceIcon icon={inst.icon} color={inst.iconColor} size={40} className="shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-sm font-bold" title={inst.name}>{inst.name}</span>
@@ -134,7 +122,7 @@ function ModpackList() {
             </DropTarget>
           ))}
           <button
-            onClick={() => setEditing(true)}
+            onClick={() => setNewMenu(true)}
             className="flex min-h-[62px] items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/10 text-sm font-semibold text-ink-200/80 transition hover:border-white/25 hover:bg-accent-400/5 hover:text-accent-200"
           >
             <Icon name="plus" size={18} /> {t('inst.new')}
@@ -158,7 +146,7 @@ function ModpackList() {
                   {inst.isDefault && <DefaultBadge label={t('inst.default')} className="absolute left-4 top-3" />}
                 </div>
                 <div className="relative -mt-9 flex items-end gap-3 px-5">
-                  <InstanceIcon icon={inst.icon} size={64} className="rounded-xl ring-2 ring-ink-850" />
+                  <InstanceIcon icon={inst.icon} color={inst.iconColor} size={64} className="rounded-xl ring-2 ring-ink-850" />
                   <div className="min-w-0 pb-1">
                     <div className="truncate font-display text-lg font-bold">{inst.name}</div>
                     <div className="flex flex-wrap gap-1.5">
@@ -168,7 +156,7 @@ function ModpackList() {
                     </div>
                   </div>
                 </div>
-                <p className="mx-5 mt-3 line-clamp-2 h-8 overflow-hidden text-ellipsis text-xs leading-4 text-ink-200/80">{inst.description ?? `${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}-Modpack für Minecraft ${inst.mcVersion}`}</p>
+                <p className="mx-5 mt-3 line-clamp-2 h-8 overflow-hidden text-ellipsis text-xs leading-4 text-ink-200/80">{inst.description ?? `${loaderName(inst.loader)}-Modpack für Minecraft ${inst.mcVersion}`}</p>
                 <div className="mx-5 mt-3 flex items-center gap-4 text-[11px] text-ink-200/75">
                   <span className="flex items-center gap-1"><Icon name="clock" size={12} /> {formatPlayTime(inst.playTimeMs)}</span>
                   <span className="truncate">{inst.lastPlayed ? new Date(inst.lastPlayed).toLocaleDateString() : t('home.never')}</span>
@@ -190,7 +178,7 @@ function ModpackList() {
           })}
 
           <button
-            onClick={() => setEditing(true)}
+            onClick={() => setNewMenu(true)}
             className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/10 text-ink-200/80 transition hover:border-white/25 hover:bg-accent-400/5 hover:text-accent-200"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5">
@@ -201,6 +189,7 @@ function ModpackList() {
         </div>
       )}
 
+      <NewPackMenu open={newMenu} onClose={() => setNewMenu(false)} onCustom={() => setEditing(true)} />
       <InstanceEditor open={editing} instance={null} onClose={() => setEditing(false)} />
     </div>
   );
@@ -257,14 +246,14 @@ function ModpackDetail({ inst }: { inst: Instance }) {
 
       {/* Kopf: Symbol, Name, Angaben und Spielen - schlank wie in der Modrinth-App */}
       <section className="mb-5 flex flex-wrap items-center gap-5">
-        <InstanceIcon icon={inst.icon} size={72} className="rounded-2xl" />
+        <InstanceIcon icon={inst.icon} color={inst.iconColor} size={72} className="rounded-2xl" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h2 className="truncate font-display text-[26px] font-bold leading-tight tracking-tight">{inst.name}</h2>
             {inst.isDefault && <DefaultBadge label={t('inst.default')} />}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-200/70">
-            <span className="flex items-center gap-1.5"><Icon name="package" size={14} /> {inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'} {inst.mcVersion}</span>
+            <span className="flex items-center gap-1.5"><Icon name="package" size={14} /> {loaderName(inst.loader)} {inst.mcVersion}</span>
             <span className="flex items-center gap-1.5"><Icon name="clock" size={14} /> {formatPlayTime(inst.playTimeMs)}</span>
             <span>{inst.lastPlayed ? `${t('pack.lastPlayed')} ${new Date(inst.lastPlayed).toLocaleDateString()}` : t('home.never')}</span>
           </div>

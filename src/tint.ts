@@ -71,3 +71,52 @@ export async function tintedUrl(url: string): Promise<string> {
   cache.set(key, out);
   return out;
 }
+
+/**
+ * Bild auf eine bestimmte Farbe umfaerben (Modpack-Icons): jeder farbige Pixel bekommt den Farbton der Zielfarbe,
+ * Helligkeit und Abstufungen bleiben. Weiss, Grau und Dunkel bleiben wie sie sind. Bei Grau als Zielfarbe wird entsaettigt.
+ */
+export function recolorTo(image: ImageData, hex: string): void {
+  const [r0, g0, b0] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [hue, hs] = rgbToHsv(r0, g0, b0);
+  const satK = hs < 0.15 ? 0.1 : 1;
+  const d = image.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const [, s, v] = rgbToHsv(d[i], d[i + 1], d[i + 2]);
+    if (s < 0.12) continue;
+    const [r, g, b] = hsvToRgb(hue, Math.min(0.97, Math.min(1, s * 1.18)) * satK, Math.min(1, v * 0.93));
+    d[i] = r;
+    d[i + 1] = g;
+    d[i + 2] = b;
+  }
+}
+
+const colorized = new Map<string, string>();
+const keyOf = (url: string, hex: string) => `${url}|${hex.toLowerCase()}`;
+/** Schon berechnetes Bild (damit ein Icon beim ersten Zeichnen nicht kurz in der falschen Farbe steht) */
+export const cachedColorized = (url: string, hex: string): string | undefined => colorized.get(keyOf(url, hex));
+
+export async function colorizedUrl(url: string, hex: string): Promise<string> {
+  const key = keyOf(url, hex);
+  const hit = colorized.get(key);
+  if (hit) return hit;
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = url;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return url;
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  recolorTo(data, hex);
+  ctx.putImageData(data, 0, 0);
+  const out = canvas.toDataURL('image/png');
+  colorized.set(key, out);
+  return out;
+}

@@ -297,10 +297,10 @@ async fn launch_game(opts: &Value) -> R<()> {
 
     let mc = s(&inst, "mcVersion");
     let loader = s(&inst, "loader");
-    p("version", &format!("Lade Minecraft {mc}{}", if loader == "fabric" { " + Fabric" } else { "" }), 0.03, None);
-    let version = versions::resolve_version(&mc, &loader, inst.get("loaderVersion").and_then(|v| v.as_str())).await?;
-
-    let needed = version["javaVersion"]["majorVersion"].as_i64().unwrap_or(8);
+    p("version", &format!("Lade Minecraft {mc}{}", if loader == "vanilla" { String::new() } else { format!(" + {}", crate::loaders::display_name(&loader)) }), 0.03, None);
+    // Die noetige Java-Version steht in der Vanilla-Version (Fabric, Quilt, Forge und NeoForge erben sie)
+    let vanilla = versions::get_vanilla_version(&mc).await?;
+    let needed = vanilla["javaVersion"]["majorVersion"].as_i64().unwrap_or(8);
     let custom = sget("javaPath");
     let mut java_path = if !custom.is_empty() && Path::new(&custom).exists() { custom } else { String::new() };
     if java_path.is_empty() {
@@ -310,6 +310,7 @@ async fn launch_game(opts: &Value) -> R<()> {
             None => java::download_temurin(needed, |text, pct| p("java", text, 0.06 + 0.09 * pct.max(0.0), None)).await?.path,
         };
     }
+    let version = versions::resolve_version(&mc, &loader, inst.get("loaderVersion").and_then(|v| v.as_str()), &java_path).await?;
 
     let client_id = version["clientVersion"].as_str().map(|s| s.to_string()).unwrap_or_else(|| mc.clone());
     let client_jar = PATHS.versions.join(&client_id).join(format!("{client_id}.jar"));

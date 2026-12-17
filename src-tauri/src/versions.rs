@@ -124,11 +124,14 @@ fn merge_versions(child: &Value, parent: &Value) -> Value {
     out["id"] = child["id"].clone();
     out["mainClass"] = child["mainClass"].clone();
     out["libraries"] = Value::Array(libs);
-    let mut game = arr(&parent["arguments"]["game"]);
-    game.extend(arr(&child["arguments"]["game"]));
-    let mut jvm = arr(&parent["arguments"]["jvm"]);
-    jvm.extend(arr(&child["arguments"]["jvm"]));
-    out["arguments"] = json!({ "game": game, "jvm": jvm });
+    // Alte Versionen (bis 1.12) kennen nur minecraftArguments: dann kein arguments-Block anlegen, sonst fehlt der Klassenpfad
+    if !(parent["arguments"].is_null() && child["arguments"].is_null()) {
+        let mut game = arr(&parent["arguments"]["game"]);
+        game.extend(arr(&child["arguments"]["game"]));
+        let mut jvm = arr(&parent["arguments"]["jvm"]);
+        jvm.extend(arr(&child["arguments"]["jvm"]));
+        out["arguments"] = json!({ "game": game, "jvm": jvm });
+    }
     if !child["minecraftArguments"].is_null() {
         out["minecraftArguments"] = child["minecraftArguments"].clone();
     }
@@ -136,18 +139,39 @@ fn merge_versions(child: &Value, parent: &Value) -> Value {
     out
 }
 
-/// Startbare Version fuer eine Instanz (Vanilla oder Fabric)
-pub async fn resolve_version(mc: &str, loader: &str, loader_version: Option<&str>) -> R<Value> {
+/// Startbare Version fuer eine Instanz (Vanilla, Fabric, Quilt, Forge oder NeoForge).
+/// java: fuer Forge/NeoForge noetig, falls der Installer noch laufen muss.
+pub async fn resolve_version(mc: &str, loader: &str, loader_version: Option<&str>, java: &str) -> R<Value> {
     let vanilla = get_vanilla_version(mc).await?;
     if loader == "vanilla" {
         let mut v = vanilla.clone();
         v["clientVersion"] = vanilla["id"].clone();
         return Ok(v);
     }
-    let lv = match loader_version.filter(|s| !s.is_empty()) {
-        Some(v) => v.to_string(),
-        None => latest_fabric_loader(mc).await?,
+    let given = loader_version.filter(|s| !s.is_empty()).map(|s| s.to_string());
+    let child = match loader {
+        "fabric" => {
+            let lv = match given {
+                Some(v) => v,
+                None => latest_fabric_loader(mc).await?,
+            };
+            get_fabric_profile(mc, &lv).await?
+        }
+        "quilt" => {
+            let lv = match given {
+                Some(v) => v,
+                None => crate::loaders::latest_version(loader, mc).await?,
+            };
+            crate::loaders::quilt_profile(mc, &lv).await?
+        }
+        "forge" | "neoforge" => {
+            let lv = match given {
+                Some(v) => v,
+                None => crate::loaders::latest_version(loader, mc).await?,
+            };
+            crate::loaders::installed_version(loader, mc, &lv, java).await?
+        }
+        other => return err(format!("Unbekannter Loader: {other}")),
     };
-    let fabric = get_fabric_profile(mc, &lv).await?;
-    Ok(merge_versions(&fabric, &vanilla))
+    Ok(merge_versions(&child, &vanilla))
 }

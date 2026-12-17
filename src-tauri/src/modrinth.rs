@@ -106,7 +106,14 @@ pub async fn project_versions(id: &str, loaders: &[String], game_versions: &[Str
 
 fn loaders_for(inst: &Inst, t: &str) -> Option<Vec<String>> {
     match t {
-        "mod" => Some(vec![if s(inst, "loader") == "fabric" { "fabric" } else { "minecraft" }.to_string()]),
+        "mod" => Some(match s(inst, "loader").as_str() {
+            "fabric" => vec!["fabric".to_string()],
+            // Quilt laedt auch Fabric-Mods
+            "quilt" => vec!["quilt".to_string(), "fabric".to_string()],
+            "forge" => vec!["forge".to_string()],
+            "neoforge" => vec!["neoforge".to_string()],
+            _ => vec!["minecraft".to_string()],
+        }),
         "resourcepack" => Some(vec!["minecraft".into()]),
         "datapack" => Some(vec!["datapack".into()]),
         _ => None,
@@ -387,6 +394,32 @@ fn fabric_mod_id(jar: &Path) -> Option<String> {
     v["id"].as_str().map(|s| s.to_string())
 }
 
+/// Mod-ID einer Mod fuer ein Modpack mit diesem Loader: Fabric/Quilt (fabric.mod.json, quilt.mod.json), Forge/NeoForge (mods.toml)
+fn mod_id_for(loader: &str, jar: &Path) -> Option<String> {
+    if loader == "fabric" || loader == "vanilla" {
+        return fabric_mod_id(jar);
+    }
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(jar).ok()?).ok()?;
+    if loader == "quilt" {
+        if let Ok(mut e) = zip.by_name("quilt.mod.json") {
+            let mut text = String::new();
+            e.read_to_string(&mut text).ok()?;
+            let v: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+            return v["quilt_loader"]["id"].as_str().map(|s| s.to_string());
+        }
+        return fabric_mod_id(jar);
+    }
+    for file in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
+        if let Ok(mut e) = zip.by_name(file) {
+            let mut text = String::new();
+            e.read_to_string(&mut text).ok()?;
+            let re = Regex::new(r#"modId\s*=\s*"([^"]+)""#).unwrap();
+            return re.captures(&text).map(|c| c[1].to_string());
+        }
+    }
+    None
+}
+
 fn present_mod_ids(mods_dir: &Path) -> HashSet<String> {
     let mut ids = HashSet::new();
     let re = Regex::new(r"(?i)\.jar(\.disabled)?$").unwrap();
@@ -512,7 +545,7 @@ pub fn add_files(inst_id: &str, files: &[String], prefer: Option<&str>) -> R<Val
                 fail("managed");
                 continue;
             }
-            match fabric_mod_id(&src) {
+            match mod_id_for(&s(&inst, "loader"), &src) {
                 Some(id) => ("mod", Some(id)),
                 None => {
                     fail("fabric");
@@ -586,14 +619,15 @@ pub async fn import_mrpack(file: &Path, on: impl Fn(Value) + Send + Sync) -> R<I
 
     let deps = &index["dependencies"];
     let Some(mc) = deps["minecraft"].as_str() else { return err("Modpack gibt keine Minecraft-Version an") };
-    if !deps["forge"].is_null() || !deps["neoforge"].is_null() || !deps["quilt-loader"].is_null() {
-        return err("Nur Fabric- und Vanilla-Modpacks werden unterstützt");
-    }
-    let fabric = deps["fabric-loader"].as_str();
+    // Loader und Version aus den Abhaengigkeiten (fabric-loader, quilt-loader, forge, neoforge)
+    let (loader_kind, loader_ver) = [("fabric", "fabric-loader"), ("quilt", "quilt-loader"), ("neoforge", "neoforge"), ("forge", "forge")]
+        .iter()
+        .find_map(|(kind, key)| deps[*key].as_str().map(|v| (*kind, v.to_string())))
+        .unwrap_or(("vanilla", String::new()));
     let name = index["name"].as_str().unwrap_or("Modpack").to_string();
-    let mut inst = create_instance(&json!({ "name": name, "mcVersion": mc, "loader": if fabric.is_some() { "fabric" } else { "vanilla" }, "icon": "package" }), None)?;
-    if let Some(f) = fabric {
-        inst.insert("loaderVersion".into(), json!(f));
+    let mut inst = create_instance(&json!({ "name": name, "mcVersion": mc, "loader": loader_kind, "icon": "package" }), None)?;
+    if !loader_ver.is_empty() {
+        inst.insert("loaderVersion".into(), json!(loader_ver));
         save_instance(&inst)?;
     }
     let id = s(&inst, "id");
