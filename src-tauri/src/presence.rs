@@ -29,7 +29,7 @@ static TX: Lazy<Mutex<Sender<Cmd>>> = Lazy::new(|| {
 });
 
 /// Minecraft wurde gestartet (pid = Prozess des Spiels).
-pub fn playing(pid: u32, mc_version: &str, pack: &str, started_ms: f64) {
+pub fn playing(pid: u32, mc_version: &str, started_ms: f64) {
     if APP_ID.is_empty() || !settings::bool("discordPresence") {
         return;
     }
@@ -37,7 +37,6 @@ pub fn playing(pid: u32, mc_version: &str, pack: &str, started_ms: f64) {
     let details = if de { format!("Spielt Minecraft {mc_version}") } else { format!("Playing Minecraft {mc_version}") };
     let activity = json!({
         "details": details,
-        "state": pack,
         "timestamps": { "start": (started_ms / 1000.0) as i64 },
         "assets": { "large_image": LARGE_IMAGE, "large_text": "DeuClient" },
         "instance": false,

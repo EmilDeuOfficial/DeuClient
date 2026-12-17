@@ -457,7 +457,7 @@ async fn launch_game(opts: &Value) -> R<()> {
     let (kill_tx, mut kill_rx) = tokio::sync::mpsc::unbounded_channel::<()>();
     *RUNNING.lock() = Some(Running { instance: inst_id.clone(), kill: kill_tx });
     let _ = instances::update_instance(&inst_id, &json!({ "lastPlayed": now_ms() }));
-    crate::presence::playing(child.id().unwrap_or(0), &mc, &s(&inst, "name"), started);
+    crate::presence::playing(child.id().unwrap_or(0), &mc, started);
     emit("game:state", game_state());
 
     // Ausgaben zeilenweise sammeln und gebuendelt ans Konsolenfenster schicken
