@@ -27,11 +27,24 @@ public final class Cosmetics {
 
     public record Item(String id, String name) {}
 
+    /** Nur fuer den Besitzer des DeuClient: Cape, Fluegel und Aura mit der Kennung OWNER_ITEM */
+    public static final UUID OWNER = UUID.fromString("095d0072-032f-4658-b8e5-aba018fa3df4");
+    public static final String OWNER_ITEM = "owner";
+
+    /** Darf dieser Spieler die Owner-Sachen tragen? (im Vorfuehrmodus zaehlt man selbst dazu) */
+    public static boolean isOwner(UUID uuid) {
+        return uuid != null && (OWNER.equals(uuid) || (Boolean.getBoolean("deucore.demo") && isSelf(uuid)));
+    }
+
     /** Zusammengehoerige Capes und Fluegel; im Menue und im Launcher-Shop ein einklappbarer Abschnitt */
     public record Collection(String id, String name, List<Item> capes, List<Item> wings) {}
 
     /** Neue Kollektionen hier anhaengen (und in src/pages/Shop.tsx) - Ids der Teile muessen eindeutig bleiben */
     public static final List<Collection> COLLECTIONS = List.of(
+            // steht vorn: die "neueste Kollektion" im Hauptmenue bleibt die letzte
+            new Collection(OWNER_ITEM, "Owner-Kollektion",
+                    List.of(new Item(OWNER_ITEM, "Ketten")),
+                    List.of(new Item(OWNER_ITEM, "Abgrund"))),
             new Collection("mythos", "Mythos-Kollektion",
                     List.of(new Item("gold", "Gold"), new Item("nacht", "Sternennacht"),
                             new Item("flamme", "Flamme"), new Item("eis", "Eiskristall"), new Item("smaragd", "Smaragd"),
@@ -119,14 +132,20 @@ public final class Cosmetics {
         if (uuid == null || !DeuConfig.get().showCosmetics) return Loadout.NONE;
         if (isSelf(uuid)) {
             DeuConfig cfg = DeuConfig.get();
-            return new Loadout(valid(CAPES, cfg.cape), valid(WINGS, cfg.wings));
+            return allowed(uuid, new Loadout(valid(CAPES, cfg.cape), valid(WINGS, cfg.wings)));
         }
         Loadout l = REMOTE.get(uuid);
         if (l == null) {
             Online online = ONLINE.get(uuid);
             if (online != null) l = online.loadout();
         }
-        return l == null ? Loadout.NONE : new Loadout(valid(CAPES, l.cape()), valid(WINGS, l.wings()));
+        return l == null ? Loadout.NONE : allowed(uuid, new Loadout(valid(CAPES, l.cape()), valid(WINGS, l.wings())));
+    }
+
+    /** Owner-Sachen bei allen anderen ausblenden, egal was Konfiguration oder Server behaupten */
+    private static Loadout allowed(UUID uuid, Loadout l) {
+        if (isOwner(uuid)) return l;
+        return new Loadout(OWNER_ITEM.equals(l.cape()) ? "" : l.cape(), OWNER_ITEM.equals(l.wings()) ? "" : l.wings());
     }
 
     private static String valid(List<Item> list, String id) {
@@ -152,6 +171,7 @@ public final class Cosmetics {
             // "custom" = eigenes Cape aus dem Launcher: dessen Kennung (custom:<id>) bleibt erhalten
             if (!"custom".equals(c.cape)) o.addProperty("cape", c.cape == null ? "" : c.cape);
             o.addProperty("wings", c.wings == null ? "" : c.wings);
+            o.addProperty("wingScale", c.wingScale);
             java.nio.file.Files.writeString(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(o));
         } catch (Exception e) {
             DeuCore.LOGGER.debug("Cosmetics konnten nicht an den Launcher gemeldet werden", e);

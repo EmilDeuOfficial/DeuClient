@@ -80,5 +80,30 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             model.renderSorted(p.pose(), anim, twoSided, sink);
         });
         pose.popPose();
+        if (Cosmetics.OWNER_ITEM.equals(wings)) submitAura(pose, collector, t);
+    }
+
+    private static void submitAura(PoseStack pose, SubmitNodeCollector collector, float t) {
+        WingModel aura = WingModel.get("owner_aura");
+        if (aura == null) return;
+        WingModel.Anim anim = new WingModel.Anim();
+        anim.time = t;
+        RenderType type = RenderTypes.entityTranslucent(Cosmetics.wingsTexture("owner_aura"));
+        // zwei Schichten, die gegeneinander um den Spieler kreisen und dabei auf und ab schweben
+        for (int i = 0; i < 2; i++) {
+            float turn = (float) Math.toRadians((i == 0 ? t * 2.2f : 130f - t * 3.1f) % 360f);
+            float size = i == 0 ? 1.3f : 0.95f;
+            float bob = (float) Math.sin(t * 0.09f + i * 2.4f) * 0.09f;
+            pose.pushPose();
+            pose.translate(0f, 1.44f - i * 0.22f + bob, 0f); // Modellraum: Y nach unten, die Fuesse liegen bei 1.5
+            collector.submitCustomGeometry(pose, type, (p, vc) -> aura.renderSorted(layer(p.pose(), turn, size), anim, false,
+                    (x, y, z, u, v, nx, ny, nz) -> vc.addVertex(x, y, z, 0xFFFFFFFF, u, v, OverlayTexture.NO_OVERLAY, 0xF000F0, nx, ny, nz)));
+            pose.popPose();
+        }
+    }
+
+    /** Matrix einer Schicht: um die Hochachse gedreht und skaliert (direkt, PoseStack dreht je nach Version anders) */
+    private static org.joml.Matrix4f layer(org.joml.Matrix4f base, float turn, float size) {
+        return new org.joml.Matrix4f(base).rotateY(turn).scale(size);
     }
 }

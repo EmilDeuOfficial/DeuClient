@@ -50,7 +50,7 @@ public final class Tr {
         p("Minecraft-Optionen", "Minecraft options"); p("Alles zurücksetzen", "Reset all"); p("Rechtsklick öffnet das Menü", "Right click opens the menu");
         p("Raster ausblenden", "Hide grid"); p("Raster anzeigen", "Show grid"); p("Nichts anlegen", "Wear nothing"); p("Eigene", "Own");
         p("Taste gedrückt halten zum Heranzoomen, das Mausrad zoomt weiter.", "Hold the key to zoom, the mouse wheel zooms further.");
-        p("Mythos-Kollektion", "Mythos Collection"); p("DEIN SPIELER", "YOUR PLAYER"); p("Elytra: Flügel", "Elytra: Wings"); p("Elytra: Cape", "Elytra: Cape");
+        p("Mythos-Kollektion", "Mythos Collection"); p("Owner-Kollektion", "Owner Collection"); p("Ketten", "Chains"); p("Abgrund", "Abyss"); p("DEIN SPIELER", "YOUR PLAYER"); p("Elytra: Flügel", "Elytra: Wings"); p("Elytra: Cape", "Elytra: Cape");
         p("Mit angelegter Elytra: Elytra in Cape-Textur oder deine Flügel mit Fluganimationen.", "With an elytra equipped: elytra in the cape texture, or your wings with flight animations.");
         p("Ziehen zum Drehen", "Drag to rotate");
         p("Rückansicht", "Back view"); p("Optionen", "Options"); p("Fehler melden", "Report a bug"); p("HUD bearbeiten", "Edit HUD"); p("Flügelgröße", "Wing size");

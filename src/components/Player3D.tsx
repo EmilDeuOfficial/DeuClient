@@ -124,16 +124,23 @@ function faceUrl(skin: HTMLCanvasElement, p: Part, f: Face): string {
   return c.toDataURL('image/png');
 }
 
+/**
+ * Die CSS-Figur wird groesser aufgebaut und wieder verkleinert: Chromium rastert 3D-Ebenen in ihrer Layout-Groesse,
+ * beim Hochskalieren (scale3d > 1) wurde die Figur sonst unscharf.
+ */
+const SHARP = 3;
+const U = S * SHARP;
+
 function faceStyle(p: Part, f: Face): React.CSSProperties {
   const [, , w, h] = rect(p, f);
-  const fw = w * S, fh = h * S;
+  const fw = w * U, fh = h * U;
   const t: Record<Face, string> = {
-    front: `translateZ(${(p.d / 2) * S}px)`,
-    back: `rotateY(180deg) translateZ(${(p.d / 2) * S}px)`,
-    right: `rotateY(-90deg) translateZ(${(p.w / 2) * S}px)`,
-    left: `rotateY(90deg) translateZ(${(p.w / 2) * S}px)`,
-    top: `rotateX(90deg) translateZ(${(p.h / 2) * S}px)`,
-    bottom: `rotateX(-90deg) translateZ(${(p.h / 2) * S}px)`,
+    front: `translateZ(${(p.d / 2) * U}px)`,
+    back: `rotateY(180deg) translateZ(${(p.d / 2) * U}px)`,
+    right: `rotateY(-90deg) translateZ(${(p.w / 2) * U}px)`,
+    left: `rotateY(90deg) translateZ(${(p.w / 2) * U}px)`,
+    top: `rotateX(90deg) translateZ(${(p.h / 2) * U}px)`,
+    bottom: `rotateX(-90deg) translateZ(${(p.h / 2) * U}px)`,
   };
   return { position: 'absolute', width: fw, height: fh, left: -fw / 2, top: -fh / 2, transform: t[f], backgroundSize: '100% 100%', imageRendering: 'pixelated' };
 }
@@ -159,7 +166,7 @@ function capeImages(img: HTMLImageElement): CapeImages {
 
 /** Cape als duenner Quader (1 Skin-Pixel dick): Aussenseite mit Motiv, Innenseite dunkel, Kanten aus der Textur */
 function capeFaces(urls: CapeImages) {
-  const T = CAPE.t * S, W = CAPE.w * S, H = CAPE.h * S;
+  const T = CAPE.t * U, W = CAPE.w * U, H = CAPE.h * U;
   const face = (key: string, w: number, h: number, transform: string, style: React.CSSProperties) => (
     <div key={key} style={{ position: 'absolute', width: w, height: h, left: -w / 2, top: -h / 2, transform, ...style }} />
   );
@@ -176,12 +183,12 @@ function capeFaces(urls: CapeImages) {
 }
 
 /** Zeichnet die 3D-Fluegel als transparentes Canvas ueber der CSS-Szene (siehe wingRenderer.ts). Ohne WebGL bleibt es leer. */
-function WingsCanvas({ assets, angle, zoom, cape, originY }: { assets: WingAssets; angle: number; zoom: number; cape: boolean; originY: number }) {
+function WingsCanvas({ assets, angle, zoom, cape, originY, size }: { assets: WingAssets; angle: number; zoom: number; cape: boolean; originY: number; size: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WingRenderer | null>(null);
   // aktueller Zustand fuer die Animationsschleife, ohne sie bei jeder Drehung neu zu starten
-  const live = useRef({ angle, zoom, cape, originY });
-  useEffect(() => { live.current = { angle, zoom, cape, originY }; });
+  const live = useRef({ angle, zoom, cape, originY, size });
+  useEffect(() => { live.current = { angle, zoom, cape, originY, size }; });
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -206,7 +213,9 @@ function WingsCanvas({ assets, angle, zoom, cape, originY }: { assets: WingAsset
   return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />;
 }
 
-export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare = false, spin = false, startAngle = 200, reserve, shadow = false }: {
+export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare = false, spin = false, startAngle = 200, reserve, shadow = false, wingScale = 1 }: {
+  /** Fluegelgroesse wie im Spiel eingestellt */
+  wingScale?: number;
   skinUrl?: string; cape: string; wings: string;
   /** Hoehe der Buehne in Pixeln */
   height?: number;
@@ -250,12 +259,12 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
   // Sie ragen vor allem nach oben, darum rueckt die Szenenmitte mit freizuhaltendem Rand nach unten.
   const { zoom, originY } = useMemo(() => {
     if (!wingAssets) return { zoom: scale, originY: SCENE.originY };
-    if (!reserve) return { zoom: fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale) * scale, originY: SCENE.originY };
-    const { needX, up, down } = wingExtent(wingAssets.data, WING_LAYOUT);
+    if (!reserve) return { zoom: fitWingZoom(wingAssets.data, WING_LAYOUT, box.w / scale, box.h / scale, wingScale) * scale, originY: SCENE.originY };
+    const { needX, up, down } = wingExtent(wingAssets.data, WING_LAYOUT, wingScale);
     const room = Math.max(1, box.h - reserve.top - reserve.bottom);
     const k = Math.max(0.3, Math.min(scale, room / (up + down), (box.w / 2) * 0.84 / needX));
     return { zoom: k, originY: (reserve.top + (room - (up + down) * k) / 2 + up * k) / box.h };
-  }, [wingAssets, box, scale, reserve?.top, reserve?.bottom]);
+  }, [wingAssets, box, scale, wingScale, reserve?.top, reserve?.bottom]);
   /** Fuesse des Spielers (16 Skin-Pixel unter der Mitte) in Pixeln von oben */
   const feet = originY * box.h + 16 * S * zoom;
 
@@ -332,21 +341,21 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
         onPointerCancel={() => { endDrag(); }}
       >
         {shadow && <div className="stage-shadow pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: feet - 6, width: 200, height: 26 }} />}
-        <div style={{ position: 'absolute', left: '50%', top: `${originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>
+        <div style={{ position: 'absolute', left: '50%', top: `${originY * 100}%`, width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale3d(${zoom / SHARP}, ${zoom / SHARP}, ${zoom / SHARP}) rotateX(${SCENE.tiltX}deg) rotateY(${angle}deg)` }}>
           {PARTS.map((p) => (
-            <div key={p.id} style={{ position: 'absolute', left: p.x * S, top: p.y * S, width: 0, height: 0, transformStyle: 'preserve-3d' }}>
+            <div key={p.id} style={{ position: 'absolute', left: p.x * U, top: p.y * U, width: 0, height: 0, transformStyle: 'preserve-3d' }}>
               {FACES.map((f) => (
                 <div key={f} style={{ ...faceStyle(p, f), backgroundImage: faces[`${p.id}.${f}`] ? `url(${faces[`${p.id}.${f}`]})` : undefined }} />
               ))}
             </div>
           ))}
           {capeTex && (
-            <div style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, transformStyle: 'preserve-3d', transformOrigin: `0px ${CAPE.pivotY * S}px`, transform: `translate3d(0, 0, ${CAPE.z * S}px) rotateX(${CAPE.tilt}deg)` }}>
+            <div style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, transformStyle: 'preserve-3d', transformOrigin: `0px ${CAPE.pivotY * U}px`, transform: `translate3d(0, 0, ${CAPE.z * U}px) rotateX(${CAPE.tilt}deg)` }}>
               {capeFaces(capeTex)}
             </div>
           )}
         </div>
-        {wingAssets && <WingsCanvas assets={wingAssets} angle={angle} zoom={zoom} originY={originY} cape={!!capeTex} />}
+        {wingAssets && <WingsCanvas assets={wingAssets} angle={angle} zoom={zoom} originY={originY} cape={!!capeTex} size={wingScale} />}
       </div>
       {!bare && (
         <div className="flex justify-center gap-2">

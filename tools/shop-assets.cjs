@@ -36,7 +36,8 @@ function syncShopAssets(assets = defaultAssets, shopDir = defaultShopDir) {
   const out = path.join(shopDir, 'wings');
   fs.mkdirSync(out, { recursive: true });
 
-  const ids = fs.readdirSync(modelDir).filter((f) => f.endsWith('.bbmodel')).map((f) => f.slice(0, -'.bbmodel'.length)).sort();
+  // Auren (<id>_aura) sind keine eigenen Fluegel und werden nur im Spiel gezeichnet
+  const ids = fs.readdirSync(modelDir).filter((f) => f.endsWith('.bbmodel') && !f.endsWith('_aura.bbmodel')).map((f) => f.slice(0, -'.bbmodel'.length)).sort();
   const keep = new Set();
   for (const id of ids) {
     const files = {

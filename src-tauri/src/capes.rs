@@ -122,6 +122,14 @@ pub fn get_equipped() -> Value {
 
 /// Auswahl in alle Modpacks mit DeuCore schreiben. Gibt die Anzahl der Modpacks zurueck.
 pub fn equip(sel: &Value) -> R<usize> {
+    // die im Spiel eingestellte Fluegelgroesse bleibt erhalten, wenn der Shop nur Cape oder Fluegel wechselt
+    let mut sel = sel.clone();
+    if sel.get("wingScale").is_none() {
+        if let Some(scale) = get_equipped().get("wingScale").cloned() {
+            sel["wingScale"] = scale;
+        }
+    }
+    let sel = &sel;
     write_json(&state_file(), sel)?;
     let mut count = 0;
     for inst in list_instances() {
@@ -156,6 +164,9 @@ fn write_to_instance(inst: &Inst, sel: &Value) -> R<()> {
         cfg.insert("cape".into(), json!(cape));
     }
     cfg.insert("wings".into(), json!(sel["wings"].as_str().unwrap_or("")));
+    if let Some(scale) = sel["wingScale"].as_f64() {
+        cfg.insert("wingScale".into(), json!(scale.clamp(0.5, 1.5)));
+    }
     write_json(&cfg_file, &Value::Object(cfg))?;
     Ok(())
 }

@@ -331,7 +331,10 @@ public class DeuModMenuScreen extends Screen {
         if (!wingsTab && CustomCapes.self() != null) { // eigenes Cape aus dem Launcher
             out.add(new Cosmetics.Collection("custom", "Eigene", List.of(new Cosmetics.Item("custom", "Eigenes")), List.of()));
         }
-        out.addAll(Cosmetics.COLLECTIONS);
+        boolean owner = Cosmetics.isOwner(net.minecraft.client.Minecraft.getInstance().getUser().getProfileId());
+        for (Cosmetics.Collection c : Cosmetics.COLLECTIONS) {
+            if (owner || !Cosmetics.OWNER_ITEM.equals(c.id())) out.add(c);
+        }
         return out;
     }
 
@@ -376,6 +379,7 @@ public class DeuModMenuScreen extends Screen {
         int pct = Math.round(cfg.wingScale * 100f) + deltaPercent;
         cfg.wingScale = Math.max(50, Math.min(150, pct)) / 100f;
         DeuConfig.save();
+        Cosmetics.syncToLauncher(); // die Vorschau im Launcher folgt sofort
     }
 
     private void initCosmetics() {

@@ -123,12 +123,19 @@ async function auth(request, env, now) {
   return json({ uuid, token: `${uuid}.${expires}.${await sign(env.TOKEN_SECRET, `${uuid}.${expires}`)}`, expires });
 }
 
+const OWNER_UUID = '095d0072-032f-4658-b8e5-aba018fa3df4';
+
 async function putMe(request, env, uuid, now) {
   const data = await jsonBody(request);
   if (!data) return fail(400, 'bad request');
-  const cape = data.cape ?? '';
-  const wings = data.wings ?? '';
+  let cape = data.cape ?? '';
+  let wings = data.wings ?? '';
   if (!ITEM.test(cape) || !ITEM.test(wings)) return fail(400, 'bad request');
+  // Owner-Cape und -Fluegel nur fuer den Besitzer
+  if (uuid !== OWNER_UUID) {
+    if (cape === 'owner') cape = '';
+    if (wings === 'owner') wings = '';
+  }
   const elytra = data.elytraWings ? 1 : 0;
   // Fluegelgroesse in Prozent, wie im Kosmetik-Menue
   const scale = Number.isInteger(data.wingScale) ? Math.max(50, Math.min(150, data.wingScale)) : 100;

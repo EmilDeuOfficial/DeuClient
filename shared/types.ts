@@ -373,6 +373,8 @@ export interface EquippedCosmetics {
   /** eingebaute ID (z. B. "deu"), "custom:<id>" oder "" */
   cape: string;
   wings: string;
+  /** Fluegelgroesse aus dem Spiel (1 = normal, 0.5 bis 1.5) */
+  wingScale?: number;
 }
 
 /** Kanäle, auf denen der Main-Prozess Ereignisse an die Oberfläche sendet */

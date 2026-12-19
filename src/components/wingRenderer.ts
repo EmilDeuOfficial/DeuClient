@@ -48,6 +48,8 @@ export interface WingFrame {
   ticks: number;
   /** Lage der Szenenmitte von oben, wenn sie von der des Layouts abweicht */
   originY?: number;
+  /** Fluegelgroesse (1 = normal) */
+  size?: number;
 }
 
 /**
@@ -61,10 +63,11 @@ export function wingMount(layout: WingLayout, cape: boolean, near: number): { ro
 }
 
 /** Ausdehnung von Spieler und Fluegeln um die Szenenmitte in CSS-Pixeln (ohne Zoom): halbe Breite, nach oben, nach unten */
-export function wingExtent(data: WingModelData, layout: WingLayout): { needX: number; up: number; down: number } {
+export function wingExtent(data: WingModelData, layout: WingLayout, size = 1): { needX: number; up: number; down: number } {
   const { unit: u } = layout;
-  const m = wingMount(layout, false, data.bounds.near);
-  const { min, max } = data.bounds;
+  const m = wingMount(layout, false, data.bounds.near * size);
+  const min = data.bounds.min.map((n) => n * size);
+  const max = data.bounds.max.map((n) => n * size);
   const needX = (m.spineX + Math.max(Math.abs(min[0]), Math.abs(max[0]))) * u;
   // Blockbench y (hoch) -> Szene y = (rootY - y) * unit (nach unten); der Spieler selbst ist 16 Pixel ueber/unter der Mitte
   const up = Math.max(16 * u, (max[1] - m.rootY) * u);
@@ -73,8 +76,8 @@ export function wingExtent(data: WingModelData, layout: WingLayout): { needX: nu
 }
 
 /** Zoom der ganzen Szene, damit Spieler und Fluegel in den Container (CSS-Pixel) passen; nie groesser als 1 */
-export function fitWingZoom(data: WingModelData, layout: WingLayout, width: number, height: number): number {
-  const { needX, up, down } = wingExtent(data, layout);
+export function fitWingZoom(data: WingModelData, layout: WingLayout, width: number, height: number, size = 1): number {
+  const { needX, up, down } = wingExtent(data, layout, size);
   const k = Math.min(
     (width / 2) / needX,
     (height * layout.originY) / up,
@@ -353,13 +356,14 @@ export class WingRenderer {
   private drawWings(gl: WebGLRenderingContext, loc: NonNullable<WingRenderer['loc']>, model: WingModelData, f: WingFrame): void {
     const { layout: L, base, view } = this;
     const u = L.unit;
-    const mount = wingMount(L, f.cape, model.bounds.near);
+    const size = f.size ?? 1;
+    const mount = wingMount(L, f.cape, model.bounds.near * size);
     const anim = idleAnim(f.ticks);
     // je Seite: Szene * Ansatz * Spiegelung; Blockbench (x, y, z) -> (side * x, -y, -z) * unit
     [1, -1].forEach((side, i) => {
       base.set(view);
       mTranslate(base, 0, side * mount.spineX * u, mount.rootY * u, -mount.backZ * u);
-      mScale(base, 0, side * u, -u, -u);
+      mScale(base, 0, side * u * size, -u * size, -u * size);
       poseWing(model, base as Mat, anim, this.pose[i].all);
     });
 

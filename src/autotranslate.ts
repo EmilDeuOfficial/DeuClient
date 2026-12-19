@@ -8,6 +8,15 @@
 import type { Language } from '../shared/types';
 
 const EN: Record<string, string> = {
+  'Owner-Kollektion': 'Owner collection',
+  'Ketten': 'Chains',
+  'Abgrund': 'Abyss',
+  '[DeuClient] Testlauf: Spiel wird nicht gestartet': '[DeuClient] Test run: the game is not started',
+  'Keine Modpacks zum Importieren ausgewählt': 'No modpacks selected for import',
+  'Quilt-Profil beschädigt': 'Quilt profile is damaged',
+  'Loader-Version beschädigt': 'Loader version is damaged',
+  'Nur https-Bilder': 'Only https images',
+  'Login abgebrochen': 'Sign-in cancelled',
   // ---- Shop
   'Capes und Flügel für den DeuClient - alles kostenlos. Gestalte dein eigenes Cape oder lade ein Bild hoch.': 'Capes and wings for DeuClient - all free. Design your own cape or upload an image.',
   'Capes & Flügel': 'Capes & Wings',
@@ -307,6 +316,21 @@ const EN: Record<string, string> = {
 
 type Rule = [RegExp, (m: RegExpExecArray) => string];
 const RULES: Rule[] = [
+  [/^Router lehnt (\S+) ab(?:: (.*))?$/, (m) => 'The router rejected ' + m[1] + (m[2] ? ': ' + m[2] : '')],
+  [/^Java (.+) bereit$/, (m) => 'Java ' + m[1] + ' ready'],
+  [/^\[DeuClient\] Main-Klasse: (.*)$/, (m) => '[DeuClient] Main class: ' + m[1]],
+  [/^Minecraft abgestürzt \(Code (.+)\)$/, (m) => 'Minecraft crashed (code ' + m[1] + ')'],
+  [/^Unbekannter Loader: (.*)$/, (m) => 'Unknown loader: ' + m[1]],
+  [/^(Quilt|NeoForge|Forge) unterstützt Minecraft (.+) nicht$/, (m) => m[1] + ' does not support Minecraft ' + m[2]],
+  [/^(.+) wurde installiert, aber die Versionsdatei wurde nicht gefunden$/, (m) => m[1] + ' was installed, but its version file was not found'],
+  [/^Installiere (.+) \(nur beim ersten Start, das dauert etwas\)$/, (m) => 'Installing ' + m[1] + ' (first launch only, this takes a while)'],
+  [/^Installiere (.+)$/, (m) => 'Installing ' + m[1]],
+  [/^Die (.+)-Installation hat zu lange gedauert$/, (m) => 'The ' + m[1] + ' installation took too long'],
+  [/^Die (.+)-Installation ist fehlgeschlagen: (.*)$/, (m) => 'The ' + m[1] + ' installation failed: ' + m[2]],
+  [/^Unbekannter NBT-Typ (.+)$/, (m) => 'Unknown NBT type ' + m[1]],
+  [/^Minecraft (.+) hat keinen offiziellen Server\.$/, (m) => 'Minecraft ' + m[1] + ' has no official server.'],
+  [/^\[DeuClient\] Starte (.+) \((.+), (.+) MB RAM, Port (.+)\)$/, (m) => '[DeuClient] Starting ' + m[1] + ' (' + m[2] + ', ' + m[3] + ' MB RAM, port ' + m[4] + ')'],
+  [/^\[DeuClient\] Server beendet \(Code (.+)\)$/, (m) => '[DeuClient] Server stopped (code ' + m[1] + ')'],
   [/^Der Meldedienst hat die Meldung abgelehnt \((.*)\)\.$/, (m) => `The report service rejected the report (${m[1]}).`],
   [/^Hohe Priorität: (ja|nein)$/, (m) => `High priority: ${m[1] === 'ja' ? 'yes' : 'no'}`],
   [/^Cape muss 64×32 Pixel oder ein Vielfaches davon groß sein \(ist (\d+)×(\d+)\)\.$/, (m) => `Cape must be 64×32 pixels or a multiple of it (is ${m[1]}×${m[2]}).`],

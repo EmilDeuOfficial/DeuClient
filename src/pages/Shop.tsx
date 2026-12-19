@@ -20,8 +20,18 @@ interface Collection {
   wings: readonly (readonly [string, string])[];
 }
 
+/** Minecraft-UUID des Besitzers (ohne Bindestriche); die Owner-Kollektion zeigt sich nur ihm */
+const OWNER_UUID = '095d0072032f4658b8e5aba018fa3df4';
+
 /** Neue Kollektionen hier anhaengen (und in der Mod: Cosmetics.COLLECTIONS) */
 const COLLECTIONS: Collection[] = [
+  // nur fuer den Besitzer sichtbar (siehe OWNER_UUID)
+  {
+    id: 'owner',
+    name: 'Owner-Kollektion',
+    capes: [['owner', 'Ketten']],
+    wings: [['owner', 'Abgrund']],
+  },
   {
     id: 'mythos',
     name: 'Mythos-Kollektion',
@@ -70,6 +80,13 @@ export function Shop() {
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [reload]);
+  // laeuft das Spiel daneben, folgt der Shop der dort gewaehlten Auswahl und Fluegelgroesse sofort
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void api.capes.equipped().then((next) => setEquipped((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   /** Gespeichertes Cape in den Editor laden (Vorderseite -> Raster) */
   const editCape = async (c: CustomCape) => {
@@ -150,7 +167,7 @@ export function Shop() {
         ))}
       </div>
 
-      {tab === 'catalog' && <Catalog />}
+      {tab === 'catalog' && <Catalog wingScale={equipped.wingScale ?? 1} />}
       {tab === 'editor' && (
         <CapeEditor
           key={editorSeed ? (editorSeed.id ?? editorSeed.grid.join('')) : 'new'}
@@ -244,7 +261,7 @@ function Tile({ active, children, title, action, onAction, disabled, note = 'Kos
 
 /* ====================== Katalog ====================== */
 
-function Catalog() {
+function Catalog({ wingScale }: { wingScale: number }) {
   const { accounts } = useApp();
   const skinUrl = accounts.accounts.find((a) => a.uuid === accounts.activeUuid)?.skinUrl;
   const [trying, setTrying] = useState<EquippedCosmetics>({ cape: '', wings: '' });
@@ -267,10 +284,10 @@ function Catalog() {
             <button className="btn-ghost !py-1.5 text-xs" onClick={() => setTrying({ cape: '', wings: '' })}><Icon name="x" size={12} /> Zurücksetzen</button>
           )}
         </div>
-        <Player3D skinUrl={skinUrl} cape={trying.cape} wings={trying.wings} startAngle={0} />
+        <Player3D skinUrl={skinUrl} cape={trying.cape} wings={trying.wings} wingScale={wingScale} startAngle={0} />
       </aside>
       <div className="space-y-4">
-        {COLLECTIONS.map((c) => {
+        {COLLECTIONS.filter((c) => c.id !== 'owner' || accounts.activeUuid?.replace(/-/g, '') === OWNER_UUID).map((c) => {
           const open = !collapsed.includes(c.id);
           return (
             <section key={c.id} className="space-y-4">

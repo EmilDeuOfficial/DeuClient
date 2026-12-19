@@ -40,5 +40,6 @@ public abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void deucore$tick(CallbackInfo ci) {
         DeuCore.onClientTick((Minecraft) (Object) this);
+        eu.deusmp.deucore.cosmetics.AuraParticles.tick((Minecraft) (Object) this);
     }
 }

@@ -177,7 +177,7 @@ final class DemoMode {
             // Elytra mit DeuClient-Cape: von hinten und schraeg von der Seite
             case 230 -> {
                 mc.gui.setScreen(null);
-                cfg.cape = "daemon";
+                cfg.cape = System.getProperty("deucore.demo.cape", "daemon");
                 var server = mc.getSingleplayerServer();
                 if (server != null) {
                     var uuid = mc.player.getUUID();
