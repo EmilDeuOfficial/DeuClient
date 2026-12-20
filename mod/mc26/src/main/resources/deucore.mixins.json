@@ -49,6 +49,7 @@
     "DebugEntryVersionMixin",
     "ElytraLayerMixin",
     "ItemEntityRendererMixin",
+    "NameTagFontMixin",
     "KeyboardHandlerMixin",
     "ElytraModelMixin",
     "LivingEntityRendererAccessor",
