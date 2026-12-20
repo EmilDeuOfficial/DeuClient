@@ -29,7 +29,8 @@ public abstract class AbstractButtonMixin extends AbstractWidget.WithInactiveMes
     @Override
     public Component getMessage() {
         Component msg = super.getMessage();
-        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())) return msg;
+        if (!DeuConfig.get().customButtons || ServerPacks.paints("widget/button") || !net.minecraft.network.chat.FontDescription.DEFAULT.equals(msg.getStyle().getFont())
+                || !eu.deusmp.deucore.ClientFont.menuFont()) return msg;
         return msg.copy().withStyle(st -> st.withFont(eu.deusmp.deucore.screen.Ui.uiFont()));
     }
 

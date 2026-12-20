@@ -9,9 +9,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * Die DeuClient-Schrift ueberall statt der Minecraft-Schrift: getauscht wird dort, wo das Spiel die Zeichen nachschlaegt,
- * so passen Breiten und Darstellung zusammen. Schilder behalten die Minecraft-Schrift, ebenso alles, wenn ein
- * Server-Pack die Standardschrift selbst gestaltet (darin liegen oft eigene Oberflaechen).
+ * Die DeuClient-Schrift in den Menues statt der Minecraft-Schrift: getauscht wird dort, wo das Spiel die Zeichen nachschlaegt,
+ * so passen Breiten und Darstellung zusammen. Ingame (sobald eine Welt geladen ist) bleibt alles in der Minecraft-Schrift,
+ * ebenso Schilder und alles, wenn ein Server-Pack die Standardschrift selbst gestaltet (darin liegen oft eigene Oberflaechen).
  */
 public final class ClientFont {
     private ClientFont() {}
@@ -32,7 +32,21 @@ public final class ClientFont {
             wait = 20;
             serverFont = ServerPacks.provides("minecraft", "font/default.json");
         }
-        active = ready && !serverFont && DeuConfig.get().clientFont && !(mc.gui.screen() instanceof AbstractSignEditScreen);
+        // in einer Welt (Chat, Titel, Namensschilder, HUD, Inventar) immer die Minecraft-Schrift, die DeuClient-Schrift nur in den Menues davor
+        active = ready && mc.level == null && !serverFont && DeuConfig.get().clientFont && !(mc.gui.screen() instanceof AbstractSignEditScreen);
+    }
+
+    /**
+     * Soll ein Menue-Text die DeuClient-Schrift bekommen? Nein, sobald eine Welt geladen ist (Pause, Fortschritte, Inventar ...),
+     * ausser in den eigenen Oberflaechen des Mods.
+     */
+    public static boolean menuFont() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return true;
+        net.minecraft.client.gui.screens.Screen s = mc.gui.screen();
+        if (s == null) return false;
+        String n = s.getClass().getName();
+        return n.startsWith("eu.deusmp.deucore.") || n.startsWith("de.erik.discordglass.");
     }
 
     /**

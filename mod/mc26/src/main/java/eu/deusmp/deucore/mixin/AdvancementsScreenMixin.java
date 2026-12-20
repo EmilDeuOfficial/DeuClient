@@ -35,7 +35,7 @@ public abstract class AdvancementsScreenMixin {
     @ModifyArg(method = "init", index = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addTitleHeader(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;)V"))
     private Component deucore$header(Component title) {
-        return DeuConfig.get().customButtons ? title.copy().withStyle(st -> st.withFont(Ui.uiFont())) : title;
+        return DeuConfig.get().customButtons && eu.deusmp.deucore.ClientFont.menuFont() ? title.copy().withStyle(st -> st.withFont(Ui.uiFont())) : title;
     }
 
     /** Dunkle Flaeche zuerst, damit Hintergrund und Advancements darueber sichtbar bleiben */

@@ -17,12 +17,12 @@ public abstract class AdvancementWidgetMixin {
     @ModifyArg(method = "extractMultilineText", index = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V"))
     private FormattedCharSequence deucore$lines(FormattedCharSequence line) {
-        return DeuConfig.get().customButtons ? Ui.themedFont(line) : line;
+        return DeuConfig.get().customButtons && eu.deusmp.deucore.ClientFont.menuFont() ? Ui.themedFont(line) : line;
     }
 
     @ModifyArg(method = "extractHover", index = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"))
     private Component deucore$progress(Component text) {
-        return DeuConfig.get().customButtons ? text.copy().withStyle(st -> st.withFont(Ui.uiFont())) : text;
+        return DeuConfig.get().customButtons && eu.deusmp.deucore.ClientFont.menuFont() ? text.copy().withStyle(st -> st.withFont(Ui.uiFont())) : text;
     }
 }
