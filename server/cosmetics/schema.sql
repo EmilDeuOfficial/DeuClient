@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS players (
   wings     TEXT NOT NULL DEFAULT '',
   elytra    INTEGER NOT NULL DEFAULT 0,
   scale     INTEGER NOT NULL DEFAULT 100,
+  aura      INTEGER NOT NULL DEFAULT 1,
   cape_png  BLOB,
   cape_hash TEXT NOT NULL DEFAULT '',
   updated   INTEGER NOT NULL DEFAULT 0

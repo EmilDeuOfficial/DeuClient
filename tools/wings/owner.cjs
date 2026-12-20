@@ -239,6 +239,59 @@ function wing() {
   return m;
 }
 
+/* ---------------- Tiefenstaffelung ---------------- */
+
+/** Zwei Flaechen quer zur Blickrichtung, die sich ueberdecken, brauchen mindestens diesen Abstand, sonst flackern sie */
+const GAP = 0.22;
+
+function outline(e) {
+  const a = (e.rotation[2] * Math.PI) / 180;
+  return [[e.from[0], e.from[1]], [e.to[0], e.from[1]], [e.to[0], e.to[1]], [e.from[0], e.to[1]]].map(([x, y]) => [
+    (x - e.origin[0]) * Math.cos(a) - (y - e.origin[1]) * Math.sin(a) + e.origin[0],
+    (x - e.origin[0]) * Math.sin(a) + (y - e.origin[1]) * Math.cos(a) + e.origin[1],
+  ]);
+}
+
+const overlaps = (p, q) => [p, q].every((s) => s.every((_, i) => {
+  const [ax, ay] = s[i];
+  const [bx, by] = s[(i + 1) % 4];
+  const n = [ay - by, bx - ax];
+  const l = Math.hypot(...n) || 1;
+  const project = (poly) => poly.map(([x, y]) => (x * n[0] + y * n[1]) / l);
+  const A = project(p);
+  const B = project(q);
+  return Math.min(Math.max(...A), Math.max(...B)) - Math.max(Math.min(...A), Math.min(...B)) > 0.3;
+}));
+
+/** Tiefen der sichtbaren Flaechen eines Teils (liegende Kettenglieder haben keine) */
+const depths = (e) => (e.to[1] - e.from[1] < 0.01 ? [] : e.to[2] - e.from[2] > 0.01 ? [e.from[2], e.to[2]] : [e.from[2]]);
+
+const shift = (e, dz) => {
+  e.from[2] = round(e.from[2] + dz);
+  e.to[2] = round(e.to[2] + dz);
+  e.origin[2] = round(e.origin[2] + dz);
+};
+
+/** Von hinten nach vorn ablegen: Klingen, Knochen mit Glutader, Dornen, Siegel, Ketten. Eine Kette bleibt in einer Tiefe. */
+function layer(elements) {
+  const rank = (e) => (e.name.startsWith('blade') ? 0 : /humerus|forearm|finger/.test(e.name) ? 1 : /spike|claw/.test(e.name) ? 2 : e.name.startsWith('sigil') ? 3 : 4);
+  const parts = new Map();
+  for (const e of elements) {
+    const key = e.name.startsWith('f_chain') ? e.name.replace(/_[0-9]+$/, '') : e;
+    if (!parts.has(key)) parts.set(key, []);
+    parts.get(key).push(e);
+  }
+  const placed = [];
+  const clash = (e) => depths(e).some((z) => placed.some((o) => depths(o).some((oz) => Math.abs(z - oz) < GAP - 0.01) && overlaps(outline(e), outline(o))));
+  for (const group of [...parts.values()].sort((a, b) => rank(a[0]) - rank(b[0]))) {
+    // eine Glutader liegt immer hinter ihrem Knochen
+    const own = placed.find((o) => group[0].name === `${o.name}_glow`);
+    if (own && group[0].from[2] < own.to[2] + GAP) shift(group[0], own.to[2] + GAP - group[0].from[2]);
+    for (let n = 0; n < 60 && group.some(clash); n++) for (const e of group) shift(e, GAP);
+    placed.push(...group);
+  }
+}
+
 /* ---------------- Aura: Splitter, Kettenstuecke, Siegel und Glutkugeln, die um den Spieler schweben ---------------- */
 /* Nur die rechte Haelfte; der Renderer spiegelt sie und zeichnet zwei gegenlaeufige Schichten. */
 
@@ -375,6 +428,7 @@ function cape() {
 
 const tex = atlas();
 const w = wing();
+layer(w.elements);
 write('owner', w, tex);
 write('owner_aura', aura(), tex);
 preview(w, tex);

@@ -395,6 +395,17 @@ public class DeuModMenuScreen extends Screen {
             int bw = chipH() + 4, bx = sizeButtonsX();
             addRenderableWidget(new IconButton(bx, sizeRowY(), bw, chipH(), null, Component.literal("-"), b -> changeWingScale(-10)));
             addRenderableWidget(new IconButton(bx + bw + 44, sizeRowY(), bw, chipH(), null, Component.literal("+"), b -> changeWingScale(10)));
+            // Owner-Aura (Partikel und schwebende Sachen) extra an und aus, rechts in derselben Zeile
+            if (Cosmetics.isOwner(net.minecraft.client.Minecraft.getInstance().getUser().getProfileId())) {
+                String label = cfg.auraParticles ? "Aura: An" : "Aura: Aus";
+                int pw = Ui.width(Tr.t(label)) + 16;
+                addRenderableWidget(new IconButton(innerX() + listW() - pw, sizeRowY(), pw, chipH(), null, Component.literal(label), b -> {
+                    cfg.auraParticles = !cfg.auraParticles;
+                    DeuConfig.save();
+                    Cosmetics.shareChoice("auraChoice", cfg.auraParticles);
+                    rebuildWidgets();
+                }).selected(cfg.auraParticles));
+            }
         }
         // Elytra: Cape-Textur oder Fluegel (unten in der Spielerkarte)
         int ex = previewX() + 5, ey = panelY() + panelH() - pad() - chipH() - 5, ew = previewW() - 10;
@@ -402,6 +413,7 @@ public class DeuModMenuScreen extends Screen {
                 Component.literal(cfg.elytraWings ? "Elytra: Flügel" : "Elytra: Cape"), b -> {
             cfg.elytraWings = !cfg.elytraWings;
             DeuConfig.save();
+            Cosmetics.shareChoice("elytraChoice", cfg.elytraWings); // gilt fuer alle Modpacks
             rebuildWidgets();
         }));
         tabTips.add(new Tip(ex, ey, ew, chipH(), "Mit angelegter Elytra: Elytra in Cape-Textur oder deine Flügel mit Fluganimationen."));

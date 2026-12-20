@@ -10,6 +10,11 @@ public interface DeuAvatarState {
 
     void deucore$setWingScale(float scale);
 
+    /** Owner-Aura dieses Spielers eingeschaltet? */
+    boolean deucore$getAura();
+
+    void deucore$setAura(boolean aura);
+
     /** Pose der Fluegel, die die Elytra ersetzen (siehe {@link ElytraWings}); -1 = normale Elytra */
     /** Netz der 3D-Skin-Schicht, null: flache Schicht von Minecraft */
     SkinLayers.Mesh deucore$getSkinMesh();

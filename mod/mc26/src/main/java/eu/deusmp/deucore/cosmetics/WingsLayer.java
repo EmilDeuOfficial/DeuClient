@@ -80,7 +80,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             model.renderSorted(p.pose(), anim, twoSided, sink);
         });
         pose.popPose();
-        if (Cosmetics.OWNER_ITEM.equals(wings)) submitAura(pose, collector, t);
+        if (Cosmetics.OWNER_ITEM.equals(wings) && ((DeuAvatarState) state).deucore$getAura()) submitAura(pose, collector, t);
     }
 
     private static void submitAura(PoseStack pose, SubmitNodeCollector collector, float t) {

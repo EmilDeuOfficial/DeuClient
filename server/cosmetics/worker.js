@@ -6,10 +6,10 @@
  * ("joinServer"), der Dienst fragt Mojang, ob das stimmt. Das Zugangstoken des Spielers bleibt bei Mojang.
  *
  *   POST   /auth        { name, nonce }                         -> { uuid, token, expires }
- *   PUT    /me          { cape, wings, elytraWings, wingScale } -> { ok }
+ *   PUT    /me          { cape, wings, elytraWings, wingScale, aura } -> { ok }
  *   PUT    /me/cape     PNG (hoechstens 16 KB)                  -> { hash }
  *   DELETE /me                                                  -> { ok }
- *   POST   /players     { uuids: [..] }                         -> { players: [{ uuid, cape, wings, elytraWings, wingScale, capeHash }] }
+ *   POST   /players     { uuids: [..] }                         -> { players: [{ uuid, cape, wings, elytraWings, wingScale, aura, capeHash }] }
  *   GET    /cape/<uuid>                                         -> PNG
  *
  * Fehlermeldungen (ohne Anmeldung, je Adresse hoechstens 5 pro Stunde):
@@ -137,17 +137,18 @@ async function putMe(request, env, uuid, now) {
     if (wings === 'owner') wings = '';
   }
   const elytra = data.elytraWings ? 1 : 0;
+  const aura = data.aura === false ? 0 : 1;
   // Fluegelgroesse in Prozent, wie im Kosmetik-Menue
   const scale = Number.isInteger(data.wingScale) ? Math.max(50, Math.min(150, data.wingScale)) : 100;
-  const old = await env.DB.prepare('SELECT cape, wings, elytra, scale, updated FROM players WHERE uuid = ?').bind(uuid).first();
-  if (old && old.cape === cape && old.wings === wings && old.elytra === elytra && old.scale === scale && now - old.updated < REFRESH_MS) {
+  const old = await env.DB.prepare('SELECT cape, wings, elytra, scale, aura, updated FROM players WHERE uuid = ?').bind(uuid).first();
+  if (old && old.cape === cape && old.wings === wings && old.elytra === elytra && old.scale === scale && old.aura === aura && now - old.updated < REFRESH_MS) {
     return json({ ok: true });
   }
   await env.DB.prepare(
-    'INSERT INTO players (uuid, cape, wings, elytra, scale, updated) VALUES (?, ?, ?, ?, ?, ?) '
+    'INSERT INTO players (uuid, cape, wings, elytra, scale, aura, updated) VALUES (?, ?, ?, ?, ?, ?, ?) '
     + 'ON CONFLICT(uuid) DO UPDATE SET cape = excluded.cape, wings = excluded.wings, elytra = excluded.elytra, '
-    + 'scale = excluded.scale, updated = excluded.updated',
-  ).bind(uuid, cape, wings, elytra, scale, now).run();
+    + 'scale = excluded.scale, aura = excluded.aura, updated = excluded.updated',
+  ).bind(uuid, cape, wings, elytra, scale, aura, now).run();
   return json({ ok: true });
 }
 
@@ -172,11 +173,11 @@ async function players(request, env, now) {
   for (let i = 0; i < uuids.length; i += CHUNK) {
     const part = uuids.slice(i, i + CHUNK);
     const { results } = await env.DB.prepare(
-      `SELECT uuid, cape, wings, elytra, scale, cape_hash FROM players WHERE updated >= ? AND uuid IN (${part.map(() => '?').join(',')})`,
+      `SELECT uuid, cape, wings, elytra, scale, aura, cape_hash FROM players WHERE updated >= ? AND uuid IN (${part.map(() => '?').join(',')})`,
     ).bind(now - ACTIVE_MS, ...part).all();
     for (const row of results) {
       found.push({
-        uuid: row.uuid, cape: row.cape, wings: row.wings, elytraWings: row.elytra === 1, wingScale: row.scale,
+        uuid: row.uuid, cape: row.cape, wings: row.wings, elytraWings: row.elytra === 1, wingScale: row.scale, aura: row.aura !== 0,
         capeHash: row.cape === 'custom' ? row.cape_hash : '',
       });
     }

@@ -106,6 +106,7 @@ public abstract class ScreenMixin {
 
     @Inject(method = "init(II)V", at = @At("TAIL"))
     private void deucore$pauseButton(int w, int h, CallbackInfo ci) {
+        Screen any = (Screen) (Object) this;
         if (((Object) this) instanceof PauseScreen) {
             Screen self = (Screen) (Object) this;
             // oben links - oben rechts erscheinen Toasts (Hinweise, Erfolge)
@@ -114,5 +115,22 @@ public abstract class ScreenMixin {
             addRenderableWidget(new Ui.IconButton(106, 6, 96, 20, Ui.I_WINGS, Component.literal("KOSMETIK"),
                     b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(self, DeuModMenuScreen.Tab.COSMETICS))));
         }
+        // Knopf zum Verschieben der Buttons (Haupt- und Pausemenue), unten links
+        // das versteckte Vanilla-Hauptmenue (nur zum Einsammeln von Mod-Buttons) bekommt keinen Knopf
+        boolean hidden = any instanceof net.minecraft.client.gui.screens.TitleScreen && DeuConfig.get().customTitleScreen;
+        if (!hidden && DeuConfig.get().menuLayoutOn && eu.deusmp.deucore.MenuLayout.screenKey(any) != null) {
+            boolean exists = any.children().stream().anyMatch(c -> c instanceof Ui.IconButton b && b.getMessage().getString().equals("LAYOUT"));
+            if (!exists) {
+                addRenderableWidget(new Ui.IconButton(6, this.height - 24, 52, 18, null, Component.literal("LAYOUT"),
+                        b -> this.minecraft.gui.setScreen(new eu.deusmp.deucore.screen.MenuLayoutScreen(any))));
+            }
+            eu.deusmp.deucore.MenuLayout.apply(any);
+        }
+    }
+
+    // baut sich ein Menue neu auf oder aendert sich die Fenstergroesse, gelten die eigenen Positionen weiter
+    @Inject(method = {"rebuildWidgets", "resize"}, at = @At("TAIL"))
+    private void deucore$menuLayout(CallbackInfo ci) {
+        eu.deusmp.deucore.MenuLayout.apply((Screen) (Object) this);
     }
 }

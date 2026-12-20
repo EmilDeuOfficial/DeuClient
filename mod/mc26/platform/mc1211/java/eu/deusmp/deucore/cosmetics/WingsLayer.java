@@ -37,12 +37,12 @@ public class WingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         // mit Elytra keine zusaetzlichen Fluegel - ausser sie ersetzen die Elytra
         if (chest.is(Items.ELYTRA) && elytraPose < 0) return;
         draw(pose, buffers, light, getParentModel().body, wings, elytraPose, player.getFallFlyingTicks() > 4, player.isCrouching(),
-                ageInTicks, player.getId(), chest.isEmpty() || chest.is(Items.ELYTRA), Cosmetics.wingScale(player.getUUID()));
+                ageInTicks, player.getId(), chest.isEmpty() || chest.is(Items.ELYTRA), Cosmetics.wingScale(player.getUUID()), Cosmetics.aura(player.getUUID()));
     }
 
     /** Zeichnet die Fluegel an den Rumpf; auch fuer die Figur im Kosmetik-Menue */
     public static void draw(PoseStack pose, MultiBufferSource buffers, int light, ModelPart body, String wings, int elytraPose,
-                            boolean flying, boolean crouching, float t, int id, boolean bareBack, float scale) {
+                            boolean flying, boolean crouching, float t, int id, boolean bareBack, float scale, boolean aura) {
         WingModel model = WingModel.get(wings);
         if (model == null) return; // Modell fehlt oder ist defekt (wurde einmal gemeldet)
 
@@ -79,7 +79,7 @@ public class WingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         // beide Fluegel (rechts wie im Modell, links gespiegelt), nach Kameraabstand sortiert
         model.renderSorted(pose.last().pose(), anim, false, sink);
         pose.popPose();
-        if (Cosmetics.OWNER_ITEM.equals(wings)) drawAura(pose, buffers, t);
+        if (Cosmetics.OWNER_ITEM.equals(wings) && aura) drawAura(pose, buffers, t);
     }
 
     private static void drawAura(PoseStack pose, MultiBufferSource buffers, float t) {

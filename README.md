@@ -1,6 +1,6 @@
 # DeuClient
 
-![Version](https://img.shields.io/badge/version-v1.5.4-2EFF7A)
+![Version](https://img.shields.io/badge/version-v1.5.5-2EFF7A)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20to%2026.4.1-1C1C1C)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-1C1C1C)
 ![License](https://img.shields.io/badge/license-proprietary-22C55E)
@@ -35,6 +35,7 @@ DeuClient is a Minecraft launcher for Windows with its own Fabric client mod, **
 - Own main menu, loading screen, pause menu, buttons, tooltips, list selection and advancement window; buttons that other mods add to the main menu are shown in the same style
 - Mod menu on **Right Shift** with favorites, search and categories
 - HUD with nine elements (coordinates, FPS, ping, speed, compass, clock, effects, armor, keystrokes), moved with the mouse (**F8**), with grid and snapping
+- **Menu layout**: move the buttons of the main and pause menu anywhere with **LAYOUT** at the bottom left, also buttons of other mods
 - Six capes and six animated 3D wings ("Mythos-Kollektion"); the wings can replace the elytra
 - **Online sync**: DeuClient players see each other's name icon, wings and capes on every server, changes within a few seconds, once the [cosmetics service](#online-sync-and-privacy) is set up
 - Zoom with mouse wheel control, custom crosshair with its own editor

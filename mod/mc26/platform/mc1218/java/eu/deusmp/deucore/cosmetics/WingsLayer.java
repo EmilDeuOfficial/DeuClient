@@ -79,7 +79,7 @@ public class WingsLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
         // beide Fluegel (rechts wie im Modell, links gespiegelt), nach Kameraabstand sortiert
         model.renderSorted(pose.last().pose(), anim, twoSided, sink);
         pose.popPose();
-        if (Cosmetics.OWNER_ITEM.equals(wings)) drawAura(pose, buffers, t);
+        if (Cosmetics.OWNER_ITEM.equals(wings) && ((DeuAvatarState) state).deucore$getAura()) drawAura(pose, buffers, t);
     }
 
     private static void drawAura(PoseStack pose, MultiBufferSource buffers, float t) {

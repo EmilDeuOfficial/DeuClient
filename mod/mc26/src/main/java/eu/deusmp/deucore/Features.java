@@ -209,6 +209,7 @@ public final class Features {
                 Category.DEU, "mod_grass", true, bool("betterGrass"), WorldTextures::setBetterGrass, List.of(), null));
         list.add(new Feature("oreoutlines", "Erz-Umrandung", "Jedes Erz bekommt einen Rand in seiner Farbe und kräftigere Brocken. Beim Umschalten werden die Grafiken neu geladen.",
                 Category.DEU, "mod_ore", true, bool("oreOutlines"), WorldTextures::setOreOutlines, List.of(), null));
+        list.add(deu("menulayout", "Menü-Layout", "Buttons in Haupt- und Pausemenü frei verschieben: unten links auf LAYOUT klicken und ziehen.", "grid", "menuLayoutOn"));
         list.add(new Feature("sky", "Himmel", "Dein eigener Himmel: Himmelsfarbe oder Regenbogen, Abendrot, Sterne und Wolkenfarbe. Nacht, Regen und Gewitter dunkeln die Farben weiter ab. Nur du siehst ihn.",
                 Category.DEU, "mod_sky", true, bool("skyOn"), setBool("skyOn", false), List.of(
                 new Setting("Himmel aus Resourcepacks", Kind.TOGGLE, null, 0, 1, 1, "", () -> DeuConfig.get().skyPacks ? 1 : 0,

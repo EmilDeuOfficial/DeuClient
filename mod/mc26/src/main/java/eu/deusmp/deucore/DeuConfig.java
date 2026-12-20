@@ -28,6 +28,10 @@ public class DeuConfig {
     public boolean customBackground = true;
     public boolean particles = true;
     public boolean customPauseMenu = true;
+    /** Buttons in Haupt- und Pausemenue verschieben (Knopf "LAYOUT") */
+    public boolean menuLayoutOn = true;
+    /** je Menue ("title", "pause") und Button die Mitte als Anteil der Fenstergroesse */
+    public java.util.Map<String, java.util.Map<String, float[]>> menuLayout = new java.util.HashMap<>();
     public boolean customWindowTitle = true;
 
     // ---- Client-Funktionen
@@ -274,6 +278,8 @@ public class DeuConfig {
     public boolean wingsAnimated = true;
     /** Fluegelgroesse (1.0 = Modellgroesse), einstellbar im Kosmetik-Menue */
     public float wingScale = 1.0f;
+    /** Owner-Aura (Partikel und schwebende Sachen); Schalter im Kosmetik-Menue, wird an andere Spieler gemeldet */
+    public boolean auraParticles = true;
     /** Themefarbe: 0 = wie Launcher, sonst Vorgabe aus Theme.NAMES; Farbton fuer "Eigene" */
     public int themeMode = 0;
     /** das eingebaute Spotify in der Themefarbe des DeuClients statt in seiner eigenen */

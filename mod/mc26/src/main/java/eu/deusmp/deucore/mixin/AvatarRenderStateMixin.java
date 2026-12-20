@@ -17,6 +17,9 @@ public abstract class AvatarRenderStateMixin implements DeuAvatarState {
     @Unique
     private float deucore$wingScale = 1f;
 
+    @org.spongepowered.asm.mixin.Unique
+    private boolean deucore$aura = true;
+
     @Unique
     private eu.deusmp.deucore.cosmetics.SkinLayers.Mesh deucore$skinMesh;
 
@@ -47,6 +50,16 @@ public abstract class AvatarRenderStateMixin implements DeuAvatarState {
     @Override
     public void deucore$setWingScale(float scale) {
         this.deucore$wingScale = scale;
+    }
+
+    @Override
+    public boolean deucore$getAura() {
+        return deucore$aura;
+    }
+
+    @Override
+    public void deucore$setAura(boolean aura) {
+        this.deucore$aura = aura;
     }
 
     @Override

@@ -473,6 +473,11 @@ public final class Ui {
             this(x, y, w, h, icon, label, Style.NORMAL, 0, onPress);
         }
 
+        /** unsichtbare Klickflaeche ueber etwas Gezeichnetem */
+        public boolean ghost() {
+            return style == Style.GHOST;
+        }
+
         public IconButton selected(boolean s) {
             this.selected = s;
             return this;

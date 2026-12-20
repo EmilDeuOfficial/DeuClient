@@ -13,6 +13,8 @@ export function database(file = ':memory:') {
   const db = new DatabaseSync(file);
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  // Datenbanken aus aelteren Versionen bekommen die neuen Spalten nachtraeglich
+  if (!db.prepare('PRAGMA table_info(players)').all().some((c) => c.name === 'aura')) db.exec('ALTER TABLE players ADD COLUMN aura INTEGER NOT NULL DEFAULT 1');
   const statement = (sql, values = []) => ({
     bind: (...next) => statement(sql, next),
     first: async () => db.prepare(sql).get(...values) ?? null,

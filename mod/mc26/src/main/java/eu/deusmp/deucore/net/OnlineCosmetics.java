@@ -99,7 +99,7 @@ public final class OnlineCosmetics {
     private static volatile boolean published;
     private static int ticks;
 
-    private record Mine(String cape, String wings, boolean elytraWings, int scale, String state) {}
+    private record Mine(String cape, String wings, boolean elytraWings, int scale, boolean aura, String state) {}
 
     /** Ist ein Dienst eingerichtet? */
     public static boolean available() {
@@ -215,7 +215,8 @@ public final class OnlineCosmetics {
         String wings = cfg.showCosmetics && cfg.wings != null ? cfg.wings : "";
         int scale = Math.round(cfg.wingScale * 100f);
         long stamp = "custom".equals(cape) ? CustomCapes.selfStamp() : 0;
-        return new Mine(cape, wings, cfg.elytraWings, scale, cape + "|" + wings + "|" + cfg.elytraWings + "|" + scale + "|" + stamp);
+        return new Mine(cape, wings, cfg.elytraWings, scale, cfg.auraParticles,
+                cape + "|" + wings + "|" + cfg.elytraWings + "|" + scale + "|" + cfg.auraParticles + "|" + stamp);
     }
 
     private interface Job {
@@ -290,6 +291,7 @@ public final class OnlineCosmetics {
         body.addProperty("wings", mine.wings());
         body.addProperty("elytraWings", mine.elytraWings());
         body.addProperty("wingScale", mine.scale());
+        body.addProperty("aura", mine.aura());
         request("PUT", "/me", body);
         if (!published) DeuCore.LOGGER.info("Online-Cosmetics: eigene Auswahl gemeldet");
         published = true;
@@ -309,7 +311,8 @@ public final class OnlineCosmetics {
                 UUID id = UUID.fromString(p.get("uuid").getAsString());
                 String cape = p.get("cape").getAsString();
                 found.put(id, new Cosmetics.Online(new Cosmetics.Loadout(cape, p.get("wings").getAsString()),
-                        p.get("elytraWings").getAsBoolean(), Math.max(50, Math.min(150, p.get("wingScale").getAsInt())) / 100f));
+                        p.get("elytraWings").getAsBoolean(), Math.max(50, Math.min(150, p.get("wingScale").getAsInt())) / 100f,
+                        !p.has("aura") || p.get("aura").getAsBoolean())); // aelterer Dienst kennt das Feld nicht: an
                 String hash = p.get("capeHash").getAsString();
                 if ("custom".equals(cape) && !hash.isEmpty() && (CustomCapes.remote(id) == null || !hash.equals(capeHashes.get(id)))) {
                     loadCape(id, hash);

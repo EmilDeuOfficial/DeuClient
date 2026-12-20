@@ -58,6 +58,9 @@ final class DemoMode {
         }
         switch (menuTicks) {
             case 60 -> shot(mc, "01_title");
+            case 61 -> mc.gui.setScreen(new eu.deusmp.deucore.screen.MenuLayoutScreen(mc.gui.screen()));
+            case 63 -> shot(mc, "01b_layout");
+            case 64 -> mc.gui.screen().onClose();
             case 65 -> mc.gui.setScreen(new DeuModMenuScreen(mc.gui.screen()));
             case 100 -> shot(mc, "02_modmenu");
             case 105 -> {

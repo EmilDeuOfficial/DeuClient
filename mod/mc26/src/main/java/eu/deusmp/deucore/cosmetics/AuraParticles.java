@@ -15,13 +15,13 @@ public final class AuraParticles {
     public static void tick(Minecraft mc) {
         if (mc.level == null || mc.isPaused() || ++ticks % 2 != 0) return;
         for (Player player : mc.level.players()) {
-            if (player.isInvisible() || player.isSpectator() || !Cosmetics.isOwner(player.getUUID())) continue;
+            if (player.isInvisible() || player.isSpectator() || !Cosmetics.isOwner(player.getUUID()) || !Cosmetics.aura(player.getUUID())) continue;
             Cosmetics.Loadout l = Cosmetics.loadoutFor(player.getUUID());
             if (!Cosmetics.OWNER_ITEM.equals(l.wings()) && !Cosmetics.OWNER_ITEM.equals(l.cape())) continue;
-            // in der Ich-Perspektive nur unterhalb der Augen und weiter aussen, damit nichts vor der Kamera haengt
-            boolean ownView = player == mc.player && mc.options.getCameraType().isFirstPerson();
-            double top = ownView ? 0.9 : 2.1;
-            double out = ownView ? 1.0 : 0.75;
+            // die eigenen Partikel gibt es in der Ich-Perspektive gar nicht, damit nichts die Sicht stoert
+            if (player == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+            double top = 2.1;
+            double out = 0.75;
             ThreadLocalRandom r = ThreadLocalRandom.current();
             // zwei Glutspiralen, die um den Spieler nach oben steigen
             for (int i = 0; i < 2; i++) {
@@ -35,11 +35,10 @@ public final class AuraParticles {
             // schwebende rote Funken und dunkler Rauch rundherum
             for (int i = 0; i < 3; i++) {
                 double a = r.nextDouble(Math.PI * 2);
-                double radius = (ownView ? out : 0.5) + r.nextDouble(1.8);
+                double radius = 0.5 + r.nextDouble(1.8);
                 mc.level.addParticle(ParticleTypes.CRIMSON_SPORE, player.getX() + Math.cos(a) * radius, player.getY() + r.nextDouble(0.1, top),
                         player.getZ() + Math.sin(a) * radius, 0, 0, 0);
             }
-            if (ownView) continue;
             double a = r.nextDouble(Math.PI * 2);
             double smoke = r.nextDouble(0.5, 1.5);
             mc.level.addParticle(ParticleTypes.SMOKE, player.getX() + Math.cos(a) * smoke, player.getY() + r.nextDouble(0.4, 1.7),

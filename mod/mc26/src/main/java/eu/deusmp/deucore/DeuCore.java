@@ -67,6 +67,8 @@ public class DeuCore implements ClientModInitializer {
         ClientFont.tick(mc);
         OwnPing.tick(mc);
         InventoryTweaks.tick(mc);
+        // andere Mods setzen ihre Buttons erst nach dem Aufbau des Menues: eigene Positionen laufend halten
+        if (mc.gui.screen() != null) MenuLayout.apply(mc.gui.screen());
         LightOverlay.tick(mc);
         DarkMode.tick(mc);
         RecipeButton.tick(mc);

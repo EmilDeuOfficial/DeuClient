@@ -124,9 +124,12 @@ pub fn get_equipped() -> Value {
 pub fn equip(sel: &Value) -> R<usize> {
     // die im Spiel eingestellte Fluegelgroesse bleibt erhalten, wenn der Shop nur Cape oder Fluegel wechselt
     let mut sel = sel.clone();
-    if sel.get("wingScale").is_none() {
-        if let Some(scale) = get_equipped().get("wingScale").cloned() {
-            sel["wingScale"] = scale;
+    let saved = get_equipped();
+    for key in ["wingScale", "elytraChoice", "auraChoice"] {
+        if sel.get(key).is_none() {
+            if let Some(value) = saved.get(key).cloned() {
+                sel[key] = value;
+            }
         }
     }
     let sel = &sel;
@@ -166,6 +169,12 @@ fn write_to_instance(inst: &Inst, sel: &Value) -> R<()> {
     cfg.insert("wings".into(), json!(sel["wings"].as_str().unwrap_or("")));
     if let Some(scale) = sel["wingScale"].as_f64() {
         cfg.insert("wingScale".into(), json!(scale.clamp(0.5, 1.5)));
+    }
+    // nur was man im Spiel wirklich umgeschaltet hat, gilt fuer alle Modpacks
+    for (choice, key) in [("elytraChoice", "elytraWings"), ("auraChoice", "auraParticles")] {
+        if let Some(on) = sel[choice].as_bool() {
+            cfg.insert(key.into(), json!(on));
+        }
     }
     write_json(&cfg_file, &Value::Object(cfg))?;
     Ok(())

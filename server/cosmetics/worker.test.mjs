@@ -83,7 +83,11 @@ test('andere sehen, was ein Spieler traegt', async () => {
   const steve = await signIn('Steve');
   assert.equal((await call('PUT', '/me', { token: alex.token, body: { cape: 'gold', wings: 'engel', elytraWings: true, wingScale: 70 } })).status, 200);
   const seen = await call('POST', '/players', { token: steve.token, body: { uuids: [alex.uuid, steve.uuid, 'kaputt'] } });
-  assert.deepEqual(seen.data.players, [{ uuid: alex.uuid, cape: 'gold', wings: 'engel', elytraWings: true, wingScale: 70, capeHash: '' }]);
+  assert.deepEqual(seen.data.players, [{ uuid: alex.uuid, cape: 'gold', wings: 'engel', elytraWings: true, wingScale: 70, aura: true, capeHash: '' }]);
+  // ausgeschaltete Aura kommt bei den anderen an
+  await call('PUT', '/me', { token: alex.token, body: { cape: 'gold', wings: 'engel', elytraWings: true, wingScale: 70, aura: false } });
+  const off = await call('POST', '/players', { token: alex.token, body: { uuids: [alex.uuid] } });
+  assert.equal(off.data.players[0].aura, false);
 });
 
 test('wer sich nicht mehr meldet, verschwindet; Abmelden loescht sofort', async () => {

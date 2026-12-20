@@ -31,9 +31,9 @@ public final class Cosmetics {
     public static final UUID OWNER = UUID.fromString("095d0072-032f-4658-b8e5-aba018fa3df4");
     public static final String OWNER_ITEM = "owner";
 
-    /** Darf dieser Spieler die Owner-Sachen tragen? (im Vorfuehrmodus zaehlt man selbst dazu) */
+    /** Darf dieser Spieler die Owner-Sachen tragen? Nur das Konto des Besitzers, ohne Ausnahmen. */
     public static boolean isOwner(UUID uuid) {
-        return uuid != null && (OWNER.equals(uuid) || (Boolean.getBoolean("deucore.demo") && isSelf(uuid)));
+        return OWNER.equals(uuid);
     }
 
     /** Zusammengehoerige Capes und Fluegel; im Menue und im Launcher-Shop ein einklappbarer Abschnitt */
@@ -66,7 +66,7 @@ public final class Cosmetics {
     }
 
     /** Was ein anderer Spieler laut Online-Dienst traegt */
-    public record Online(Loadout loadout, boolean elytraWings, float wingScale) {}
+    public record Online(Loadout loadout, boolean elytraWings, float wingScale, boolean aura) {}
 
     /** Cosmetics anderer Deu-Spieler (vom Server) */
     private static final Map<UUID, Loadout> REMOTE = new ConcurrentHashMap<>();
@@ -121,6 +121,13 @@ public final class Cosmetics {
         return online != null && online.elytraWings() && DeuConfig.get().showCosmetics;
     }
 
+    /** Hat dieser Spieler seine Owner-Aura (Partikel und schwebende Sachen) eingeschaltet? */
+    public static boolean aura(UUID uuid) {
+        if (uuid == null || isSelf(uuid)) return DeuConfig.get().auraParticles;
+        Online online = ONLINE.get(uuid);
+        return online == null || online.aura();
+    }
+
     /** Fluegelgroesse dieses Spielers (1.0 = Modellgroesse) */
     public static float wingScale(UUID uuid) {
         if (uuid == null || isSelf(uuid)) return DeuConfig.get().wingScale;
@@ -159,6 +166,18 @@ public final class Cosmetics {
      * damit der Shop im Launcher sie anzeigt. Der Launcher uebergibt den Ordner als -Ddeuclient.data.
      */
     public static void syncToLauncher() {
+        write(null, false);
+    }
+
+    /**
+     * "Fluegel statt Elytra" (elytraChoice) und die Aura (auraChoice) gelten erst dann fuer alle Modpacks, wenn man sie
+     * wirklich umschaltet. Sonst ueberschriebe ein Modpack mit dem Vorgabewert die Wahl in den anderen.
+     */
+    public static void shareChoice(String key, boolean value) {
+        write(key, value);
+    }
+
+    private static void write(String choice, boolean value) {
         String dir = System.getProperty("deuclient.data");
         if (dir == null || dir.isEmpty()) return;
         try {
@@ -172,6 +191,7 @@ public final class Cosmetics {
             if (!"custom".equals(c.cape)) o.addProperty("cape", c.cape == null ? "" : c.cape);
             o.addProperty("wings", c.wings == null ? "" : c.wings);
             o.addProperty("wingScale", c.wingScale);
+            if (choice != null) o.addProperty(choice, value);
             java.nio.file.Files.writeString(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(o));
         } catch (Exception e) {
             DeuCore.LOGGER.debug("Cosmetics konnten nicht an den Launcher gemeldet werden", e);

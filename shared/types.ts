@@ -375,6 +375,9 @@ export interface EquippedCosmetics {
   wings: string;
   /** Fluegelgroesse aus dem Spiel (1 = normal, 0.5 bis 1.5) */
   wingScale?: number;
+  /** Fluegel statt Elytra und Owner-Aura, im Spiel eingestellt; gelten fuer alle Modpacks */
+  elytraChoice?: boolean;
+  auraChoice?: boolean;
 }
 
 /** Kanäle, auf denen der Main-Prozess Ereignisse an die Oberfläche sendet */
