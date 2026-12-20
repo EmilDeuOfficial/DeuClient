@@ -1,6 +1,8 @@
 package eu.deusmp.deucore;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -11,6 +13,7 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Die DeuClient-Schrift in den Menues statt der Minecraft-Schrift: getauscht wird dort, wo das Spiel die Zeichen nachschlaegt,
  * so passen Breiten und Darstellung zusammen. Ingame (sobald eine Welt geladen ist) bleibt alles in der Minecraft-Schrift,
+ * ausser im Pause-Menue und in den Fortschritten,
  * ebenso Schilder und alles, wenn ein Server-Pack die Standardschrift selbst gestaltet (darin liegen oft eigene Oberflaechen).
  */
 public final class ClientFont {
@@ -22,7 +25,7 @@ public final class ClientFont {
     public static boolean suspended;
 
     private static final FontDescription VANILLA = new FontDescription.Resource(Identifier.fromNamespaceAndPath(DeuCore.MOD_ID, "vanilla"));
-    private static boolean ready, serverFont;
+    private static boolean ready, serverFont, pauseFlow;
     private static int wait;
 
     public static void tick(Minecraft mc) {
@@ -32,17 +35,21 @@ public final class ClientFont {
             wait = 20;
             serverFont = ServerPacks.provides("minecraft", "font/default.json");
         }
-        // in einer Welt (Chat, Titel, Namensschilder, HUD, Inventar) immer die Minecraft-Schrift, die DeuClient-Schrift nur in den Menues davor
-        active = ready && mc.level == null && !serverFont && DeuConfig.get().clientFont && !(mc.gui.screen() instanceof AbstractSignEditScreen);
+        net.minecraft.client.gui.screens.Screen screen = mc.gui.screen();
+        // Pause-Menue und Fortschritte (samt Einstellungen darunter) gelten bis zurueck ins Spiel als Menue
+        if (screen == null) pauseFlow = false;
+        else if (screen instanceof PauseScreen || screen instanceof AdvancementsScreen) pauseFlow = true;
+        // in einer Welt (Chat, Titel, Namensschilder, HUD, Inventar) die Minecraft-Schrift, die DeuClient-Schrift in den Menues
+        active = ready && (mc.level == null || pauseFlow) && !serverFont && DeuConfig.get().clientFont && !(screen instanceof AbstractSignEditScreen);
     }
 
     /**
-     * Soll ein Menue-Text die DeuClient-Schrift bekommen? Nein, sobald eine Welt geladen ist (Pause, Fortschritte, Inventar ...),
-     * ausser in den eigenen Oberflaechen des Mods.
+     * Soll ein Menue-Text die DeuClient-Schrift bekommen? In einer Welt nur im Pause-Menue, in den Fortschritten und
+     * in den eigenen Oberflaechen des Mods, nicht im Inventar und im Chat.
      */
     public static boolean menuFont() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return true;
+        if (mc.level == null || pauseFlow) return true;
         net.minecraft.client.gui.screens.Screen s = mc.gui.screen();
         if (s == null) return false;
         String n = s.getClass().getName();
