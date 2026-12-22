@@ -26,6 +26,7 @@ public class FeatureSettingsScreen extends Screen {
     private final ScrollBars bars = new ScrollBars();
     private String group; // gewaehlte Unterkategorie
     private boolean applied;
+    private final long openedAt = System.currentTimeMillis();
     private final int themeRevision = eu.deusmp.deucore.Theme.revision;
 
     public FeatureSettingsScreen(Screen parent, Feature feature) {
@@ -152,7 +153,7 @@ public class FeatureSettingsScreen extends Screen {
             return;
         }
         super.extractBackground(g, mouseX, mouseY, delta); // Panorama/Deu-Hintergrund bzw. Spielwelt
-        g.fillGradient(0, 0, this.width, this.height, 0x8007080A, 0xA007080A);
+        g.fillGradient(0, 0, this.width, this.height, 0x4007080A, 0x7007080A);
     }
 
     /** der Bildschirm, von dem aus die Einstellungen geoeffnet wurden */
@@ -163,7 +164,9 @@ public class FeatureSettingsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int px = px(), py = py(), pw = pw(), ph = ph();
-        DeuRender.roundRect(g, px, py, pw, ph, 8, Ui.BG);
+        g.pose().pushMatrix();
+        g.pose().translate(0f, (1f - Ui.appear(openedAt)) * 14f);
+        Ui.glass(g, px, py, pw, ph, 12);
         // Kopf
         DeuRender.roundRect(g, px + 12, py + 10, 30, 30, 6, Ui.CARD);
         Ui.iconCentered(g, feature.icon(), px + 27, py + 25, 18, Ui.GOLD);
@@ -184,7 +187,7 @@ public class FeatureSettingsScreen extends Screen {
         int y = rowsTop() - scroll.offset();
         for (Setting s : settings) {
             if (y + ROW_H > rowsTop() - 1 && y - 1 < rowsBottom()) {
-                DeuRender.roundRect(g, px + 12, y - 1, pw - 26, ROW_H - 2, 5, Ui.CARD);
+                DeuRender.roundRect(g, px + 12, y - 1, pw - 26, ROW_H - 2, 7, Ui.CARD);
                 Ui.text(g, s.label(), px + 20, y + 6, Ui.TEXT);
             }
             y += ROW_H;
@@ -207,6 +210,7 @@ public class FeatureSettingsScreen extends Screen {
             Crosshair.draw(g, cx, cy, cfg.crosshairStyle, Crosshair.colorOf(cfg));
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
     }
 
     private void rolling(net.minecraft.client.gui.components.AbstractWidget widget) {

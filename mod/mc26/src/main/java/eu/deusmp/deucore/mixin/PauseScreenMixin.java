@@ -31,7 +31,7 @@ public abstract class PauseScreenMixin {
             }
         }
         if (topBtn == Integer.MAX_VALUE) topBtn = Math.round(h * 0.27f);
-        int lw = Math.min(240, w / 3);
+        int lw = Math.min(180, w / 4);
         int lh = Math.round(lw * DeuRender.WORDMARK_H / (float) DeuRender.WORDMARK_W);
         DeuRender.drawWordmark(g, w / 2 - lw / 2, Math.max(8, topBtn - lh - 14), lw, 235);
     }

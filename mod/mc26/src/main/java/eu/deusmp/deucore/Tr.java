@@ -33,7 +33,7 @@ public final class Tr {
         p("Kosmetik", "Cosmetics"); p("Module", "Modules");
         // Kopf / Tabs / Allgemein
         p("MOD-MENÜ", "MOD MENU"); p("KOSMETIK", "COSMETICS"); p("Mod-Menü", "Mod menu");
-        p("Suchen...", "Search..."); p("Suche", "Search"); p("Zurück", "Back");
+        p("Suchen...", "Search..."); p("Melden", "Report"); p("Suche", "Search"); p("Zurück", "Back");
         p("Keine Funktionen gefunden.", "No features found.");
         p("Aktiviert", "Enabled"); p("Deaktiviert", "Disabled"); p("Immer an", "Always on");
         p("§aAn", "§aOn"); p("§cAus", "§cOff");

@@ -15,26 +15,24 @@ import eu.deusmp.deucore.screen.Ui.ToggleButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * DeuClient Mod-Menü (Rechts-Shift): Kopfzeile mit Titel, Uhr und Profil, darunter die Reiter
- * (Mod-Menü, Capes, Flügel, HUD, Themefarbe, Optionen) und eine ruhige Fläche mit Karten bzw. Kosmetik.
+ * DeuClient Mod-Menü (Rechts-Shift): schwebendes Glasfenster mit Seitenleiste (Mods, Capes, Flügel, HUD,
+ * Themefarbe, Optionen), Kopfzeile mit Titel und Suche, Karten zum An- und Ausschalten und unten die Kategorien.
  */
 public class DeuModMenuScreen extends Screen {
     public enum Tab { MODS, COSMETICS }
 
     private static Category lastCategory = Category.ALL;
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("dd.MM.yyyy   HH:mm");
 
     private String tipText; // Hilfe-Text unter der Maus
     private final Screen parent;
@@ -51,6 +49,9 @@ public class DeuModMenuScreen extends Screen {
     /** Drehung der Spielervorschau: 0 = von hinten */
     private float previewYaw = 25f;
     private boolean turning;
+    /** fuer das weiche Einblenden beim Oeffnen */
+    private final long openedAt = System.currentTimeMillis();
+    private final Map<String, Ui.Anim> cardHover = new HashMap<>();
 
     private record Tip(int x, int y, int w, int h, String text) {}
 
@@ -81,26 +82,36 @@ public class DeuModMenuScreen extends Screen {
 
     /** Kompaktes Layout für kleine GUI-Größen (z. B. 1080p mit automatischer GUI-Skalierung) */
     private boolean compact() { return this.height < 330 || this.width < 600; }
-    private int headerH() { return compact() ? 18 : 24; }
-    private int tabH() { return compact() ? 18 : 24; }
-    private int spacing() { return compact() ? 4 : 8; }
-    private int panelW() { return Math.min(this.width - (compact() ? 20 : 48), 620); }
-    private int panelX() { return (this.width - panelW()) / 2; }
-    private int panelH() { return Math.min(this.height - headerH() - tabH() - 2 * spacing() - (compact() ? 12 : 28), 340); }
-    private int topY() { return Math.max(4, (this.height - headerH() - tabH() - 2 * spacing() - panelH()) / 2); }
-    private int tabsY() { return topY() + headerH() + spacing(); }
-    private int panelY() { return tabsY() + tabH() + spacing(); }
+    /* Fenster: links die Seitenleiste, rechts oben die Kopfzeile, darunter der Inhalt */
+    private int winW() { return Math.min(this.width - (compact() ? 24 : 80), 600); }
+    private int winH() { return Math.min(this.height - (compact() ? 20 : 48), 390); }
+    private int winX() { return (this.width - winW()) / 2; }
+    private int winY() { return (this.height - winH()) / 2; }
+    /** Seitenleiste mit Icon ueber der Beschriftung, wenn die Hoehe dafuer reicht */
+    private boolean stacked() { return winH() >= 300; }
+    private int railW() { return stacked() ? 66 : 82; }
+    private int topH() { return compact() ? 28 : 44; }
+    /** Hoehe der Kopf-Leiste und ihrer Knoepfe */
+    private int barH() { return topH() - (compact() ? 10 : 14); }
+    private int barY() { return winY() + (compact() ? 5 : 8); }
+    private int panelX() { return winX() + railW(); }
+    private int panelW() { return winW() - railW(); }
+    private int panelY() { return winY() + topH(); }
+    private int panelH() { return winH() - topH(); }
     private int chipH() { return compact() ? 16 : 19; }
     private int gap() { return compact() ? 5 : 8; }
-    /** Innenabstand des Panels (oben, unten und an den Seiten gleich) */
+    /** Innenabstand des Panels (unten und an den Seiten gleich) */
     private int pad() { return compact() ? 6 : 10; }
     private int innerX() { return panelX() + pad(); }
     private int innerW() { return panelW() - 2 * pad(); }
-    private int gridTop() { return panelY() + pad() + chipH() + gap(); }
+    /** Kategorie-Leiste unten in der Mitte */
+    private int pillH() { return chipH() + 6; }
+    private int pillY() { return panelY() + panelH() - pad() - pillH(); }
+    private int gridTop() { return tab == Tab.MODS ? panelY() + 2 : panelY() + pad() + chipH() + gap(); }
     private int gridW() { return innerW() - 5; } // rechts Platz fuer die Scroll-Anzeige
-    private int cols() { int w = gridW(); return w >= 520 ? 5 : w >= 370 ? 4 : w >= 260 ? 3 : 2; }
+    private int cols() { int w = gridW(); return w >= 440 ? 4 : w >= 260 ? 3 : 2; }
     private int cardW() { return (gridW() - (cols() - 1) * gap()) / cols(); }
-    private int gridH() { return panelY() + panelH() - pad() - gridTop(); }
+    private int gridH() { return pillY() - gap() - gridTop(); }
     private int baseCardH() { return compact() ? 70 : 96; }
     /** Anzahl sichtbarer Reihen: moeglichst viele, solange die Karten nicht zu klein werden */
     private int rows() {
@@ -110,8 +121,7 @@ public class DeuModMenuScreen extends Screen {
         return r;
     }
     private int cardH() { return Math.max(44, Math.min(baseCardH() + 10, (gridH() - (rows() - 1) * gap()) / rows())); }
-    private int buttonH() { return compact() ? 14 : 17; }
-
+    private int stripH() { return compact() ? 16 : 22; }
     @Override
     protected void init() {
         features = Features.all(p -> new DeuModMenuScreen(p, Tab.COSMETICS));
@@ -123,24 +133,25 @@ public class DeuModMenuScreen extends Screen {
     }
 
     private void initTabs() {
-        int x = panelX(), y = tabsY(), h = tabH();
-        x = tabButton(x, y, h, Ui.I_GRID, "Mod-Menü", tab == Tab.MODS, () -> switchTab(Tab.MODS, false));
-        x = tabButton(x, y, h, Ui.I_CAPE, "Capes", tab == Tab.COSMETICS && !wingsTab, () -> switchTab(Tab.COSMETICS, false));
-        x = tabButton(x, y, h, Ui.I_WINGS, "Flügel", tab == Tab.COSMETICS && wingsTab, () -> switchTab(Tab.COSMETICS, true));
-        x = tabButton(x, y, h, Ui.I_HUD, "HUD bearbeiten", false, () -> this.minecraft.gui.setScreen(new HudMoveScreen(this)));
-        x = tabButton(x, y, h, Ui.I_PAINT_BRUSH, "Themefarbe", false, () -> features.stream().filter(f -> f.id().equals("theme")).findFirst()
+        boolean stacked = stacked();
+        int w = railW() - 12, h = stacked ? 40 : 18, step = h + (stacked ? 4 : 2), x = winX() + 6;
+        int y = winY() + (stacked ? 50 : 30);
+        nav(x, y, w, h, Ui.I_GRID, "Mods", tab == Tab.MODS, () -> switchTab(Tab.MODS, false));
+        nav(x, y += step, w, h, Ui.I_CAPE, "Capes", tab == Tab.COSMETICS && !wingsTab, () -> switchTab(Tab.COSMETICS, false));
+        nav(x, y += step, w, h, Ui.I_WINGS, "Flügel", tab == Tab.COSMETICS && wingsTab, () -> switchTab(Tab.COSMETICS, true));
+        nav(x, y += step, w, h, Ui.I_PAINT_BRUSH, "Farbe", false, () -> features.stream().filter(f -> f.id().equals("theme")).findFirst()
                 .ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f))));
-        x = tabButton(x, y, h, Ui.I_GEAR, "Optionen", false, () -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options)));
-        tabButton(x, y, h, Ui.I_INFO, "Fehler melden", false, eu.deusmp.deucore.ReportBug::open);
-        addRenderableWidget(new IconButton(panelX() + panelW() - h, y, h, h, Ui.I_CLOSE, Component.empty(), Style.DANGER, 0, b -> onClose()));
+        // unten: HUD, Optionen, Fehler melden
+        y = winY() + winH() - 6 - h;
+        nav(x, y, w, h, Ui.I_INFO, "Melden", false, eu.deusmp.deucore.ReportBug::open);
+        nav(x, y -= step, w, h, Ui.I_GEAR, "Optionen", false, () -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options)));
+        nav(x, y - step, w, h, Ui.I_HUD, "HUD", false, () -> this.minecraft.gui.setScreen(new HudMoveScreen(this)));
+        int cs = barH();
+        addRenderableWidget(new IconButton(winX() + winW() - pad() - cs, barY(), cs, cs, Ui.I_CLOSE, Component.empty(), b -> onClose()));
     }
 
-    /** Aktiver Reiter breit mit Beschriftung, die anderen als quadratisches Icon mit Hilfe-Text */
-    private int tabButton(int x, int y, int h, String icon, String label, boolean active, Runnable action) {
-        int w = active ? Ui.boldWidth(label) + 34 : h + (compact() ? 4 : 8);
-        addRenderableWidget(new IconButton(x, y, w, h, icon, active ? Component.literal(label) : Component.empty(), b -> action.run()).selected(active).bold());
-        if (!active) tabTips.add(new Tip(x, y, w, h, label));
-        return x + w + 4;
+    private void nav(int x, int y, int w, int h, String icon, String label, boolean active, Runnable action) {
+        addRenderableWidget(new Ui.NavButton(x, y, w, h, icon, label, active, stacked(), b -> action.run()));
     }
 
     private void switchTab(Tab t, boolean wings) {
@@ -152,49 +163,70 @@ public class DeuModMenuScreen extends Screen {
 
     /* ================= Tab: Mod-Menü ================= */
 
-    private void initMods() {
-        // Kategorien als Knoepfe oben links
-        int x = innerX(), y = panelY() + pad(), h = chipH();
+    private List<Category> categories() {
+        List<Category> out = new ArrayList<>();
         for (Category c : Category.values()) {
             if (c == Category.COSMETICS || c == Category.FAVORITES) continue; // Kosmetik hat eigene Reiter, Favoriten das Herz
             if (c != Category.ALL && features.stream().noneMatch(f -> f.category() == c)) continue;
-            int w = Ui.width(c.label) + (compact() ? 14 : 20);
-            addRenderableWidget(new IconButton(x, y, w, h, null, Component.literal(c.label), b -> setCategory(c)).selected(c == category));
-            x += w + 3;
+            out.add(c);
         }
-        int heartX = innerX() + innerW() - h;
+        return out;
+    }
+
+    private static String categoryIcon(Category c) {
+        if (c == Category.ALL) return Ui.I_GRID;
+        String n = c.label;
+        return "Optik".equals(n) ? Ui.I_EYE : "Client".equals(n) ? Ui.I_WINDOW : Ui.I_HUD;
+    }
+
+    private int categoryW(Category c) { return Ui.width(c.label) + (compact() ? 24 : 32); }
+
+    private int pillW() {
+        int w = 0;
+        for (Category c : categories()) w += categoryW(c) + 2;
+        return w + 4;
+    }
+
+    private void initMods() {
+        // Kategorien als Leiste unten in der Mitte
+        int x = panelX() + (panelW() - pillW()) / 2 + 3, y = pillY() + 3;
+        for (Category c : categories()) {
+            int w = categoryW(c);
+            addRenderableWidget(new IconButton(x, y, w, chipH(), categoryIcon(c), Component.literal(c.label), b -> setCategory(c)).soft().selected(c == category));
+            x += w + 2;
+        }
+        int hs = barH(), hx = heartX();
         boolean fav = category == Category.FAVORITES;
-        addRenderableWidget(new IconButton(heartX, y, h, h, fav ? Ui.I_HEART_FILLED : Ui.I_HEART, Component.empty(),
+        addRenderableWidget(new IconButton(hx, barY(), hs, hs, fav ? Ui.I_HEART_FILLED : Ui.I_HEART, Component.empty(),
                 b -> setCategory(category == Category.FAVORITES ? Category.ALL : Category.FAVORITES)).selected(fav));
-        tabTips.add(new Tip(heartX, y, h, h, "Favoriten"));
-        // Suche zwischen Kategorien und Herz
+        tabTips.add(new Tip(hx, barY(), hs, hs, "Favoriten"));
+        // Suche in der Kopfzeile
         if (search == null) {
             search = new EditBox(this.font, 0, 0, 100, 16, Component.literal("Suche"));
             search.setBordered(false);
-            search.setHint(Ui.ui("Suchen...").withColor(0xFF6F7682));
+            search.setHint(Ui.ui("Suchen...").withColor(0xFF7B828E));
             search.setResponder(s -> {
                 query = s.toLowerCase(Locale.ROOT);
                 scroll.reset();
                 layoutCards();
             });
         }
-        search.setWidth(Math.max(20, searchW() - 22));
-        search.setPosition(searchX() + 18, y + (h - 8) / 2);
+        search.setWidth(Math.max(20, searchW() - 24));
+        search.setPosition(searchX() + 20, barY() + (barH() - 8) / 2);
         addRenderableWidget(search);
         layoutCards();
     }
 
-    private int searchX() {
-        int x = innerX();
-        for (Category c : Category.values()) {
-            if (c == Category.COSMETICS || c == Category.FAVORITES) continue;
-            if (c != Category.ALL && features.stream().noneMatch(f -> f.category() == c)) continue;
-            x += Ui.width(c.label) + (compact() ? 14 : 20) + 3;
-        }
-        return x + 3;
-    }
+    private int titleW() { return Ui.boldWidth(title()) + 22; }
 
-    private int searchW() { return innerX() + innerW() - chipH() - 4 - searchX(); }
+    private String title() { return tab == Tab.MODS ? "Mods" : wingsTab ? "Flügel" : "Capes"; }
+
+    /** Herz links neben dem Schliessen-Knopf */
+    private int heartX() { return winX() + winW() - pad() - 2 * barH() - 5; }
+
+    private int searchX() { return innerX() + titleW(); }
+
+    private int searchW() { return heartX() - 8 - searchX(); }
 
     private void setCategory(Category c) {
         category = c;
@@ -225,29 +257,28 @@ public class DeuModMenuScreen extends Screen {
         for (AbstractWidget w : scroll.widgets()) removeWidget(w);
         scroll.clear();
         List<Feature> list = filtered();
-        int cols = cols(), cw = cardW(), bh = buttonH(), in = compact() ? 5 : 7;
+        int cols = cols(), cw = cardW(), ch = cardH();
         // alle Karten auf einmal, in ihrer Lage ohne Rollen
         for (int i = 0; i < list.size(); i++) {
             Feature f = list.get(i);
             int x = innerX() + (i % cols) * (cw + gap());
-            int y = gridTop() + (i / cols) * (cardH() + gap());
-            // Herz oben rechts; unten Zahnrad und An/Aus
-            rolling(new IconButton(x + cw - 17, y + 3, 14, 14, f.isFavorite() ? Ui.I_HEART_FILLED : Ui.I_HEART, Component.empty(), Style.GHOST,
-                    f.isFavorite() ? Ui.GOLD : 0xFF52565E, b -> { f.toggleFavorite(); layoutCards(); }));
-            int bx = x + in, by = y + cardH() - bh - in, bw = cw - 2 * in;
+            int y = gridTop() + (i / cols) * (ch + gap());
+            // Herz oben links, Zahnrad oben rechts (gezeichnet in drawCards); der Rest der Karte schaltet an und aus
+            rolling(new IconButton(x + 3, y + 3, 17, 17, null, Component.empty(), Style.GHOST, 0, b -> { f.toggleFavorite(); layoutCards(); }).invisible());
             if (hasSettings(f)) {
-                rolling(new IconButton(bx, by, bh + 2, bh, Ui.I_GEAR, Component.empty(), b -> openSettings(f)));
-                bx += bh + 5;
-                bw -= bh + 5;
+                rolling(new IconButton(x + cw - 20, y + 3, 17, 17, null, Component.empty(), Style.GHOST, 0, b -> openSettings(f)).invisible());
             }
-            boolean on = !f.hasToggle() || f.isOn().getAsBoolean();
-            rolling(new ToggleButton(bx, by, bw, bh, on, !f.hasToggle(), b -> {
-                f.setOn().accept(!f.isOn().getAsBoolean());
-                layoutCards();
-            }));
+            rolling(new IconButton(x, y, cw, ch, null, Component.empty(), Style.GHOST, 0, b -> {
+                if (f.hasToggle()) {
+                    f.setOn().accept(!f.isOn().getAsBoolean());
+                    layoutCards();
+                } else {
+                    openSettings(f);
+                }
+            }).invisible());
         }
         int rows = (list.size() + cols - 1) / cols;
-        scroll.area(gridTop(), gridTop() + gridH(), rows * (cardH() + gap()) - gap() - gridH());
+        scroll.area(gridTop(), gridTop() + gridH(), rows * (ch + gap()) - gap() - gridH());
     }
 
     /** ein Knopf der rollenden Flaeche: wird dort beschnitten gezeichnet */
@@ -266,35 +297,65 @@ public class DeuModMenuScreen extends Screen {
     }
 
     private void drawCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        // Suchfeld
-        int fy = panelY() + pad(), h = chipH();
-        DeuRender.roundRect(g, searchX(), fy, searchW(), h, 4, Ui.FIELD);
-        Ui.icon(g, Ui.I_SEARCH, searchX() + 6, fy + (h - 9) / 2, 9, Ui.TEXT_DIM);
+        // Kopf-Leiste: Titel, Trennstrich, Suche
+        int by = barY(), bh = barH(), lx = innerX(), lw = heartX() - 5 - lx;
+        DeuRender.roundRect(g, lx, by, lw, bh, 9, Ui.CARD);
+        DeuRender.roundOutline(g, lx, by, lw, bh, 9, Ui.EDGE);
+        g.fill(searchX() - 6, by + 6, searchX() - 5, by + bh - 6, Ui.LINE);
+        Ui.icon(g, Ui.I_SEARCH, searchX() + 6, by + (bh - 9) / 2, 9, Ui.TEXT_DIM);
+        // Flaeche der Kategorie-Leiste
+        int bw = pillW(), bx = panelX() + (panelW() - bw) / 2;
+        DeuRender.roundRect(g, bx, pillY(), bw, pillH(), 9, Ui.FIELD);
+        DeuRender.roundOutline(g, bx, pillY(), bw, pillH(), 9, Ui.EDGE);
 
         List<Feature> list = filtered();
-        int cols = cols(), cw = cardW(), bh = buttonH(), in = compact() ? 5 : 7;
-        if (list.isEmpty()) Ui.centered(g, "Keine Funktionen gefunden.", this.width / 2, gridTop() + 30, Ui.TEXT_DIM);
+        int cols = cols(), cw = cardW(), ch = cardH(), sh2 = stripH();
+        if (list.isEmpty()) Ui.centered(g, "Keine Funktionen gefunden.", panelX() + panelW() / 2, gridTop() + 30, Ui.TEXT_DIM);
         scroll.step();
         int top = gridTop(), bottom = top + gridH();
         g.enableScissor(panelX(), top, panelX() + panelW(), bottom);
         for (int i = 0; i < list.size(); i++) {
             Feature f = list.get(i);
             int x = innerX() + (i % cols) * (cw + gap());
-            int y = top + (i / cols) * (cardH() + gap()) - scroll.offset();
-            if (y + cardH() <= top || y >= bottom) continue;
-            boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + cardH();
+            int y = top + (i / cols) * (ch + gap()) - scroll.offset();
+            if (y + ch <= top || y >= bottom) continue;
+            boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + ch;
             boolean on = !f.hasToggle() || f.isOn().getAsBoolean();
-            DeuRender.roundRect(g, x, y, cw, cardH(), 5, hover ? Ui.CARD_HOVER : Ui.CARD);
-            // Name oben links, Icon in der Mitte
-            Ui.headingFit(g, f.name(), x + in + 1, y + 5, cw - in - 19, on ? 0xFFFFFFFF : 0xFFB4B9C2);
-            int areaTop = y + 17, areaBottom = y + cardH() - bh - in - 2;
-            int is = Math.max(10, Math.min(compact() ? 22 : 30, areaBottom - areaTop - 4));
-            Ui.iconCentered(g, f.icon(), x + cw / 2, (areaTop + areaBottom) / 2, is, on ? 0xFFFFFFFF : 0xFF62666E);
-            if (hover && mouseY >= areaTop && mouseY < areaBottom) tipText = f.description();
+            float t = cardHover.computeIfAbsent(f.id(), k -> new Ui.Anim()).to(hover);
+            DeuRender.roundRect(g, x, y, cw, ch, 8, DeuRender.lerpArgb(Ui.CARD, Ui.CARD_HOVER, t));
+            // Namensbalken unten: an als Verlauf in der Akzentfarbe, aus dunkelgrau
+            int strip = ch - sh2;
+            int top1 = on ? DeuRender.lerpArgb(0xFF27C766, Ui.ACCENT_HOVER, t * 0.6f) : DeuRender.lerpArgb(0xFF282C36, 0xFF333845, t);
+            int bottom1 = on ? DeuRender.lerpArgb(0xFF17984A, 0xFF1FB357, t) : top1;
+            // Balken oben gerade, unten rund wie die Karte: hoeher zeichnen und oben abschneiden
+            g.enableScissor(x, y + strip, x + cw, y + ch);
+            DeuRender.roundGradient(g, x, y + strip - 10, cw, sh2 + 10, 8, top1, bottom1);
+            g.disableScissor();
+            DeuRender.roundOutline(g, x, y, cw, ch, 8, Ui.EDGE);
+            int label = !on ? 0xFFD3D7DF : bright(top1) ? 0xFF0A0D0F : 0xFFFFFFFF;
+            String name = Ui.ellipsize(f.name(), cw - 8);
+            Ui.boldText(g, name, x + (cw - Ui.boldWidth(name)) / 2, y + strip + (sh2 - 8) / 2, label);
+            // Icon in der Mitte, beim Ueberfahren leicht angehoben
+            int is = Math.max(12, Math.min(34, strip * 2 / 5));
+            Ui.iconCentered(g, f.icon(), x + cw / 2, y + strip / 2 + 1 - Math.round(2 * t), is, on ? 0xFFFFFFFF : 0xFF858B97);
+            if (hasSettings(f)) {
+                boolean over = hover && mouseX >= x + cw - 20 && mouseY < y + 20;
+                Ui.icon(g, Ui.I_GEAR, x + cw - 16, y + 7, 9, over ? 0xFFFFFFFF : 0xFFA9AFBB);
+            }
+            if (f.isFavorite() || hover) {
+                Ui.icon(g, f.isFavorite() ? Ui.I_HEART_FILLED : Ui.I_HEART, x + 7, y + 7, 9, f.isFavorite() ? Ui.GOLD : 0xFF7E8592);
+            }
+            if (hover) tipText = f.description();
         }
         scroll.draw(g, mouseX, mouseY, delta);
         g.disableScissor();
         rollBar(g, mouseX, mouseY, panelX() + panelW() - pad() / 2 - 2);
+    }
+
+    /** helle Themefarbe (Gelb, Weiss ...): dann ist dunkle Schrift darauf besser lesbar */
+    private static boolean bright(int color) {
+        int c = eu.deusmp.deucore.Theme.gui(color);
+        return ((c >> 16) & 0xFF) * 0.299 + ((c >> 8) & 0xFF) * 0.587 + (c & 0xFF) * 0.114 > 165;
     }
 
     private void rollBar(GuiGraphicsExtractor g, int mouseX, int mouseY, int x) {
@@ -306,7 +367,7 @@ public class DeuModMenuScreen extends Screen {
 
     /* ================= Tab: Kosmetik ================= */
 
-    private int previewW() { return Math.min(compact() ? 140 : 220, panelW() * 2 / 5); }
+    private int previewW() { return Math.min(compact() ? 120 : 180, panelW() / 3); }
     private int listW() { return innerW() - previewW() - pad(); }
     private int previewX() { return innerX() + listW() + pad(); }
     /** Untere Grenze der Kachel-Flaeche; im Fluegel-Tab bleibt unten Platz fuer die Groessen-Einstellung */
@@ -457,7 +518,7 @@ public class DeuModMenuScreen extends Screen {
                 // Ueberschrift: Pfeil, Name, Anzahl
                 boolean closed = cfg.collapsedCollections.contains(row.collection().id());
                 boolean hover = scroll.inside(mouseY) && mouseX >= innerX() && mouseX < innerX() + listW() - 5 && mouseY >= y && mouseY < y + HEADER;
-                DeuRender.roundRect(g, innerX(), y, listW() - 5, HEADER, 4, hover ? Ui.CARD_HOVER : Ui.CARD);
+                DeuRender.roundRect(g, innerX(), y, listW() - 5, HEADER, 6, hover ? Ui.CARD_HOVER : Ui.CARD);
                 g.pose().pushMatrix();
                 g.pose().translate(innerX() + 9, y + HEADER / 2f);
                 if (!closed) g.pose().rotate((float) (Math.PI / 2));
@@ -473,8 +534,8 @@ public class DeuModMenuScreen extends Screen {
                 int x = innerX() + i * (tw + gap());
                 boolean sel = it.id().equals(selected);
                 boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + tw && mouseY >= y && mouseY < y + th;
-                if (sel) DeuRender.roundRect(g, x - 1, y - 1, tw + 2, th + 2, 6, Ui.ACCENT);
-                DeuRender.roundRect(g, x, y, tw, th, 5, hover ? Ui.CARD_HOVER : Ui.CARD);
+                DeuRender.roundRect(g, x, y, tw, th, 8, hover ? Ui.CARD_HOVER : Ui.CARD);
+                DeuRender.roundOutline(g, x, y, tw, th, 8, sel ? Ui.ACCENT : Ui.EDGE);
                 int art = th - 16;
                 if (wingsTab) {
                     int s = Math.min((tw - 6) / 2, art - 4);
@@ -497,7 +558,8 @@ public class DeuModMenuScreen extends Screen {
 
         // Dein Spieler
         int px = previewX(), py = panelY() + pad(), pw = previewW(), ph = panelH() - 2 * pad();
-        DeuRender.roundRect(g, px, py, pw, ph, 5, Ui.CARD);
+        DeuRender.roundRect(g, px, py, pw, ph, 8, Ui.CARD);
+        DeuRender.roundOutline(g, px, py, pw, ph, 8, Ui.EDGE);
         Ui.boldText(g, "DEIN SPIELER", px + (pw - Ui.boldWidth("DEIN SPIELER")) / 2, py + 7, Ui.TEXT_DIM);
         PlayerPreview.draw(g, px + 2, py + 19, px + pw - 2, py + ph - chipH() - 19, previewYaw);
         Ui.centered(g, "Ziehen zum Drehen", px + pw / 2, py + ph - chipH() - 16, Ui.TEXT_DIM);
@@ -549,42 +611,30 @@ public class DeuModMenuScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractBackground(g, mouseX, mouseY, delta); // Panorama/Deu-Hintergrund bzw. Spielwelt
-        g.fillGradient(0, 0, this.width, this.height, 0x6007080A, 0x9007080A);
     }
 
-    /** Kopfzeile: Emblem, Titel und Uhr links, Profil rechts */
-    private void drawHeader(GuiGraphicsExtractor g) {
-        int x = panelX(), y = topY(), h = headerH(), ty = y + (h - 8) / 2;
-        DeuRender.drawEmblem(g, x, y, h, 255);
-        String title = tab == Tab.MODS ? "MOD-MENÜ" : "KOSMETIK";
-        Ui.boldText(g, title, x + h + 6, ty, Ui.TEXT);
-
-        String name = this.minecraft.getUser().getName();
-        int nameW = Ui.boldWidth(name) + h + 8;
-        int nx = x + panelW() - nameW;
-        DeuRender.roundRect(g, nx, y, nameW, h, 4, Ui.FIELD);
-        int face = h - 8;
-        PlayerFaceExtractor.extractRenderState(g, Ui.selfSkin(), nx + 4, y + 4, face);
-        Ui.boldText(g, name, nx + face + 9, ty, Ui.TEXT);
-
-        String time = LocalDateTime.now().format(CLOCK);
-        int cx = x + h + 6 + Ui.boldWidth(title) + 10, cw = Ui.width(time) + 24;
-        if (cx + cw < nx - 6) {
-            DeuRender.roundRect(g, cx, y, cw, h, 4, Ui.FIELD);
-            Ui.icon(g, Ui.I_MOON, cx + 7, y + (h - 9) / 2, 9, Ui.TEXT_DIM);
-            Ui.text(g, time, cx + 19, ty, Ui.TEXT_DIM);
-        }
+    /** Glasfenster: Seitenleiste etwas dunkler, Logo oben links, Titel in der Kopfzeile */
+    private void drawWindow(GuiGraphicsExtractor g) {
+        int x = winX(), y = winY(), w = winW(), h = winH();
+        Ui.glass(g, x, y, w, h, 12);
+        g.fill(x + railW() - 1, y + 1, x + railW(), y + h - 1, Ui.EDGE);
+        int es = stacked() ? 30 : 20;
+        DeuRender.drawEmblem(g, x + (railW() - es) / 2, y + (stacked() ? 11 : 6), es, 255);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         tipText = null;
         bars.clear();
-        drawHeader(g);
-        DeuRender.roundRect(g, panelX(), panelY(), panelW(), panelH(), 7, Ui.BG);
+        // beim Oeffnen gleitet das Fenster weich von unten herein
+        g.pose().pushMatrix();
+        g.pose().translate(0f, (1f - Ui.appear(openedAt)) * 14f);
+        drawWindow(g);
         if (tab == Tab.MODS) drawCards(g, mouseX, mouseY, delta);
         else drawCosmetics(g, mouseX, mouseY, delta);
+        Ui.boldText(g, title(), innerX() + 10, barY() + (barH() - 8) / 2, Ui.TEXT);
         super.extractRenderState(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
         for (Tip t : tabTips) {
             if (mouseX >= t.x() && mouseX < t.x() + t.w() && mouseY >= t.y() && mouseY < t.y() + t.h()) tipText = t.text();
         }

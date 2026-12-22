@@ -51,3 +51,6 @@ camera.xRot() => camera.getXRot()
 
 # Screen.init bekommt bis 1.21.10 auch Minecraft
 hidden.init(this.width, this.height); => hidden.init(this.minecraft, this.width, this.height);
+# Menue neu aufbauen: bis 1.21.10 gehoert Minecraft dazu
+open.resize(window.getGuiScaledWidth(), window.getGuiScaledHeight()); => open.resize(mc, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+deucore$pauseButton(this.width, this.height, ci); => deucore$pauseButton(this.minecraft, this.width, this.height, ci);

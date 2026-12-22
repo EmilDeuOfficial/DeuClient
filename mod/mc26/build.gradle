@@ -133,6 +133,9 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
     runDir = layout.projectDirectory.dir("run/prod-${testRun ?: target}")
     jvmArgs.addAll(gameJvmArgs)
     // -PprodJar=<pfad>: ein schon gebautes JAR pruefen, z. B. das 26.1-JAR auf 26.1.1
+    // -PwindowSize=1920x1080: Testbilder in dieser Fenstergroesse
+    def windowSize = providers.gradleProperty("windowSize").getOrNull()
+    if (windowSize) programArgs.addAll('--width', windowSize.split('x')[0], '--height', windowSize.split('x')[1])
     def prodJar = providers.gradleProperty("prodJar").getOrNull()
     if (prodJar) mods.setFrom(file(prodJar), configurations.productionRuntimeMods)
 }

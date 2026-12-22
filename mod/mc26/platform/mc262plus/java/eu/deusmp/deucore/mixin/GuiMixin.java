@@ -18,9 +18,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class GuiMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen deucore$replaceTitleScreen(Screen screen) {
-        if (!DeuConfig.get().customTitleScreen) return screen;
-        if (screen instanceof TitleScreen) return new DeuTitleScreen();
-        if (screen == null && Minecraft.getInstance().level == null) return new DeuTitleScreen();
-        return screen;
+        Screen next = screen;
+        if (DeuConfig.get().customTitleScreen
+                && (screen instanceof TitleScreen || screen == null && Minecraft.getInstance().level == null)) {
+            next = new DeuTitleScreen();
+        }
+        // Menues bekommen ihre feinere Groesse schon vor dem Aufbau
+        eu.deusmp.deucore.MenuScale.apply(Minecraft.getInstance(), next, false);
+        return next;
     }
 }

@@ -33,9 +33,7 @@ export function Emblem({ size, className = '', style }: { size: number; classNam
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) return;
       ctx.clearRect(0, 0, px, px);
-      // Das D hat links den Balken und rechts den Bogen: sein Schwerpunkt liegt knapp 4 % links der Bildmitte.
-      // Ein kleiner Versatz nach rechts, damit es im Ring und neben dem Namen optisch mittig sitzt.
-      ctx.drawImage(img, Math.round(px * 0.024), 0, px, px);
+      ctx.drawImage(img, 0, 0, px, px);
       const { hue, sat } = themeShift();
       if (Math.abs(hue) < 0.5 && sat >= 0.99) return; // Standardgruen: Bild unveraendert
       const data = ctx.getImageData(0, 0, px, px);

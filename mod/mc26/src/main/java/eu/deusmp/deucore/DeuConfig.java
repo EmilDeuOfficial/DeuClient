@@ -30,6 +30,8 @@ public class DeuConfig {
     public boolean customPauseMenu = true;
     /** Buttons in Haupt- und Pausemenue verschieben (Knopf "LAYOUT") */
     public boolean menuLayoutOn = true;
+    /** Menues in feinerer GUI-Groesse (MenuScale) */
+    public boolean compactMenus = true;
     /** je Menue ("title", "pause") und Button die Mitte als Anteil der Fenstergroesse */
     public java.util.Map<String, java.util.Map<String, float[]>> menuLayout = new java.util.HashMap<>();
     public boolean customWindowTitle = true;

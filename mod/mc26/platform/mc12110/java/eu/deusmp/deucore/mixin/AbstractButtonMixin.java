@@ -21,6 +21,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(AbstractButton.class)
 public abstract class AbstractButtonMixin extends AbstractWidget {
+    /** weiches Aufhellen beim Ueberfahren */
+    @org.spongepowered.asm.mixin.Unique
+    private final eu.deusmp.deucore.screen.Ui.Anim deucore$hover = new eu.deusmp.deucore.screen.Ui.Anim();
+
     public AbstractButtonMixin(int x, int y, int w, int h, Component message) {
         super(x, y, w, h, message);
     }
@@ -45,13 +49,15 @@ public abstract class AbstractButtonMixin extends AbstractWidget {
         boolean hover = this.active && this.isHoveredOrFocused();
         boolean gold = ((Object) this) instanceof GoldButton gb && gb.isGold();
 
-        int r = Math.min(4, h / 4);
+        int r = Math.min(7, h / 3);
+        float t = deucore$hover.to(hover);
         if (gold) {
             DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(hover ? 0x3CEB7E : 0x27D86A, a));
         } else if (!this.active) {
-            DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(0x0C0D10, Math.min(a, 170)));
+            DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(0x0C0D10, Math.min(a, 120)));
         } else {
-            DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(hover ? 0x262A31 : 0x16181D, Math.min(a, hover ? 245 : 230)));
+            DeuRender.roundRect(g, x, y, w, h, r, DeuRender.lerpArgb(DeuRender.argb(0x141720, Math.min(a, 217)), DeuRender.argb(0x272D39, Math.min(a, 240)), t));
+            DeuRender.roundOutline(g, x, y, w, h, r, DeuRender.argb(0xFFFFFF, Math.min(a, 0x1C)));
         }
     }
 }

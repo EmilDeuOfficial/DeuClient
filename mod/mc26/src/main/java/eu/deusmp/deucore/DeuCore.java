@@ -69,6 +69,7 @@ public class DeuCore implements ClientModInitializer {
         InventoryTweaks.tick(mc);
         // andere Mods setzen ihre Buttons erst nach dem Aufbau des Menues: eigene Positionen laufend halten
         if (mc.gui.screen() != null) MenuLayout.apply(mc.gui.screen());
+        MenuScale.apply(mc, mc.gui.screen(), true);
         LightOverlay.tick(mc);
         DarkMode.tick(mc);
         RecipeButton.tick(mc);

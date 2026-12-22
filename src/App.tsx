@@ -1,5 +1,6 @@
 /** Hauptlayout: Titelleiste, Seitenleiste mit Konto, abgerundete Inhaltsfläche mit animierten Seiten, Fortschrittsleiste. */
 import { useCallback, useEffect, useState } from 'react';
+import { AccountMenu } from './components/AccountMenu';
 import { Background } from './components/Background';
 import { LaunchBar, Toasts } from './components/Common';
 import { ConfirmHost } from './components/Confirm';
@@ -35,14 +36,14 @@ function Shell() {
   return (
     <div className={`flex h-full flex-col ${entered ? '' : 'app-pre'}`}>
       <Background />
-      <TitleBar />
+      <TitleBar right={<AccountMenu />} />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         {/* Inhalt: eine ruhige, abgerundete Fläche neben der Seitenleiste */}
-        <main className="panel-in relative mb-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-ink-900" style={{ ['--base' as string]: '80ms' }}>
-          <div className="min-h-0 flex-1 overflow-y-auto pb-8 pl-9 pr-6 pt-8 [scrollbar-gutter:stable]">
+        <main className="panel-in relative mb-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-900/70 backdrop-blur-xl" style={{ ['--base' as string]: '80ms' }}>
+          <div className={`min-h-0 flex-1 overflow-y-auto ${page === 'home' ? 'p-2.5' : 'pb-8 pl-9 pr-6 pt-8 [scrollbar-gutter:stable]'}`}>
             {/* key = page → Animation bei jedem Seitenwechsel */}
-            <div key={`${page}-${packId ?? ''}`} className="page-enter">
+            <div key={`${page}-${packId ?? ''}`} className={`page-enter ${page === 'home' ? 'h-full' : ''}`}>
               {page === 'home' && <Home />}
               {page === 'modpacks' && <Modpacks />}
               {page === 'servers' && <Servers />}

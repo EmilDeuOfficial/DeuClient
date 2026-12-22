@@ -1,16 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 57" width="150" height="57">
   <!-- Header image of the setup installer (top right of the inner pages) -->
-  <defs>
-    <linearGradient id="mark" x1="150" y1="110" x2="360" y2="410" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#c4ffda"/>
-      <stop offset="0.42" stop-color="#2eff7a"/>
-      <stop offset="1" stop-color="#12ad50"/>
-    </linearGradient>
-  </defs>
   <rect width="150" height="57" fill="#1e1f22"/>
-  <g transform="translate(29 28.5) scale(0.12) translate(-264 -256)">
-    <path fill="url(#mark)" fill-rule="evenodd" d="M148 108 H258 C346 108 406 170 406 256 C406 342 346 404 258 404 H148 Q122 404 122 378 V134 Q122 108 148 108 Z M196 180 Q188 180 188 188 V324 Q188 332 196 332 H256 C305 332 338 301 338 256 C338 211 305 180 256 180 Z"/>
-    <path fill="#d9ffe8" stroke="#d9ffe8" stroke-width="12" stroke-linejoin="round" d="M257 215 L290 256 L257 297 L224 256 Z"/>
-  </g>
-  <text x="52" y="33" font-family="Segoe UI" font-weight="bold" font-size="13" letter-spacing="1.5" fill="#e8e9ec">DEUCLIENT</text>
+  <g transform="translate(40 28.5) scale(0.062) translate(-256 -256)"><path fill="#27d86a" fill-rule="evenodd" d="M72 72h112v112H72z M208 72h40c112 0 192 76 192 184s-80 184-192 184H72V208h112v128h64c50 0 80-34 80-80s-30-80-80-80h-40z"/></g>
+  <text x="60" y="33" font-family="Segoe UI" font-weight="bold" font-size="14" fill="#f2f3f5">DeuClient</text>
 </svg>

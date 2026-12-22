@@ -62,7 +62,11 @@ function write(file, buf) {
   write(path.join(root, 'src', 'assets', 'emblem.png'), icon256);
   // ICO mit mehreren Größen für Explorer/Taskleiste
   const ico = await pngToIco([16, 24, 32, 48, 64, 128, 256].map((s) => render('emblem.svg', s)));
+  // das Zeichen ohne Hintergrund zum Hochladen (z. B. Discord, Profilbild)
+  write(path.join(root, 'img', 'emblem.png'), render('emblem.svg', 1024));
   write(path.join(root, 'build', 'icon.ico'), ico);
+  write(path.join(root, 'src-tauri', 'icons', 'icon.ico'), ico);
+  write(path.join(root, 'src-tauri', 'icons', 'icon.png'), render('emblem.svg', 512));
   // Bilder für den Setup-Installer
   write(path.join(root, 'build', 'installerSidebar.bmp'), renderBmp('installer-sidebar.svg', 164));
   write(path.join(root, 'build', 'installerHeader.bmp'), renderBmp('installer-header.svg', 150));

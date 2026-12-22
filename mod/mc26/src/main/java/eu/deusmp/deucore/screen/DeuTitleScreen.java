@@ -44,11 +44,13 @@ import java.util.function.Supplier;
  *  - unten rechts: Kosmetik-Karte
  */
 public class DeuTitleScreen extends Screen {
-    private static final int BW = 170;
-    private static final int PW = 164, PH = 80; // Karte unten rechts
+    private static final int BW = 178;
     private static Supplier<PlayerSkin> skinLookup;
     private String dockTip;
     private final long openedAt = System.currentTimeMillis();
+    private final Ui.Anim promoHover = new Ui.Anim();
+    /** Lage der Kosmetik-Karte (nach dem Aufbau) */
+    private int cardY, cardH;
     private int bh = 22, gap = 6;
     private final List<DockEntry> dock = new ArrayList<>();
     /** Pingt die Server der Leiste: der gruene Punkt erscheint nur, wenn der Server antwortet */
@@ -64,14 +66,20 @@ public class DeuTitleScreen extends Screen {
         super(Component.literal("DeuClient"));
     }
 
+    /** Hoehe von Logo (Emblem und Schriftzug darunter) */
+    private int logoH() { return this.height < 300 ? 44 : 64; }
+
+    /** Oberkante des Logos: Logo, Knoepfe und Karte stehen zusammen in der Mitte */
     private int logoY() {
-        int needed = 32 + 16 + (5 + modRows()) * (bh + gap) + 2 + 20 + 22 + 20;
-        return Math.max(40, Math.min(this.height / 2 - 112, this.height - needed));
+        int block = logoH() + 10 + (3 + modRows()) * (bh + gap) + cardHeight();
+        return Math.max(34, (this.height - block) / 2 - 14);
     }
+
+    private int cardHeight() { return this.height < 300 ? 26 : 36; }
 
     @Override
     protected void init() {
-        bh = this.height < 300 ? 20 : 22;
+        bh = this.height < 300 ? 20 : 28;
         gap = this.height < 300 ? 4 : 6;
         int cx = this.width / 2;
         int x = cx - BW / 2;
@@ -85,20 +93,19 @@ public class DeuTitleScreen extends Screen {
                 gap = 2;
             }
         }
-        int spacing = !wide.isEmpty() && !fits(12) ? 4 : 12;
-        int y = logoY() + 48;
+        int y = logoY() + logoH() + 10;
 
         addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_PERSON, Component.translatable("menu.singleplayer"),
-                b -> this.minecraft.gui.setScreen(new SelectWorldScreen(this))));
+                b -> this.minecraft.gui.setScreen(new SelectWorldScreen(this))).bold());
         y += bh + gap;
         addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_PEOPLE, Component.translatable("menu.multiplayer"),
-                b -> this.minecraft.gui.setScreen(new JoinMultiplayerScreen(this))));
+                b -> this.minecraft.gui.setScreen(new JoinMultiplayerScreen(this))).bold());
         y += bh + gap;
-        addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_GRID, Component.literal("Mod-Menü"),
-                b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this))));
-        y += bh + gap;
-        addRenderableWidget(new IconButton(x, y, BW, bh, Ui.I_WINGS, Component.literal("KOSMETIK"), Style.FEATURE, 0,
-                b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))));
+        int pair = (BW - gap) / 2;
+        addRenderableWidget(new IconButton(x, y, pair, bh, Ui.I_GRID, Component.literal("Mod-Menü"),
+                b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this))).bold());
+        addRenderableWidget(new IconButton(x + BW - pair, y, pair, bh, Ui.I_GEAR, Component.literal("Optionen"),
+                b -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options))).bold());
         y += bh + gap;
         // Buttons anderer Mods: beschriftete unter den eigenen, zu zweit nebeneinander
         for (int i = 0; i < wide.size(); i++) {
@@ -111,19 +118,30 @@ public class DeuTitleScreen extends Screen {
             addRenderableWidget(w);
             if (i % 2 == 1 || alone) y += bh + gap;
         }
-        y += spacing;
+        // Kosmetik-Karte unter den Knoepfen (gezeichnet in extractRenderState)
+        cardY = y;
+        cardH = cardHeight();
+        addRenderableWidget(new IconButton(x, cardY, BW, cardH, null, Component.empty(), Style.GHOST, 0,
+                b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))).invisible());
 
-        int qy = Math.min(y, this.height - 42);
-        addRenderableWidget(new IconButton(cx - 54, qy, 108, 20, Ui.I_POWER, Component.literal("SPIEL BEENDEN"), Style.DANGER, 0, b -> this.minecraft.stop()));
+        // "Spiel beenden" ganz unten, ueber der Versionszeile
+        addRenderableWidget(new IconButton(cx - 60, this.height - 44, 120, this.height < 300 ? 20 : 26, Ui.I_POWER,
+                Component.literal("SPIEL BEENDEN"), b -> this.minecraft.stop()).bold());
 
-        // Schnellzugriff oben rechts (quadratisch)
-        int s = 24, qx = this.width - 8 - s;
+        // oben links: Themefarbe und Kosmetik
+        int s = 24;
+        addRenderableWidget(new IconButton(8, 8, s, s, Ui.I_PAINT_BRUSH, Component.empty(), b -> eu.deusmp.deucore.Features.all(p -> p).stream()
+                .filter(f -> f.id().equals("theme")).findFirst().ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f)))));
+        addRenderableWidget(new IconButton(8 + s + 5, 8, s, s, Ui.I_WINGS, Component.empty(),
+                b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))));
+
+        // oben rechts: Mod-Menue, Optionen, Sprache
+        int qx = this.width - 8 - s;
         addRenderableWidget(new IconButton(qx, 8, s, s, Ui.I_LANGUAGE, Component.empty(), b -> this.minecraft.gui.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()))));
         qx -= s + 5;
         addRenderableWidget(new IconButton(qx, 8, s, s, Ui.I_GEAR, Component.empty(), b -> this.minecraft.gui.setScreen(eu.deusmp.deucore.compat.Platform.optionsScreen(this, this.minecraft.options))));
         qx -= s + 5;
-        addRenderableWidget(new IconButton(qx, 8, s, s, Ui.I_PAINT_BRUSH, Component.empty(), b -> eu.deusmp.deucore.Features.all(p -> p).stream()
-                .filter(f -> f.id().equals("theme")).findFirst().ifPresent(f -> this.minecraft.gui.setScreen(new FeatureSettingsScreen(this, f)))));
+        addRenderableWidget(new IconButton(qx, 8, s, s, Ui.I_GRID, Component.empty(), b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this))));
 
         // reine Symbol-Buttons anderer Mods: links neben die Schnellzugriffe
         for (AbstractWidget w : small) {
@@ -143,11 +161,6 @@ public class DeuTitleScreen extends Screen {
             addRenderableWidget(new IconButton(6, dy, 28, 28, null, Component.empty(), Style.GHOST, 0, b -> join(e.data())));
             dy += 32;
         }
-
-        if (showPromo()) {
-            addRenderableWidget(new IconButton(this.width - PW - 10, this.height - PH - 12, PW, PH, null, Component.empty(), Style.GHOST, 0,
-                    b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(this, DeuModMenuScreen.Tab.COSMETICS))));
-        }
     }
 
     /* ---------------- Buttons anderer Mods ---------------- */
@@ -158,7 +171,7 @@ public class DeuTitleScreen extends Screen {
 
     /** passen Logo, Buttons und "Spiel beenden" mit diesem Abstand davor noch ueber die Versionszeile? */
     private boolean fits(int spacing) {
-        return 40 + 48 + (4 + modRows()) * (bh + gap) + spacing + 20 <= this.height - 16;
+        return 34 + logoH() + 10 + (3 + modRows()) * (bh + gap) + cardHeight() + spacing <= this.height - 46;
     }
 
     private int modRows() {
@@ -252,10 +265,6 @@ public class DeuTitleScreen extends Screen {
         ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(data.ip), data, false, null);
     }
 
-    private boolean showPromo() {
-        return this.width / 2 + BW / 2 + 14 < this.width - PW - 10 && this.height > 220;
-    }
-
     private PlayerSkin skin() {
         return Ui.selfSkin();
     }
@@ -271,7 +280,7 @@ public class DeuTitleScreen extends Screen {
         // Server-Leiste
         dockTip = null;
         int dy = dockTop();
-        if (!dock.isEmpty()) DeuRender.roundRect(g, 2, dy - 4, 36, dock.size() * 32 + 4, 5, Ui.BG);
+        if (!dock.isEmpty()) Ui.glass(g, 2, dy - 4, 36, dock.size() * 32 + 4, 9);
         for (DockEntry e : dock) {
             if (e.icon() != null) DeuRender.drawRounded(g, e.icon(), 8, dy + 2, 24, 0.2);
             else DeuRender.drawEmblem(g, 8, dy + 2, 24, 255);
@@ -286,26 +295,30 @@ public class DeuTitleScreen extends Screen {
         String name = this.minecraft.getUser().getName();
         int chipW = Ui.boldWidth(name) + 34;
         int chipX = this.width - 8 - (3 + small.size()) * 29 - chipW;
-        DeuRender.roundRect(g, chipX, 8, chipW, 24, 4, Ui.FIELD);
+        DeuRender.roundRect(g, chipX, 8, chipW, 24, 7, Ui.FIELD);
+        DeuRender.roundOutline(g, chipX, 8, chipW, 24, 7, Ui.EDGE);
         PlayerFaceExtractor.extractRenderState(g, skin(), chipX + 5, 12, 16);
         Ui.boldText(g, name, chipX + 26, 16, Ui.TEXT);
 
-        // Logo
-        int lw = Math.min(240, this.width - 40);
-        DeuRender.drawWordmark(g, cx - lw / 2, Math.max(36, logoY() - 22), lw, alpha);
+        // Logo: Emblem, darunter der Schriftzug in Weiss
+        int ly = logoY(), es = logoH() * 5 / 8;
+        DeuRender.drawEmblem(g, cx - es / 2, ly, es, alpha);
+        float ts = this.height < 300 ? 1.3f : 1.8f;
+        int tw = Math.round(Ui.boldWidth("DEUCLIENT") * ts);
+        Ui.title(g, "DEUCLIENT", cx - tw / 2, ly + es + 6, ts, (alpha << 24) | 0xFFFFFF);
 
-        // Kollektions-Karte unten rechts
-        if (showPromo()) {
-            int kx = this.width - PW - 10, ky = this.height - PH - 12;
-            boolean hover = mouseX >= kx && mouseX < kx + PW && mouseY >= ky && mouseY < ky + PH;
-            if (hover) DeuRender.roundRect(g, kx - 1, ky - 1, PW + 2, PH + 2, 6, Ui.ACCENT);
-            DeuRender.roundRect(g, kx, ky, PW, PH, 5, Ui.CARD);
-            Ui.boldText(g, Cosmetics.COLLECTION, kx + 9, ky + 8, Ui.TEXT);
-            Ui.text(g, "Capes & Flügel", kx + 9, ky + 19, Ui.TEXT_DIM);
-            int i = 0;
-            for (String id : new String[]{"gold", "nacht", "daemon"}) Ui.capeFront(g, id, kx + 9 + i++ * 23, ky + 34, 20, 32);
-            Ui.wingPair(g, Cosmetics.wingsUi("smaragd"), kx + PW - 43, ky + 34, 34);
-        }
+        // Kosmetik-Karte: Kopf des Spielers, Name, Pfeil
+        int kx = cx - BW / 2;
+        boolean hover = mouseX >= kx && mouseX < kx + BW && mouseY >= cardY && mouseY < cardY + cardH;
+        float t = promoHover.to(hover);
+        DeuRender.roundRect(g, kx, cardY, BW, cardH, 8, DeuRender.lerpArgb(Ui.FIELD, Ui.FIELD_HOVER, t));
+        DeuRender.roundOutline(g, kx, cardY, BW, cardH, 8, DeuRender.lerpArgb(Ui.EDGE, Ui.ACCENT, t));
+        int face = cardH - 12;
+        PlayerFaceExtractor.extractRenderState(g, skin(), kx + 8, cardY + 6, face);
+        int textY = cardY + (cardH - (cardH < 30 ? 8 : 18)) / 2;
+        Ui.boldText(g, "Kosmetik", kx + face + 17, textY, Ui.TEXT);
+        if (cardH >= 30) Ui.text(g, "Capes & Flügel", kx + face + 17, textY + 11, Ui.TEXT_DIM);
+        Ui.icon(g, Ui.I_CHEV_R, kx + BW - 17 + Math.round(2 * t), cardY + (cardH - 9) / 2, 9, Ui.TEXT_DIM);
 
         super.extractRenderState(g, mouseX, mouseY, delta);
         if (dockTip != null) Ui.tooltip(g, mouseX, mouseY, dockTip, 220, this.width, this.height);

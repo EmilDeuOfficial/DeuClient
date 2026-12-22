@@ -1,143 +1,90 @@
 /**
- * Startseite im Bento-Aufbau: oben eine große Karte mit Modpack, Kennzahlen und Start-Knopf neben dem eigenen
- * Spieler (3D, dreht sich langsam), darunter drei Funktionskarten und die Verweise des Entwicklers.
+ * Startseite: links die grosse Buehne mit dem eigenen Spieler, darauf unten links Modpack-Auswahl und Start;
+ * rechts Glaskarten mit den eigenen Modpacks, Servern und den Verweisen des Entwicklers.
  */
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import type { ServerConfig, ServerRuntime } from '../../shared/types';
+import { api, onEvent } from '../api';
+import stageUrl from '../assets/stage.svg';
 import { confirmDialog } from '../components/Confirm';
 import { Icon, type IconName } from '../components/Icons';
 import { Select } from '../components/Controls';
 import { InstanceIcon } from '../components/InstanceIcon';
 import { loaderName } from '../loaders';
 import { Player3D } from '../components/Player3D';
-import { useApp, type Page } from '../store';
+import { useApp } from '../store';
 import { formatPlayTime } from './Modpacks';
 
 const NEW_PACK = '__new__';
 
-/** Zahl, die beim Erscheinen von 0 hochzaehlt (nur ganze Zahlen) */
-function CountUp({ value, ms = 900 }: { value: number; ms?: number }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const from = 0;
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms);
-      setShown(Math.round(from + (value - from) * (1 - Math.pow(1 - t, 4))));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, ms]);
-  return <>{shown}</>;
-}
-
-function useWindowHeight() {
-  const [h, setH] = useState(window.innerHeight);
-  useEffect(() => {
-    const on = () => setH(window.innerHeight);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return h;
-}
-
 export function Home() {
   const { t, accounts, instances, selectedInstance, updateSettings, launch, launching, game, toast, openPack, setPage } = useApp();
-  const [packMods, setPackMods] = useState<number | null>(null);
   const [look, setLook] = useState({ cape: '', wings: '' });
-  useEffect(() => {
-    if (selectedInstance) void api.instances.stats(selectedInstance.id).then((s) => setPackMods(s.mods));
-  }, [selectedInstance]);
+  const [servers, setServers] = useState<ServerConfig[]>([]);
+  const [runtimes, setRuntimes] = useState<Record<string, ServerRuntime>>({});
+  const [stage, setStage] = useState<HTMLElement | null>(null);
+  const [stageH, setStageH] = useState(520);
   // getragene Kosmetik (eigene Capes aus dem Shop werden hier nicht gezeigt)
   useEffect(() => {
     void api.capes.equipped().then((e) => setLook({ cape: e.cape.startsWith('custom:') ? '' : e.cape, wings: e.wings })).catch(() => undefined);
   }, []);
-  const totalPlay = instances.reduce((sum, i) => sum + (i.playTimeMs ?? 0), 0);
+  useEffect(() => {
+    void api.servers.list().then(setServers).catch(() => undefined);
+    void api.servers.runtimes().then((r) => setRuntimes(Object.fromEntries(r.map((x) => [x.id, x])))).catch(() => undefined);
+    return onEvent('server:state', (r) => setRuntimes((m) => ({ ...m, [r.id]: r })));
+  }, []);
+  useEffect(() => {
+    if (!stage) return;
+    const ro = new ResizeObserver(() => setStageH(stage.clientHeight));
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [stage]);
+
   const active = accounts.accounts.find((a) => a.uuid === accounts.activeUuid);
   const busy = launching || game.running;
-
-  const winH = useWindowHeight();
-  const heroH = Math.min(480, Math.max(360, winH - 310));
-  const playerH = heroH - 16;
-  const playerScale = (playerH / 400) * 2.05;
+  const playerH = Math.max(260, Math.round(stageH * 0.74));
 
   /** laufendes Minecraft beenden (nach Rueckfrage, nicht gespeicherter Fortschritt geht verloren) */
   const stopGame = async () => {
     if (await confirmDialog(t('home.stopConfirm'), { danger: true })) await api.game.kill();
   };
 
-  const play = () => {
+  const play = (id = selectedInstance?.id) => {
     if (!active) return toast(t('home.loginFirst'), 'error');
-    if (!selectedInstance) return;
-    void launch(selectedInstance.id);
+    if (id) void launch(id);
   };
 
-  const hour = new Date().getHours();
-  const greeting = t(hour < 5 ? 'home.greet.night' : hour < 11 ? 'home.greet.morning' : hour < 18 ? 'home.greet.day' : 'home.greet.evening');
-  const recent = [...instances].sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)).slice(0, 6);
-
-  const loader = selectedInstance ? (loaderName(selectedInstance.loader)) : '';
+  const recent = [...instances].sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)).slice(0, 4);
+  const loader = selectedInstance ? loaderName(selectedInstance.loader) : '';
 
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-4">
-      {/* ---------- Hauptkarte: Modpack, Kennzahlen, Start - daneben der Spieler ---------- */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ height: heroH }}>
-        {/* weiche, langsam wandernde Lichtflecken hinter allem */}
-        <div className="drift-a pointer-events-none absolute -left-24 -top-32 h-[340px] w-[340px] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.10), transparent)' }} />
-        <div className="drift-b pointer-events-none absolute -bottom-40 left-[28%] h-[320px] w-[320px] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.07), transparent)' }} />
+    <div className="flex h-full min-h-[420px] gap-2.5">
+      {/* ---------- Buehne: Spieler, Modpack, Start ---------- */}
+      <section ref={setStage} className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/[0.07]">
+        <img src={stageUrl} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
 
-        {/* Spieler rechts, mit ganz zartem Lichtkegel */}
-        <div className="player-in absolute inset-y-0 right-0 hidden w-[52%] min-[900px]:block" style={{ ['--base' as string]: '350ms' }}>
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: 'radial-gradient(52% 58% at 50% 44%, rgb(var(--c-accent-400) / 0.14), transparent 72%)' }}
-          />
-          <div className="absolute inset-x-0 top-4 flex justify-center" style={{ height: playerH }}>
-            <div className="relative h-full w-full">
-              <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings="" height={playerH} scale={playerScale} bare shadow spin startAngle={0} reserve={{ top: 6, bottom: 12 }} />
-            </div>
+        <div className="player-in absolute inset-x-0 top-[9%] flex flex-col items-center" style={{ ['--base' as string]: '250ms' }}>
+          {active && <div className="relative z-10 -mb-7 mt-6 rounded-md bg-black/45 px-2.5 py-1 text-sm font-semibold text-white">{active.name}</div>}
+          <div className="relative w-[360px] max-w-full" style={{ height: playerH }}>
+            <Player3D skinUrl={active?.skinUrl} cape={look.cape} wings="" height={playerH} scale={(playerH / 400) * 2.05} bare shadow spin startAngle={0} reserve={{ top: 6, bottom: 12 }} />
           </div>
         </div>
 
-        {selectedInstance && (
-        <div className="relative flex h-full max-w-[50%] flex-col justify-center gap-0 px-10 max-[900px]:max-w-full">
-          <div className="rise mb-3 text-sm font-medium text-accent-300" style={{ ['--i' as string]: 0, ['--base' as string]: '200ms' }}>
-            {greeting}{active ? `, ${active.name}` : ''}
-          </div>
-          <div className="rise flex items-center gap-2 text-xs font-medium text-ink-200/80" style={{ ['--i' as string]: 0, ['--base' as string]: '250ms' }}>
-            <span className={`h-1.5 w-1.5 rounded-full ${game.running ? 'pulse-ring bg-accent-400' : 'bg-ink-400'}`} />
-            {game.running ? t('home.playing') : launching ? t('home.launching') : selectedInstance ? `Minecraft ${selectedInstance.mcVersion} · ${loader}` : '-'}
-          </div>
-          <h1 className="rise mt-2 truncate font-display text-[44px] font-bold leading-[1.25] tracking-tight text-white" style={{ ['--i' as string]: 1, ['--base' as string]: '250ms' }}>{selectedInstance?.name ?? t('home.play')}</h1>
-          <p className="rise mt-3 line-clamp-2 max-w-[420px] text-sm leading-relaxed text-ink-200/75" style={{ ['--i' as string]: 2, ['--base' as string]: '250ms' }}>
-            {selectedInstance?.description ?? (selectedInstance ? `${loader}-Modpack für Minecraft ${selectedInstance.mcVersion}` : '')}
-          </p>
+        <button
+          onClick={() => setPage('shop')}
+          title={t('nav.shop')}
+          className="glass absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg text-ink-100 transition duration-200 hover:bg-white/10 active:scale-95"
+        >
+          <Icon name="edit" size={16} />
+        </button>
 
-          <div className="rise mt-7 flex items-stretch gap-2" style={{ ['--i' as string]: 3, ['--base' as string]: '250ms' }}>
-            {game.running ? (
-              <button
-                onClick={stopGame}
-                className="group flex h-12 min-w-[190px] items-center justify-center gap-2.5 rounded-xl bg-red-500/90 px-7 text-white transition duration-200 hover:bg-red-500"
-              >
-                <Icon name="stop" size={15} />
-                <span className="font-display text-base font-bold">{t('home.stop')}</span>
-              </button>
-            ) : (
-              <button
-                onClick={play}
-                disabled={busy || !selectedInstance}
-                className="btn-shine group flex h-12 min-w-[190px] items-center justify-center gap-2.5 rounded-xl bg-accent-400 px-7 text-ink-950 transition duration-200 hover:bg-accent-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Icon name="play" size={16} />
-                <span className="font-display text-base font-bold">{launching ? t('home.launching') : t('home.play')}</span>
-              </button>
-            )}
+        {selectedInstance && (
+          <div className="absolute bottom-0 left-0 max-w-full p-6">
             <Select
-              value={selectedInstance?.id ?? ''}
+              value={selectedInstance.id}
               listMinWidth={300}
-              className="h-12 w-12 shrink-0 rounded-xl"
+              className="max-w-full"
               onChange={(id) => {
                 if (id === NEW_PACK) openPack(null);
                 else void updateSettings({ selectedInstance: id });
@@ -147,116 +94,122 @@ export function Home() {
                 { value: NEW_PACK, label: t('inst.new'), icon: <Icon name="plus" size={16} className="mx-1.5 text-accent-300" /> },
               ]}
               renderTrigger={() => (
-                <span className="flex h-full w-full items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-ink-100 transition-colors duration-200 hover:bg-white/[0.09] hover:text-white">
-                  <Icon name="chevronDown" size={17} strokeWidth={2.5} />
+                <span className="flex items-center gap-2 text-white transition-opacity hover:opacity-80">
+                  <span className="max-w-[460px] truncate font-display text-[34px] font-bold leading-[1.25] tracking-tight">{selectedInstance.name}</span>
+                  <Icon name="chevronDown" size={20} strokeWidth={2.5} />
                 </span>
               )}
             />
+            <div className="flex items-center gap-2 text-sm text-ink-200/85">
+              {game.running && <span className="pulse-ring h-1.5 w-1.5 rounded-full bg-accent-400" />}
+              {game.running
+                ? t('home.playing')
+                : `${selectedInstance.mcVersion} · ${loader}${selectedInstance.playTimeMs ? ` · ${formatPlayTime(selectedInstance.playTimeMs)}` : ''}`}
+            </div>
+            {game.running ? (
+              <button onClick={stopGame} className="mt-4 flex h-14 min-w-[220px] items-center justify-center gap-3 rounded-xl bg-red-500/90 px-9 text-white transition duration-200 hover:bg-red-500">
+                <Icon name="stop" size={17} />
+                <span className="font-display text-lg font-bold">{t('home.stop')}</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => play()}
+                disabled={busy}
+                className="btn-shine mt-4 flex h-14 min-w-[220px] items-center justify-center gap-3 rounded-xl bg-gradient-to-b from-accent-300 to-accent-500 px-9 text-ink-950 transition duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Icon name="play" size={18} />
+                <span className="font-display text-lg font-bold">{launching ? t('home.launching') : t('home.play')}</span>
+              </button>
+            )}
           </div>
-
-          <div className="rise mt-8 flex items-center gap-7 border-t border-white/[0.06] pt-5" style={{ ['--i' as string]: 4, ['--base' as string]: '250ms' }}>
-            <Stat value={formatPlayTime(totalPlay)} label={t('home.stats.playtime')} />
-            <Stat value={<CountUp value={instances.length} />} label={t('home.stats.packs')} onClick={() => openPack(null)} />
-            <Stat value={packMods === null ? '-' : <CountUp value={packMods} />} label={t('home.stats.mods')} onClick={() => selectedInstance && openPack(selectedInstance.id)} />
-          </div>
-        </div>
         )}
       </section>
 
-      {/* ---------- Was der Client mitbringt ---------- */}
-      <section className="grid gap-4 min-[860px]:grid-cols-3">
-        <FeatureCard i={0} icon="sparkle" title="DeuCore" text={t('home.feature1')} hint="R-Shift" onClick={() => setPage('shop' as Page)} />
-        <FeatureCard i={1} icon="bolt" title="HUD & Module" text={t('home.feature2')} />
-        <FeatureCard i={2} icon="puzzle" title="Mods & Packs" text={t('home.feature3')} onClick={selectedInstance ? () => openPack(selectedInstance.id) : undefined} />
-      </section>
+      {/* ---------- Rechte Spalte ---------- */}
+      <aside className="hidden w-[288px] shrink-0 flex-col gap-2.5 overflow-y-auto min-[940px]:flex">
+        <Panel title={t('home.yourPacks')} action={t('home.openAll')} onAction={() => openPack(null)}>
+          {recent.map((i) => (
+            <Row
+              key={i.id}
+              selected={i.id === selectedInstance?.id}
+              onClick={() => void updateSettings({ selectedInstance: i.id })}
+              lead={<InstanceIcon icon={i.icon} color={i.iconColor} size={38} />}
+              title={i.name}
+              sub={`${i.mcVersion} · ${loaderName(i.loader)}`}
+              icon="play"
+              iconLabel={t('home.play')}
+              onIcon={() => play(i.id)}
+            />
+          ))}
+        </Panel>
 
-      {/* ---------- Deine Modpacks: ein Klick waehlt, ein zweiter oeffnet ---------- */}
-      {instances.length > 0 && (
-        <section className="rise" style={{ ['--i' as string]: 0, ['--base' as string]: '800ms' }}>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-base font-bold tracking-tight text-ink-100">{t('home.yourPacks')}</h3>
-            <button onClick={() => openPack(null)} className="group flex items-center gap-1 text-xs font-medium text-ink-200/70 transition-colors hover:text-accent-300">
-              {t('home.openAll')} <Icon name="chevronRight" size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+        <Panel title={t('nav.servers')} action={t('home.openAll')} onAction={() => setPage('servers')}>
+          {servers.length === 0 && (
+            <button onClick={() => setPage('servers')} className="flex w-full items-center gap-2 rounded-lg border border-dashed border-white/[0.12] px-3 py-3 text-sm text-ink-200/70 transition-colors hover:text-accent-300">
+              <Icon name="plus" size={15} /> Server erstellen
             </button>
-          </div>
-          <div className="stagger grid gap-3 min-[760px]:grid-cols-2 min-[1060px]:grid-cols-3">
-            {recent.map((i, idx) => {
-              const sel = i.id === selectedInstance?.id;
-              return (
-                <button
-                  key={i.id}
-                  onClick={() => (sel ? openPack(i.id) : void updateSettings({ selectedInstance: i.id }))}
-                  className={`card card-hover group flex items-center gap-3 p-3 text-left ${sel ? '!border-accent-400/50 bg-accent-400/[0.06]' : ''}`}
-                  style={{ ['--i' as string]: idx + 6 }}
-                >
-                  <span className="transition-transform duration-300 ease-out group-hover:scale-105"><InstanceIcon icon={i.icon} color={i.iconColor} size={44} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold">{i.name}</span>
-                    <span className="block text-[11px] text-ink-200/70">{i.mcVersion} · {loaderName(i.loader)}</span>
-                    <span className="block text-[11px] text-ink-200/55">{i.playTimeMs ? formatPlayTime(i.playTimeMs) : t('home.neverPlayed')}</span>
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              onClick={() => openPack(null)}
-              className="card card-hover stagger group flex items-center justify-center gap-2 border-dashed p-3 text-sm font-medium text-ink-200/70 hover:text-accent-300"
-              style={{ ['--i' as string]: recent.length + 6 }}
-            >
-              <Icon name="plus" size={16} className="transition-transform duration-300 group-hover:rotate-90" /> {t('home.newPack')}
-            </button>
-          </div>
-        </section>
-      )}
+          )}
+          {servers.slice(0, 3).map((s) => {
+            const rt = runtimes[s.id];
+            return (
+              <Row
+                key={s.id}
+                onClick={() => setPage('servers')}
+                lead={<span className="flex h-[38px] w-[38px] items-center justify-center rounded-lg bg-white/[0.06] text-accent-400"><Icon name="globe" size={18} /></span>}
+                title={s.name}
+                sub={<><span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${rt?.online ? 'bg-accent-400' : rt?.running ? 'bg-amber-400' : 'bg-ink-400'}`} />{rt?.online ? `${rt.players.length} online` : `${s.type} ${s.mcVersion}`}</>}
+                icon={rt?.running ? 'stop' : 'play'}
+                iconLabel={s.name}
+                onIcon={() => void (rt?.running ? api.servers.stop(s.id) : api.servers.start(s.id)).catch((e) => toast((e as Error).message, 'error'))}
+              />
+            );
+          })}
+        </Panel>
 
-      {/* ---------- Verweise des Entwicklers ---------- */}
-      <section className="rise flex flex-wrap items-center gap-2 pt-1" style={{ ['--i' as string]: 0, ['--base' as string]: '1100ms' }}>
-        <span className="mr-1 text-xs font-medium text-ink-200/65">{t('home.more')}</span>
-        <ProfileLink icon="coffee" title="Ko-fi" url="https://ko-fi.com/emildeu" />
-        <ProfileLink icon="code" title="GitHub" url="https://github.com/EmilDeuOfficial" />
-        <ProfileLink icon="package" title="Modrinth" url="https://modrinth.com/user/Emil_Deu" />
-      </section>
+        <div className="card mt-auto flex items-center justify-center gap-1.5 p-2">
+          <ProfileLink icon="coffee" title="Ko-fi" url="https://ko-fi.com/emildeu" />
+          <ProfileLink icon="code" title="GitHub" url="https://github.com/EmilDeuOfficial" />
+          <ProfileLink icon="package" title="Modrinth" url="https://modrinth.com/user/Emil_Deu" />
+        </div>
+      </aside>
     </div>
   );
 }
 
-function Stat({ value, label, onClick }: { value: React.ReactNode; label: string; onClick?: () => void }) {
+function Panel({ title, action, onAction, children }: { title: string; action: string; onAction: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} disabled={!onClick} className="group text-left transition-opacity duration-200 enabled:hover:opacity-75 disabled:cursor-default">
-      <span className="block whitespace-nowrap font-display text-xl font-bold leading-tight text-ink-100">{value}</span>
-      <span className="mt-0.5 block whitespace-nowrap text-xs text-ink-200/70">{label}</span>
-    </button>
+    <div className="card p-3">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="truncate font-display text-[13px] font-bold uppercase tracking-wide text-ink-100">{title}</h3>
+        <button onClick={onAction} className="shrink-0 text-[11px] font-medium text-ink-200/60 transition-colors hover:text-accent-300">{action}</button>
+      </div>
+      <div className="flex flex-col gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+function Row({ lead, title, sub, selected, onClick, icon, iconLabel, onIcon }: { lead: React.ReactNode; title: string; sub: React.ReactNode; selected?: boolean; onClick: () => void; icon: IconName; iconLabel: string; onIcon: () => void }) {
+  return (
+    <div className={`group flex items-center gap-1 rounded-lg border pr-1.5 transition duration-200 ${selected ? 'border-accent-400/45 bg-accent-400/[0.08]' : 'border-white/[0.06] bg-black/20 hover:border-white/[0.14] hover:bg-white/[0.04]'}`}>
+      <button onClick={onClick} className="flex min-w-0 flex-1 items-center gap-2.5 p-2 text-left">
+        {lead}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-ink-100">{title}</span>
+          <span className="block truncate text-[11px] text-ink-200/65">{sub}</span>
+        </span>
+      </button>
+      <button onClick={onIcon} title={iconLabel} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-200/70 transition hover:bg-white/10 hover:text-white active:scale-90">
+        <Icon name={icon} size={13} />
+      </button>
+    </div>
   );
 }
 
 function ProfileLink({ icon, title, url }: { icon: IconName; title: string; url: string }) {
   return (
-    <button onClick={() => void api.app.openExternal(url)} title={url} className="btn-ghost !py-2 !text-[13px]">
-      <Icon name={icon} size={16} className="text-ink-200/80" />
+    <button onClick={() => void api.app.openExternal(url)} title={url} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-ink-200/80 transition-colors hover:bg-white/[0.06] hover:text-white">
+      <Icon name={icon} size={14} />
       {title}
-      <Icon name="external" size={12} className="text-ink-200/50" />
-    </button>
-  );
-}
-
-function FeatureCard({ i, icon, title, text, hint, onClick }: { i: number; icon: IconName; title: string; text: string; hint?: string; onClick?: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={!onClick}
-      className="card card-hover card-lift rise group flex flex-col items-start gap-3 p-5 text-left enabled:cursor-pointer disabled:cursor-default disabled:hover:bg-ink-850"
-      style={{ ['--i' as string]: i, ['--base' as string]: '650ms' }}
-    >
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-400/[0.18] text-accent-400">
-        <Icon name={icon} size={17} />
-      </span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-ink-100">{title}</span>
-          {hint && <kbd className="kbd">{hint}</kbd>}
-        </span>
-        <span className="mt-1 block text-xs leading-relaxed text-ink-200/75">{text}</span>
-      </span>
     </button>
   );
 }

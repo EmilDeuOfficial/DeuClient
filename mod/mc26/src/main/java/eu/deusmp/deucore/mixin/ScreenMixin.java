@@ -51,9 +51,17 @@ public abstract class ScreenMixin {
             if (cfg.panoramaBackground) {
                 // clean: verschwommenes Welt-Panorama + dunkler, gruener Schleier
                 extractPanorama(g, delta);
-                extractBlurredBackground(g);
-                g.fillGradient(0, 0, this.width, this.height, 0xA0121418, 0xC807080A);
-                g.fillGradient(0, 0, this.width, this.height / 2, 0x2212151A, 0x00000000);
+                if (self instanceof eu.deusmp.deucore.screen.DeuTitleScreen) {
+                    // Hauptmenue: das Panorama bleibt scharf und hell
+                    g.fillGradient(0, 0, this.width, this.height, 0x1807080A, 0x5007080A);
+                } else if (self.getClass().getName().startsWith("eu.deusmp.deucore.screen.")) {
+                    extractBlurredBackground(g);
+                    g.fillGradient(0, 0, this.width, this.height, 0x2807080A, 0x5807080A);
+                } else {
+                    extractBlurredBackground(g);
+                    g.fillGradient(0, 0, this.width, this.height, 0xA0121418, 0xC807080A);
+                    g.fillGradient(0, 0, this.width, this.height / 2, 0x2212151A, 0x00000000);
+                }
             } else {
                 DeuRender.menuBackground(g, this.width, this.height, 255);
             }
@@ -62,8 +70,13 @@ public abstract class ScreenMixin {
         } else {
             // in der Welt: Welt verschwommen + gruener Schleier (wie im Hauptmenue)
             extractBlurredBackground(g);
-            g.fillGradient(0, 0, this.width, this.height, 0x8C0C0D10, 0xB407080A);
-            g.fillGradient(0, 0, this.width, this.height / 2, 0x3012151A, 0x00000000);
+            if (self.getClass().getName().startsWith("eu.deusmp.deucore.screen.") || self instanceof PauseScreen) {
+                // Glasfenster: die Welt soll hell durchscheinen
+                g.fillGradient(0, 0, this.width, this.height, 0x2807080A, 0x5007080A);
+            } else {
+                g.fillGradient(0, 0, this.width, this.height, 0x8C0C0D10, 0xB407080A);
+                g.fillGradient(0, 0, this.width, this.height / 2, 0x3012151A, 0x00000000);
+            }
         }
         this.minecraft.gui.hud.extractDeferredSubtitles();
         ci.cancel();
@@ -77,7 +90,12 @@ public abstract class ScreenMixin {
     }
 
     private void deucore$tint(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fillGradient(x, y, x + w, y + h, 0x8C0C0D10, 0xB407080A);
+        Object self = this;
+        if (self.getClass().getName().startsWith("eu.deusmp.deucore.screen.") || self instanceof PauseScreen) {
+            g.fillGradient(x, y, x + w, y + h, 0x2807080A, 0x5007080A);
+        } else {
+            g.fillGradient(x, y, x + w, y + h, 0x8C0C0D10, 0xB407080A);
+        }
     }
 
     /** Menues in der Welt (ohne eigenen Hintergrund): Blur + gruener Schleier */
@@ -109,10 +127,16 @@ public abstract class ScreenMixin {
         Screen any = (Screen) (Object) this;
         if (((Object) this) instanceof PauseScreen) {
             Screen self = (Screen) (Object) this;
+            if (DeuConfig.get().customPauseMenu && !eu.deusmp.deucore.ServerPacks.ownMenu()) {
+                for (GuiEventListener child : self.children()) {
+                    if (child instanceof net.minecraft.client.gui.components.StringWidget b) b.visible = false;
+                }
+            }
+            boolean there = self.children().stream().anyMatch(c -> c instanceof Ui.IconButton b && b.getMessage().getString().equals("MODS"));
             // oben links - oben rechts erscheinen Toasts (Hinweise, Erfolge)
-            addRenderableWidget(new Ui.IconButton(6, 6, 96, 20, Ui.I_GRID, Component.literal("MODS"),
+            if (!there) addRenderableWidget(new Ui.IconButton(6, 6, 96, 20, Ui.I_GRID, Component.literal("MODS"),
                     b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(self))).selected(true).bold());
-            addRenderableWidget(new Ui.IconButton(106, 6, 96, 20, Ui.I_WINGS, Component.literal("KOSMETIK"),
+            if (!there) addRenderableWidget(new Ui.IconButton(106, 6, 96, 20, Ui.I_WINGS, Component.literal("KOSMETIK"),
                     b -> this.minecraft.gui.setScreen(new DeuModMenuScreen(self, DeuModMenuScreen.Tab.COSMETICS))));
         }
         // Knopf zum Verschieben der Buttons (Haupt- und Pausemenue), unten links
@@ -126,6 +150,12 @@ public abstract class ScreenMixin {
             }
             eu.deusmp.deucore.MenuLayout.apply(any);
         }
+    }
+
+    // ein neu aufgebautes Pause-Menue (andere Fenstergroesse) braucht seine Knoepfe wieder
+    @Inject(method = "rebuildWidgets", at = @At("TAIL"))
+    private void deucore$pauseAgain(CallbackInfo ci) {
+        if (((Object) this) instanceof PauseScreen) deucore$pauseButton(this.width, this.height, ci);
     }
 
     // baut sich ein Menue neu auf oder aendert sich die Fenstergroesse, gelten die eigenen Positionen weiter

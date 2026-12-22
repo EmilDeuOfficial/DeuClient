@@ -23,13 +23,15 @@ import net.minecraft.resources.Identifier;
 public final class Ui {
     private Ui() {}
 
-    // ---- Farben: neutrale, flache Flaechen; nur die Akzentfarbe ist farbig (und folgt dem Theme)
-    public static final int BG = 0xF20E1013;
-    public static final int CARD = 0xFF16181D;
-    public static final int CARD_HOVER = 0xFF1E2127;
-    public static final int FIELD = 0xE616181D;
-    public static final int FIELD_HOVER = 0xF222252C;
-    public static final int LINE = 0x14FFFFFF;
+    // ---- Farben: dunkles Glas (Hintergrund scheint durch); nur die Akzentfarbe ist farbig (und folgt dem Theme)
+    public static final int BG = 0xE80C0E13;
+    public static final int CARD = 0x6B252B37;
+    public static final int CARD_HOVER = 0xB8343B49;
+    public static final int FIELD = 0xD9141720;
+    public static final int FIELD_HOVER = 0xF0272D39;
+    public static final int LINE = 0x1AFFFFFF;
+    /** duenne helle Kante um Glasflaechen */
+    public static final int EDGE = 0x14FFFFFF;
     public static final int TEXT = 0xFFF2F3F5;
     public static final int TEXT_DIM = 0xFF8A8F99;
     public static final int GOLD = 0xFF2EFF7A;
@@ -37,6 +39,37 @@ public final class Ui {
     public static final int ACCENT_HOVER = 0xFF3CEB7E;
     public static final int GREEN = 0xFF1B4D2B;
     public static final int GREEN_TEXT = 0xFF86EFA6;
+
+    /* ================= Glas und Bewegung ================= */
+
+    /** Glasflaeche: halbtransparent, rund, mit duenner heller Kante */
+    public static void glass(GuiGraphicsExtractor g, int x, int y, int w, int h, int r) {
+        DeuRender.roundRect(g, x, y, w, h, r, BG);
+        DeuRender.roundOutline(g, x, y, w, h, r, EDGE);
+    }
+
+    /** Wert zwischen 0 und 1, der seinem Ziel weich folgt (Hover), unabhaengig von der Bildrate */
+    public static final class Anim {
+        private float value;
+        private long last;
+
+        public float to(boolean on) {
+            long now = System.nanoTime();
+            float dt = last == 0 ? 0f : Math.min(0.1f, (now - last) / 1_000_000_000f);
+            last = now;
+            value += ((on ? 1f : 0f) - value) * (float) (1 - Math.exp(-dt * 16));
+            if (value < 0.005f) value = 0f;
+            else if (value > 0.995f) value = 1f;
+            return value;
+        }
+    }
+
+    /** Einblenden eines Fensters: 0 beim Oeffnen, nach 220 ms 1 (schnell los, weich aus) */
+    public static float appear(long openedAt) {
+        float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 220f);
+        float rest = 1f - t;
+        return 1f - rest * rest * rest;
+    }
 
     // ---- Icons (Dateinamen in textures/gui/icons)
     public static final String I_GRID = "grid", I_STAR = "star", I_GEAR = "gear", I_HEART = "heart", I_CLOSE = "close";
@@ -454,13 +487,15 @@ public final class Ui {
      * DANGER (rot, dezent), GHOST (ohne Hintergrund), SQUARE (quadratischer Icon-Button).
      */
     public static class IconButton extends Button {
-        public enum Style { NORMAL, ACCENT, FEATURE, DANGER, GHOST }
+        public enum Style { NORMAL, ACCENT, DANGER, GHOST }
 
         private final String icon;
         private final Style style;
         private final int iconColor;
         private boolean selected;
         private boolean boldLabel;
+        private boolean soft, invisible;
+        private final Anim hoverAnim = new Anim();
 
         public IconButton(int x, int y, int w, int h, String icon, Component label, Style style, int iconColor, OnPress onPress) {
             super(x, y, w, h, label, onPress, DEFAULT_NARRATION);
@@ -483,6 +518,18 @@ public final class Ui {
             return this;
         }
 
+        /** Auswahl nur heller statt in Akzentfarbe (Kategorie-Leiste) */
+        public IconButton soft() {
+            this.soft = true;
+            return this;
+        }
+
+        /** reine Klickflaeche, auch ohne Aufhellen beim Ueberfahren */
+        public IconButton invisible() {
+            this.invisible = true;
+            return this;
+        }
+
         public IconButton bold() {
             this.boldLabel = true;
             return this;
@@ -490,31 +537,37 @@ public final class Ui {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            if (invisible) return;
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             boolean hover = this.active && isHoveredOrFocused();
-            int r = Math.min(4, h / 4);
+            float t = hoverAnim.to(hover);
+            int r = Math.min(7, h / 3);
             boolean dark = false;
             switch (style) {
                 case ACCENT -> {
-                    DeuRender.roundRect(g, x, y, w, h, r, hover ? ACCENT_HOVER : ACCENT);
+                    DeuRender.roundRect(g, x, y, w, h, r, DeuRender.lerpArgb(ACCENT, ACCENT_HOVER, t));
                     dark = true;
                 }
-                case FEATURE -> DeuRender.roundGradientH(g, x, y, w, h, r, hover ? ACCENT : 0xFF1FB356, hover ? 0xFF1E3A29 : CARD);
-                case DANGER -> DeuRender.roundRect(g, x, y, w, h, r, hover ? 0x80B4303F : 0x33C0394B);
-                case GHOST -> { if (hover) DeuRender.roundRect(g, x, y, w, h, r, 0x16FFFFFF); }
+                case DANGER -> DeuRender.roundRect(g, x, y, w, h, r, DeuRender.lerpArgb(0x33C0394B, 0x90B4303F, t));
+                case GHOST -> { if (t > 0f) DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(0xFFFFFF, (int) (t * 0x1A))); }
                 default -> {
-                    if (selected) {
-                        DeuRender.roundRect(g, x, y, w, h, r, hover ? ACCENT_HOVER : ACCENT);
+                    if (selected && soft) {
+                        DeuRender.roundRect(g, x, y, w, h, r, 0x2AFFFFFF);
+                    } else if (selected) {
+                        DeuRender.roundRect(g, x, y, w, h, r, DeuRender.lerpArgb(ACCENT, ACCENT_HOVER, t));
                         dark = true;
+                    } else if (soft) {
+                        if (t > 0f) DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(0xFFFFFF, (int) (t * 0x16)));
                     } else {
-                        DeuRender.roundRect(g, x, y, w, h, r, hover ? FIELD_HOVER : FIELD);
+                        DeuRender.roundRect(g, x, y, w, h, r, DeuRender.lerpArgb(FIELD, FIELD_HOVER, t));
+                        DeuRender.roundOutline(g, x, y, w, h, r, EDGE);
                     }
                 }
             }
             int textColor = !this.active ? 0xFF5C6270 : dark ? 0xFF0A0D0F : style == Style.DANGER ? 0xFFFF6B7D : TEXT;
             int ic = iconColor != 0 && !dark && this.active ? iconColor : textColor;
             String label = getMessage().getString();
-            Component comp = boldLabel || style == Style.ACCENT || style == Style.FEATURE || style == Style.DANGER ? Ui.bold(label) : Ui.ui(label);
+            Component comp = boldLabel || style == Style.ACCENT || style == Style.DANGER ? Ui.bold(label) : Ui.ui(label);
             int tw = label.isEmpty() ? 0 : font().width(comp);
             int is = icon == null ? 0 : (label.isEmpty() ? Math.min(16, Math.max(h - 8, Math.min(9, h - 4))) : Math.min(12, h - 8));
             int gap = icon != null && !label.isEmpty() ? 6 : 0;
@@ -529,6 +582,42 @@ public final class Ui {
                 icon(g, icon, sx, y + (h - is) / 2, is, ic);
             }
             if (!label.isEmpty()) g.text(font(), comp, sx + is + gap, y + (h - 8) / 2, textColor, false);
+        }
+    }
+
+    /**
+     * Eintrag der Seitenleiste: Icon mit Beschriftung darunter (stacked) oder daneben. Der gewaehlte liegt auf
+     * einer helleren Flaeche und hat sein Icon in der Akzentfarbe.
+     */
+    public static class NavButton extends Button {
+        private final String icon;
+        private final boolean selected, stacked;
+        private final Anim hoverAnim = new Anim();
+
+        public NavButton(int x, int y, int w, int h, String icon, String label, boolean selected, boolean stacked, OnPress onPress) {
+            super(x, y, w, h, Component.literal(label), onPress, DEFAULT_NARRATION);
+            this.icon = icon;
+            this.selected = selected;
+            this.stacked = stacked;
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            boolean hover = this.active && isHoveredOrFocused();
+            float t = hoverAnim.to(hover);
+            int alpha = selected ? 0x26 : (int) (t * 0x16);
+            if (alpha > 0) DeuRender.roundRect(g, x, y, w, h, 7, DeuRender.argb(0xFFFFFF, alpha));
+            int text = selected ? TEXT : DeuRender.lerpArgb(TEXT_DIM, TEXT, t);
+            int ic = selected ? GOLD : text;
+            String label = getMessage().getString();
+            if (stacked) {
+                iconCentered(g, icon, x + w / 2, y + h / 2 - 5, 14, ic);
+                centered(g, ellipsize(label, w - 2), x + w / 2, y + h - 11, text);
+            } else {
+                iconCentered(g, icon, x + 11, y + h / 2, 11, ic);
+                Ui.text(g, ellipsize(label, w - 22), x + 21, y + (h - 8) / 2, text);
+            }
         }
     }
 
@@ -548,8 +637,8 @@ public final class Ui {
         protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             boolean hover = this.active && isHoveredOrFocused();
-            int bg = locked ? 0xFF1A2B21 : on ? (hover ? 0xFF246539 : GREEN) : (hover ? 0xFF2A2E35 : 0xFF1F2228);
-            DeuRender.roundRect(g, x, y, w, h, 3, bg);
+            int bg = locked ? 0xFF1A2B21 : on ? (hover ? 0xFF246539 : GREEN) : (hover ? 0xFF353A44 : 0xFF2A2E36);
+            DeuRender.roundRect(g, x, y, w, h, Math.min(7, h / 2), bg);
             String label = getMessage().getString();
             int color = locked ? GOLD : on ? GREEN_TEXT : 0xFF8B909A;
             centered(g, label, x + w / 2, y + (h - 8) / 2, color);
