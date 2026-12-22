@@ -110,7 +110,7 @@ export function Home() {
             <span className={`h-1.5 w-1.5 rounded-full ${game.running ? 'pulse-ring bg-accent-400' : 'bg-ink-400'}`} />
             {game.running ? t('home.playing') : launching ? t('home.launching') : selectedInstance ? `Minecraft ${selectedInstance.mcVersion} · ${loader}` : '-'}
           </div>
-          <h1 className="rise mt-3 truncate font-display text-[44px] font-bold leading-[1.05] tracking-tight text-white" style={{ ['--i' as string]: 1, ['--base' as string]: '250ms' }}>{selectedInstance?.name ?? t('home.play')}</h1>
+          <h1 className="rise mt-2 truncate font-display text-[44px] font-bold leading-[1.25] tracking-tight text-white" style={{ ['--i' as string]: 1, ['--base' as string]: '250ms' }}>{selectedInstance?.name ?? t('home.play')}</h1>
           <p className="rise mt-3 line-clamp-2 max-w-[420px] text-sm leading-relaxed text-ink-200/75" style={{ ['--i' as string]: 2, ['--base' as string]: '250ms' }}>
             {selectedInstance?.description ?? (selectedInstance ? `${loader}-Modpack für Minecraft ${selectedInstance.mcVersion}` : '')}
           </p>
