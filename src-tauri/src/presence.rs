@@ -16,6 +16,8 @@ use std::time::Duration;
 const APP_ID: &str = "1583189210548928707";
 /// Name des Bildes in der Discord-App unter Rich Presence > Art Assets.
 const LARGE_IMAGE: &str = "deuclient";
+/// GitHub leitet "latest" immer auf den Installer der zuletzt veroeffentlichten Version um.
+const DOWNLOAD_URL: &str = "https://github.com/EmilDeuOfficial/DeuClient/releases/latest/download/DeuClient-Setup.exe";
 
 enum Cmd {
     Set(Value),
@@ -39,6 +41,7 @@ pub fn playing(pid: u32, mc_version: &str, started_ms: f64) {
         "details": details,
         "timestamps": { "start": (started_ms / 1000.0) as i64 },
         "assets": { "large_image": LARGE_IMAGE, "large_text": "DeuClient" },
+        "buttons": [{ "label": "Download", "url": DOWNLOAD_URL }],
         "instance": false,
         "pid": pid,
     });
