@@ -49,6 +49,29 @@ fn install_panic_log() {
     }));
 }
 
+/// Grosses Fenster-Icon aus der exe setzen. Tauri setzt nur das kleine; fuer die Taskleiste nimmt Windows sonst
+/// eines aus seinem Icon-Speicher, und der zeigt nach einem Update noch das alte.
+#[cfg(windows)]
+fn set_taskbar_icon(window: &tauri::WebviewWindow) {
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, WPARAM};
+    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows::Win32::UI::WindowsAndMessaging::{LoadImageW, SendMessageW, ICON_BIG, IMAGE_ICON, LR_DEFAULTCOLOR, WM_SETICON};
+
+    /// Nummer des Programm-Icons, die tauri-build in die exe schreibt
+    const APP_ICON: usize = 32512;
+    let Ok(handle) = window.hwnd() else { return };
+    // Tauri bringt eine neuere windows-Bibliothek mit: derselbe Zeiger, anderer Typ
+    let hwnd = HWND(handle.0);
+    // SAFETY: nur Abfragen auf das eigene Programm und das eigene Fenster
+    unsafe {
+        let Ok(module) = GetModuleHandleW(None) else { return };
+        if let Ok(icon) = LoadImageW(Some(HINSTANCE(module.0)), PCWSTR(APP_ICON as *const u16), IMAGE_ICON, 48, 48, LR_DEFAULTCOLOR) {
+            SendMessageW(hwnd, WM_SETICON, Some(WPARAM(ICON_BIG as usize)), Some(LPARAM(icon.0 as isize)));
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     install_panic_log();
@@ -60,6 +83,8 @@ pub fn run() {
             let _ = events::APP.set(app.handle().clone());
             // Fenster nie groesser als der nutzbare Bildschirm
             if let Some(w) = app.get_webview_window("main") {
+                #[cfg(windows)]
+                set_taskbar_icon(&w);
                 if let Ok(Some(m)) = w.current_monitor() {
                     let size = m.size();
                     if let Ok(cur) = w.inner_size() {

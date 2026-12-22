@@ -49,8 +49,12 @@ public class DeuModMenuScreen extends Screen {
     /** Drehung der Spielervorschau: 0 = von hinten */
     private float previewYaw = 25f;
     private boolean turning;
-    /** fuer das weiche Einblenden beim Oeffnen */
-    private final long openedAt = System.currentTimeMillis();
+    /** weiches Einblenden beim Oeffnen und beim Wechsel des Reiters */
+    private final Ui.Transition opening = new Ui.Transition();
+    private final Ui.Transition page = new Ui.Transition();
+    /** Versatz des Inhalts waehrend eines Uebergangs (die 3D-Figur macht ihn nicht von selbst mit) */
+    private float slide;
+    private float shown;
     private final Map<String, Ui.Anim> cardHover = new HashMap<>();
 
     private record Tip(int x, int y, int w, int h, String text) {}
@@ -157,6 +161,7 @@ public class DeuModMenuScreen extends Screen {
     private void switchTab(Tab t, boolean wings) {
         this.tab = t;
         this.wingsTab = wings;
+        page.restart();
         scroll.reset();
         rebuildWidgets();
     }
@@ -561,7 +566,8 @@ public class DeuModMenuScreen extends Screen {
         DeuRender.roundRect(g, px, py, pw, ph, 8, Ui.CARD);
         DeuRender.roundOutline(g, px, py, pw, ph, 8, Ui.EDGE);
         Ui.boldText(g, "DEIN SPIELER", px + (pw - Ui.boldWidth("DEIN SPIELER")) / 2, py + 7, Ui.TEXT_DIM);
-        PlayerPreview.draw(g, px + 2, py + 19, px + pw - 2, py + ph - chipH() - 19, previewYaw);
+        int lift = Math.round(slide);
+        PlayerPreview.draw(g, px + 2, py + 19 + lift, px + pw - 2, py + ph - chipH() - 19 + lift, previewYaw);
         Ui.centered(g, "Ziehen zum Drehen", px + pw / 2, py + ph - chipH() - 16, Ui.TEXT_DIM);
     }
 
@@ -626,15 +632,26 @@ public class DeuModMenuScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         tipText = null;
         bars.clear();
-        // beim Oeffnen gleitet das Fenster weich von unten herein
+        // beim Oeffnen gleitet das Fenster weich von unten herein, beim Reiterwechsel der Inhalt
+        float open = opening.step(), turn = page.step();
+        shown = Math.min(open, turn);
+        float windowSlide = Ui.snap((1f - open) * 18f);
+        slide = windowSlide + Ui.snap((1f - turn) * 12f);
         g.pose().pushMatrix();
-        g.pose().translate(0f, (1f - Ui.appear(openedAt)) * 14f);
+        g.pose().translate(0f, windowSlide);
         drawWindow(g);
+        g.pose().translate(0f, slide - windowSlide);
         if (tab == Tab.MODS) drawCards(g, mouseX, mouseY, delta);
         else drawCosmetics(g, mouseX, mouseY, delta);
         Ui.boldText(g, title(), innerX() + 10, barY() + (barH() - 8) / 2, Ui.TEXT);
         super.extractRenderState(g, mouseX, mouseY, delta);
         g.pose().popMatrix();
+        // Inhalt einblenden: beim Oeffnen das ganze Fenster, beim Reiterwechsel nur die rechte Seite
+        if (shown < 1f) {
+            g.nextStratum();
+            if (open < 1f) Ui.fadeCover(g, winX(), winY() + Math.round(windowSlide), winW(), winH(), 12, open);
+            else Ui.fadeCover(g, panelX() + 1, panelY(), panelW() - 2, panelH() - 2, 10, turn);
+        }
         for (Tip t : tabTips) {
             if (mouseX >= t.x() && mouseX < t.x() + t.w() && mouseY >= t.y() && mouseY < t.y() + t.h()) tipText = t.text();
         }

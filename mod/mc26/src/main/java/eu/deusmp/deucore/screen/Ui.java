@@ -55,7 +55,7 @@ public final class Ui {
 
         public float to(boolean on) {
             long now = System.nanoTime();
-            float dt = last == 0 ? 0f : Math.min(0.1f, (now - last) / 1_000_000_000f);
+            float dt = last == 0 ? 0f : Math.min(1f / 30f, (now - last) / 1_000_000_000f);
             last = now;
             value += ((on ? 1f : 0f) - value) * (float) (1 - Math.exp(-dt * 16));
             if (value < 0.005f) value = 0f;
@@ -64,11 +64,42 @@ public final class Ui {
         }
     }
 
-    /** Einblenden eines Fensters: 0 beim Oeffnen, nach 220 ms 1 (schnell los, weich aus) */
-    public static float appear(long openedAt) {
-        float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 220f);
-        float rest = 1f - t;
-        return 1f - rest * rest * rest;
+    /**
+     * Uebergang von 0 bis 1 (schnell los, weich aus). Er rechnet in Bildern statt nach der Uhr: dauert ein Bild lange
+     * (beim ersten Oeffnen werden Icons und Schrift erzeugt), geht er trotzdem nur einen kleinen Schritt weiter,
+     * statt zu springen.
+     */
+    public static final class Transition {
+        private static final float SECONDS = 0.28f;
+        private float t;
+        private long last;
+
+        /** von vorn, z. B. beim Wechsel des Reiters */
+        public void restart() {
+            t = 0f;
+            last = 0;
+        }
+
+        /** einmal je Bild */
+        public float step() {
+            long now = System.nanoTime();
+            if (last != 0) t = Math.min(1f, t + Math.min(1f / 60f, (now - last) / 1_000_000_000f) / SECONDS);
+            last = now;
+            float rest = 1f - t;
+            return 1f - rest * rest * rest;
+        }
+    }
+
+    /** Versatz in GUI-Punkten, auf ganze Bildschirm-Pixel gerundet (sonst zittern Kanten gegen die Schrift) */
+    public static float snap(float points) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        return (float) (Math.round(points * scale) / scale);
+    }
+
+    /** Einblenden: eine Deckflaeche in der Farbe des Fensters, die verschwindet (shown von 0 bis 1) */
+    public static void fadeCover(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, float shown) {
+        int alpha = Math.round((1f - shown) * 255f);
+        if (alpha > 0) DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(0x0C0E13, alpha));
     }
 
     // ---- Icons (Dateinamen in textures/gui/icons)

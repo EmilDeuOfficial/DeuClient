@@ -26,7 +26,7 @@ public class FeatureSettingsScreen extends Screen {
     private final ScrollBars bars = new ScrollBars();
     private String group; // gewaehlte Unterkategorie
     private boolean applied;
-    private final long openedAt = System.currentTimeMillis();
+    private final Ui.Transition opening = new Ui.Transition();
     private final int themeRevision = eu.deusmp.deucore.Theme.revision;
 
     public FeatureSettingsScreen(Screen parent, Feature feature) {
@@ -165,7 +165,8 @@ public class FeatureSettingsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int px = px(), py = py(), pw = pw(), ph = ph();
         g.pose().pushMatrix();
-        g.pose().translate(0f, (1f - Ui.appear(openedAt)) * 14f);
+        float open = opening.step();
+        g.pose().translate(0f, Ui.snap((1f - open) * 18f));
         Ui.glass(g, px, py, pw, ph, 12);
         // Kopf
         DeuRender.roundRect(g, px + 12, py + 10, 30, 30, 6, Ui.CARD);
@@ -211,6 +212,10 @@ public class FeatureSettingsScreen extends Screen {
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
         g.pose().popMatrix();
+        if (open < 1f) {
+            g.nextStratum();
+            Ui.fadeCover(g, px, py + Math.round(Ui.snap((1f - open) * 18f)), pw, ph, 12, open);
+        }
     }
 
     private void rolling(net.minecraft.client.gui.components.AbstractWidget widget) {

@@ -24,7 +24,8 @@ function NavButton({ icon, label, active, onClick, dot }: { icon: IconName; labe
       }`}
     >
       <Icon name={icon} size={19} className={`transition-transform duration-200 ease-out group-hover:-translate-y-0.5 ${active ? 'text-accent-400' : ''}`} />
-      <span className="line-clamp-2 max-w-full px-1 text-center text-[10.5px] font-semibold leading-[1.15]">{label}</span>
+      {/* lange Woerter anderer Sprachen: erst kleiner, dann umbrechen statt abschneiden */}
+      <span className={`line-clamp-2 w-full px-0.5 text-center font-semibold leading-[1.15] tracking-tight [overflow-wrap:anywhere] ${label.length > 11 ? 'text-[9.5px]' : 'text-[10.5px]'}`}>{label}</span>
       {dot && <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-accent-400" />}
     </button>
   );
@@ -33,7 +34,7 @@ function NavButton({ icon, label, active, onClick, dot }: { icon: IconName; labe
 export function Sidebar() {
   const { page, setPage, t, game, update } = useApp();
   return (
-    <nav className="flex w-[88px] shrink-0 flex-col items-stretch px-2 pb-2 pt-1">
+    <nav className="flex w-[100px] shrink-0 flex-col items-stretch px-2 pb-2 pt-1">
       <ul className="flex flex-col gap-1">
         {ITEMS.map((item, idx) => (
           <li key={item.page} className="slide-in" style={{ ['--i' as string]: idx + 1 }}>

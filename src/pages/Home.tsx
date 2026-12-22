@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import type { ServerConfig, ServerRuntime } from '../../shared/types';
 import { api, onEvent } from '../api';
-import stageUrl from '../assets/stage.svg';
 import { confirmDialog } from '../components/Confirm';
 import { Icon, type IconName } from '../components/Icons';
 import { Select } from '../components/Controls';
@@ -13,6 +12,7 @@ import { InstanceIcon } from '../components/InstanceIcon';
 import { loaderName } from '../loaders';
 import { Player3D } from '../components/Player3D';
 import { useApp } from '../store';
+import { Scene } from '../components/Scene';
 import { formatPlayTime } from './Modpacks';
 
 const NEW_PACK = '__new__';
@@ -61,8 +61,7 @@ export function Home() {
     <div className="flex h-full min-h-[420px] gap-2.5">
       {/* ---------- Buehne: Spieler, Modpack, Start ---------- */}
       <section ref={setStage} className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/[0.07]">
-        <img src={stageUrl} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+        <Scene />
 
         <div className="player-in absolute inset-x-0 top-[9%] flex flex-col items-center" style={{ ['--base' as string]: '250ms' }}>
           {active && <div className="relative z-10 -mb-7 mt-6 rounded-md bg-black/45 px-2.5 py-1 text-sm font-semibold text-white">{active.name}</div>}
