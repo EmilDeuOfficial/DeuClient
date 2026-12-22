@@ -35,10 +35,9 @@ pub fn playing(pid: u32, mc_version: &str, started_ms: f64) {
     if APP_ID.is_empty() || !settings::bool("discordPresence") {
         return;
     }
-    let de = !settings::en();
-    let details = if de { format!("Spielt Minecraft {mc_version}") } else { format!("Playing Minecraft {mc_version}") };
+    // Discord sehen auch andere: der Text ist unabhaengig von der Launcher-Sprache englisch
     let activity = json!({
-        "details": details,
+        "details": format!("Playing Minecraft {mc_version}"),
         "timestamps": { "start": (started_ms / 1000.0) as i64 },
         "assets": { "large_image": LARGE_IMAGE, "large_text": "DeuClient" },
         "buttons": [{ "label": "Download", "url": DOWNLOAD_URL }],
