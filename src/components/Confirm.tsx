@@ -59,7 +59,7 @@ export function ConfirmHost() {
   if (!cur) return null;
   return createPortal(
     <div className="fixed inset-0 top-9 z-[80] flex items-center justify-center bg-black/60 p-6" onMouseDown={() => close(false)}>
-      <div className="animate-fade-up w-full max-w-[420px] rounded-2xl border border-white/[0.07] bg-ink-850 p-6 shadow-card" role="alertdialog" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="modal animate-fade-up w-full max-w-[420px] p-6" role="alertdialog" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-4">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cur.danger ? 'bg-red-500/15 text-red-300' : 'bg-white/[0.07] text-accent-400'}`}>
             <Icon name={cur.danger ? 'trash' : 'sparkle'} size={18} />

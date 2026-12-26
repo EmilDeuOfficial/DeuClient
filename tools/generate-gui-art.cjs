@@ -74,4 +74,19 @@ for (const [suffix, color] of [['', PLAY_GREEN], ['_highlighted', GREEN]]) {
 for (const [name, fill, opacity] of [['button', '#16181D', 0.9], ['button_highlighted', '#262A31', 0.96], ['button_disabled', DARK, 0.67]]) {
   save(`minecraft/gui/sprites/widget/${name}.png`, 200, 20, 4, `<rect width="200" height="20" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`);
 }
+// Reiter und Trennlinien: Glas mit hellem Rand, keine Themefarbe
+const vanilla = path.resolve(root, '..', '..', '..', 'minecraft', 'textures');
+const plain = (file, width, height, body) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`;
+  fs.writeFileSync(path.join(vanilla, file), new Resvg(svg).render().asPng());
+};
+for (const [name, fill, opacity, edge] of [['tab', '#141720', 0.85, 0.11], ['tab_highlighted', '#272D39', 0.94, 0.22],
+  ['tab_selected', '#353C49', 0.92, 0.3], ['tab_selected_highlighted', '#3D4555', 0.94, 0.4]]) {
+  // Rand 2 wie in der mcmeta-Datei; unten offen, damit der Reiter auf der Flaeche darunter sitzt
+  plain(`gui/sprites/widget/${name}.png`, 130, 24,
+    `<path d="M0.5 24V4Q0.5 0.5 4 0.5H126Q129.5 0.5 129.5 4V24" fill="${fill}" fill-opacity="${opacity}" stroke="#FFFFFF" stroke-opacity="${edge}"/>`);
+}
+for (const name of ['header_separator', 'footer_separator', 'inworld_header_separator', 'inworld_footer_separator']) {
+  plain(`gui/${name}.png`, 32, 2, `<rect y="${name.includes('footer') ? 1 : 0}" width="32" height="1" fill="#FFFFFF" fill-opacity="0.14"/>`);
+}
 console.log('  ✓ Grafiken fuer fremde Menues');

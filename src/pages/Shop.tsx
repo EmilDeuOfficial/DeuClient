@@ -292,7 +292,7 @@ function Catalog({ wingScale }: { wingScale: number }) {
           return (
             <section key={c.id} className="space-y-4">
               <button
-                className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-left transition-colors hover:border-white/20"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/[0.1] bg-white/[0.05] px-4 py-3 text-left transition-colors hover:border-white/[0.2] hover:bg-white/[0.09]"
                 aria-expanded={open}
                 onClick={() => toggle(c.id)}
               >
@@ -572,7 +572,7 @@ function CapeEditor({ seed, onSaved }: { seed: EditorSeed | null; onSaved: (c: C
       {/* Vorschau + Speichern */}
       <section className="card flex flex-col gap-4 p-5">
         <div className="label !mb-0">Vorschau</div>
-        <div className="flex items-end justify-center gap-4 rounded-xl bg-ink-900/60 p-5">
+        <div className="flex items-end justify-center gap-4 rounded-xl border border-white/[0.07] bg-white/[0.04] p-5">
           <CapeFront src={preview} size={160} crisp />
           <div className="text-center">
             <img src={preview} alt="" style={{ width: 128, height: 64, imageRendering: 'pixelated' }} className="rounded border border-white/10" />

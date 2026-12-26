@@ -35,10 +35,11 @@ public abstract class AbstractSliderButtonMixin extends AbstractWidget.WithInact
         int a = Mth.ceil(this.alpha * 255f);
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = this.active && this.isHoveredOrFocused();
-        int r = Math.min(4, h / 4);
+        int r = Math.min(7, h / 3);
 
         DeuRender.roundRect(g, x, y, w, h, r, DeuRender.argb(!this.active ? 0x0C0D10 : hover ? 0x262A31 : 0x16181D, Math.min(a, 240)));
 
+        DeuRender.roundOutline(g, x, y, w, h, r, DeuRender.argb(0xFFFFFF, Math.min(a, hover ? 0x50 : 0x1C)));
         // schmaler, runder Griff; die Beschriftung bleibt dahinter lesbar
         int kw = 5, kh = h - 6;
         int travel = Math.max(0, w - 6 - kw);

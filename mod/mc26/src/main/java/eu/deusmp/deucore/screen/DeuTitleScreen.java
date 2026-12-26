@@ -312,13 +312,16 @@ public class DeuTitleScreen extends Screen {
         boolean hover = mouseX >= kx && mouseX < kx + BW && mouseY >= cardY && mouseY < cardY + cardH;
         float t = promoHover.to(hover);
         DeuRender.roundRect(g, kx, cardY, BW, cardH, 8, DeuRender.lerpArgb(Ui.FIELD, Ui.FIELD_HOVER, t));
-        DeuRender.roundOutline(g, kx, cardY, BW, cardH, 8, DeuRender.lerpArgb(Ui.EDGE, Ui.ACCENT, t));
+        DeuRender.roundOutline(g, kx, cardY, BW, cardH, 8, DeuRender.lerpArgb(Ui.EDGE, 0x50FFFFFF, t));
         int face = cardH - 12;
         PlayerFaceExtractor.extractRenderState(g, skin(), kx + 8, cardY + 6, face);
         int textY = cardY + (cardH - (cardH < 30 ? 8 : 18)) / 2;
         Ui.boldText(g, "Kosmetik", kx + face + 17, textY, Ui.TEXT);
         if (cardH >= 30) Ui.text(g, "Capes & Flügel", kx + face + 17, textY + 11, Ui.TEXT_DIM);
-        Ui.icon(g, Ui.I_CHEV_R, kx + BW - 17 + Math.round(2 * t), cardY + (cardH - 9) / 2, 9, Ui.TEXT_DIM);
+        g.pose().pushMatrix();
+        g.pose().translate(3f * t, 0f);
+        Ui.icon(g, Ui.I_CHEV_R, kx + BW - 17, cardY + (cardH - 9) / 2, 9, Ui.TEXT_DIM);
+        g.pose().popMatrix();
 
         super.extractRenderState(g, mouseX, mouseY, delta);
         if (dockTip != null) Ui.tooltip(g, mouseX, mouseY, dockTip, 220, this.width, this.height);

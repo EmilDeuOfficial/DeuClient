@@ -26,7 +26,7 @@ public abstract class AdvancementTabTypeMixin {
         ci.cancel();
         String type = ((Enum<?>) (Object) this).name();
         int panel = 0xFF121418;
-        int line = selected ? 0x802EFF7A : 0x30FFFFFF;
+        int line = selected ? 0x70FFFFFF : 0x24FFFFFF;
         int fill = selected ? panel : 0xE60C0D10;
         int gap = selected ? 2 : 4; // Abstand an der Aussenseite: der gewaehlte Reiter ragt weiter heraus
         // Fensterkante liegt 4 Einheiten tief im Reiter; r* ist die ganze Box, c* der sichtbare Teil

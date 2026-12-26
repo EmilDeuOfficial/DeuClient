@@ -6,17 +6,17 @@
 
 :root {
   color-scheme: dark;
-  --c-ink-950: 8 8 10;
-  --c-ink-900: 14 14 16;
-  --c-ink-850: 19 19 21;
-  --c-ink-800: 25 25 28;
-  --c-ink-700: 35 35 39;
-  --c-ink-600: 46 46 52;
-  --c-ink-500: 82 82 92;
-  --c-ink-400: 122 122 134;
-  --c-ink-300: 168 168 179;
-  --c-ink-200: 212 212 220;
-  --c-ink-100: 247 247 249;
+  --c-ink-950: 0 0 0;
+  --c-ink-900: 6 6 6;
+  --c-ink-850: 13 13 13;
+  --c-ink-800: 22 22 22;
+  --c-ink-700: 34 34 34;
+  --c-ink-600: 46 46 46;
+  --c-ink-500: 85 85 85;
+  --c-ink-400: 125 125 125;
+  --c-ink-300: 171 171 171;
+  --c-ink-200: 214 214 214;
+  --c-ink-100: 248 248 248;
   --c-accent-50: 233 255 242;
   --c-accent-100: 196 252 221;
   --c-accent-200: 134 249 184;
@@ -25,7 +25,7 @@
   --c-accent-500: 7 204 85;
   --c-accent-600: 5 164 68;
   --c-accent-700: 4 124 52;
-  --c-text: 240 240 244;
+  --c-text: 242 242 242;
 }
 
 /* Emblem und Schriftzug folgen der Themefarbe */
@@ -36,7 +36,7 @@ img[src*="wordmark"] {
 
 html {
   height: 100%;
-  background: rgb(var(--c-ink-900));
+  background: rgb(var(--c-ink-950));
 }
 body,
 #root {
@@ -102,16 +102,29 @@ button:focus:not(:focus-visible) {
 @layer components {
   /* Karte: flache Flaeche, kaum sichtbare Linie */
   .card {
-    @apply rounded-xl border border-white/[0.07] bg-ink-850/70;
+    /* Glas: etwas heller als die Umgebung, damit sich die Karte abhebt */
+    @apply rounded-xl border border-white/[0.1] bg-white/[0.05];
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  /* Klapplisten und kleine Fenster darueber: dunkles Glas, der Inhalt dahinter scheint weich durch */
+  .menu {
+    @apply rounded-xl border border-white/[0.12] bg-black/70 p-1.5;
+    backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  /* Dialoge: dunkles Glas ueber der abgedunkelten Oberflaeche */
+  .modal {
+    @apply rounded-2xl border border-white/[0.12] bg-[#0e0e0e]/70;
+    backdrop-filter: blur(28px) saturate(1.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   /* Glas: halbtransparente Flaeche, der Hintergrund scheint weich durch */
   .glass {
-    @apply border border-white/[0.08] bg-ink-950/65;
+    @apply border border-white/[0.1] bg-ink-950/80;
   }
   .card-hover {
     transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
-    @apply hover:border-white/[0.14] hover:bg-ink-800/80;
+    @apply hover:border-white/[0.18] hover:bg-white/[0.09];
   }
 
   /* kleine Ueberschrift ueber einer Gruppe */
@@ -132,8 +145,9 @@ button:focus:not(:focus-visible) {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
       active:scale-[0.98] active:duration-100 disabled:pointer-events-none disabled:opacity-40;
   }
+  /* gesperrt: neutrales Glas statt eines abgedunkelten Akzents (sah wie ein Fehler aus) */
   .btn-accent {
-    @apply btn bg-accent-400 text-ink-950 hover:bg-accent-300;
+    @apply btn bg-accent-400 text-ink-950 hover:bg-accent-300 disabled:bg-white/[0.09] disabled:text-ink-100 disabled:opacity-60;
   }
   .btn-alt {
     @apply btn bg-white/[0.08] text-ink-100 hover:bg-white/[0.13];
@@ -150,8 +164,8 @@ button:focus:not(:focus-visible) {
   }
 
   .input {
-    @apply w-full rounded-lg border border-white/[0.08] bg-ink-900 px-3.5 py-2.5 text-sm text-ink-100 outline-none
-      transition-colors placeholder:text-ink-200/55 hover:border-white/[0.14] focus:border-white/30;
+    @apply w-full rounded-xl border border-white/[0.11] bg-white/[0.05] px-3.5 py-2.5 text-sm text-ink-100 outline-none
+      transition-colors placeholder:text-ink-200/55 hover:border-white/[0.2] hover:bg-white/[0.07] focus:border-white/40 focus:bg-white/[0.08];
   }
 
   /* Filter und Umschalter: flache Felder, aktiv = Akzentfarbe */
@@ -506,13 +520,26 @@ button:not(:disabled):not(.nav-btn):active { scale: 0.965; transition: scale 90m
 @media (prefers-reduced-motion: reduce) { .splash-pattern-drift { animation: none; } }
 
 /* ---------- Buehnen-Szene ---------- */
+/* dieselbe Lage fuer alle Ebenen, in Fensterkoordinaten (components/Scene.tsx setzt die Werte) */
 .scene-layer {
-  transition: transform 700ms var(--ease-out);
+  position: absolute;
+  left: var(--scene-left, 0);
+  top: var(--scene-top, 0);
+  width: var(--scene-w, 100%);
+  aspect-ratio: 16 / 9;
   will-change: transform;
+}
+/* Fenstergrosse Flaeche innerhalb der Buehne, an dieselbe Stelle gerueckt wie der Hintergrund */
+.scene-box {
+  position: absolute;
+  left: var(--scene-ox, 0);
+  top: var(--scene-oy, 0);
+  width: 100vw;
+  height: 100vh;
 }
 /* warmes Flackern von Kamin und Laternen */
 .scene-glow {
-  background: radial-gradient(38% 34% at 72% 68%, rgba(255, 150, 60, 0.22), transparent 70%);
+  background: radial-gradient(22% 26% at 70% 54%, rgba(255, 150, 60, 0.26), transparent 70%);
   animation: flicker 3.4s ease-in-out infinite;
   will-change: opacity;
 }
@@ -524,7 +551,7 @@ button:not(:disabled):not(.nav-btn):active { scale: 0.965; transition: scale 90m
   82% { opacity: 0.7; }
 }
 .ember {
-  bottom: 18%;
+  bottom: 44%;
   border-radius: 999px;
   background: #ffb45e;
   box-shadow: 0 0 6px 1px rgba(255, 150, 60, 0.7);

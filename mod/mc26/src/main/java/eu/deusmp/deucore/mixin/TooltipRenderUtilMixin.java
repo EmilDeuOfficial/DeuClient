@@ -19,7 +19,7 @@ public abstract class TooltipRenderUtilMixin {
         if (!DeuConfig.get().customButtons || ServerPacks.paints("tooltip/background")) return;
         // x, y, w, h umfassen nur den Inhalt
         DeuRender.roundRect(g, x - 5, y - 4, w + 10, h + 8, 5, 0xF6121418);
-        DeuRender.roundOutline(g, x - 5, y - 4, w + 10, h + 8, 5, 0x802EFF7A);
+        DeuRender.roundOutline(g, x - 5, y - 4, w + 10, h + 8, 5, 0x30FFFFFF);
         ci.cancel();
     }
 }

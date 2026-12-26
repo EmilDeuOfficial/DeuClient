@@ -38,7 +38,7 @@ public abstract class LevelLoadingScreenMixin {
         int side = n * stride - spacing;
         int x0 = cx - side / 2, y0 = cy - side / 2;
         DeuRender.roundRect(g, x0 - 7, y0 - 7, side + 14, side + 14, 6, 0xE6121418);
-        DeuRender.roundOutline(g, x0 - 7, y0 - 7, side + 14, side + 14, 6, 0x502EFF7A);
+        DeuRender.roundOutline(g, x0 - 7, y0 - 7, side + 14, side + 14, 6, 0x30FFFFFF);
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 ChunkStatus status = view.get(i, j);

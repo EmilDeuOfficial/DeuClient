@@ -165,7 +165,7 @@ export function Select<T extends string>({
           <div
             ref={list}
             role="listbox"
-            className="animate-fade-up origin-top fixed z-[80] flex flex-col gap-0.5 overflow-y-auto rounded-xl border border-white/[0.08] bg-ink-800 p-1.5 shadow-card"
+            className="menu animate-fade-up origin-top fixed z-[80] flex flex-col gap-0.5 overflow-y-auto"
             style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}
           >
             {options.map((o, i) => {
@@ -181,7 +181,7 @@ export function Select<T extends string>({
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(o)}
                   className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors disabled:opacity-40 ${
-                    isSel ? 'bg-white/[0.08] text-white' : i === active ? 'bg-white/[0.05] text-white' : 'text-ink-100'
+                    isSel ? 'bg-white/[0.12] text-white' : i === active ? 'bg-white/[0.07] text-white' : 'text-ink-100'
                   }`}
                 >
                   {o.icon}
@@ -209,7 +209,7 @@ export function Checkbox({ checked, onChange, disabled, className = '' }: { chec
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition duration-200 disabled:opacity-40 ${
-        checked ? 'border-accent-400 bg-accent-400 text-ink-950' : 'border-white/20 bg-ink-900 hover:border-white/40'
+        checked ? 'border-accent-400 bg-accent-400 text-ink-950' : 'border-white/25 bg-white/[0.06] hover:border-white/50'
       } ${className}`}
     >
       {checked && <Icon name="check" size={13} strokeWidth={3.5} />}
@@ -387,7 +387,7 @@ export function ColorInput({ value, onChange, className = '', compact, rainbow }
         createPortal(
           <div
             ref={pop}
-            className="animate-fade-up origin-top fixed z-[80] space-y-3 rounded-xl border border-white/[0.08] bg-ink-800 p-3 shadow-card"
+            className="menu animate-fade-up origin-top fixed z-[80] space-y-3 !p-3"
             style={{ left: pos.left, width: 248, top: pos.top, bottom: pos.bottom }}
           >
             <div

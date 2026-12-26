@@ -12,7 +12,7 @@ import { InstanceIcon } from '../components/InstanceIcon';
 import { loaderName } from '../loaders';
 import { Player3D } from '../components/Player3D';
 import { useApp } from '../store';
-import { Scene } from '../components/Scene';
+import { SceneWindow } from '../components/Scene';
 import { formatPlayTime } from './Modpacks';
 
 const NEW_PACK = '__new__';
@@ -61,7 +61,7 @@ export function Home() {
     <div className="flex h-full min-h-[420px] gap-2.5">
       {/* ---------- Buehne: Spieler, Modpack, Start ---------- */}
       <section ref={setStage} className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/[0.07]">
-        <Scene />
+        <SceneWindow />
 
         <div className="player-in absolute inset-x-0 top-[9%] flex flex-col items-center" style={{ ['--base' as string]: '250ms' }}>
           {active && <div className="relative z-10 -mb-7 mt-6 rounded-md bg-black/45 px-2.5 py-1 text-sm font-semibold text-white">{active.name}</div>}
@@ -165,7 +165,7 @@ export function Home() {
           })}
         </Panel>
 
-        <div className="card mt-auto flex items-center justify-center gap-1.5 p-2">
+        <div className="card mt-auto flex items-center justify-center gap-1.5 !bg-ink-950/50 p-2">
           <ProfileLink icon="coffee" title="Ko-fi" url="https://ko-fi.com/emildeu" />
           <ProfileLink icon="code" title="GitHub" url="https://github.com/EmilDeuOfficial" />
           <ProfileLink icon="package" title="Modrinth" url="https://modrinth.com/user/Emil_Deu" />
@@ -177,7 +177,7 @@ export function Home() {
 
 function Panel({ title, action, onAction, children }: { title: string; action: string; onAction: () => void; children: React.ReactNode }) {
   return (
-    <div className="card p-3">
+    <div className="card !bg-ink-950/50 p-3">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <h3 className="truncate font-display text-[13px] font-bold uppercase tracking-wide text-ink-100">{title}</h3>
         <button onClick={onAction} className="shrink-0 text-[11px] font-medium text-ink-200/60 transition-colors hover:text-accent-300">{action}</button>

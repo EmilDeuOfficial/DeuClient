@@ -5,12 +5,13 @@ export const THEME_PRESETS = ['#2eff7a', '#3b9dff', '#9b6bff', '#ff4d5e', '#ff8a
 
 /** Ausgangsfarben; Namen wie in tailwind.config.js (CSS-Variablen --c-<name>) */
 const BASE: Record<string, string> = {
-  // Flaechen und Text: neutrales Grau, die Akzentfarbe folgt dem Thema (kraeftig, gesaettigt)
-  'ink-950': '#08080a', 'ink-900': '#0e0e10', 'ink-850': '#131315', 'ink-800': '#19191c', 'ink-700': '#232327', 'ink-600': '#2e2e34',
-  'ink-500': '#52525c', 'ink-400': '#7a7a86', 'ink-300': '#a8a8b3', 'ink-200': '#d4d4dc', 'ink-100': '#f7f7f9',
+  // Flaechen und Text: schwarz und reines Grau. Sie werden nie mit der Themefarbe gedreht (aus einem blaeulichen
+  // Grau wurde bei Rot ein gruenliches), nur die Akzentfarbe folgt dem Thema.
+  'ink-950': '#000000', 'ink-900': '#060606', 'ink-850': '#0d0d0d', 'ink-800': '#161616', 'ink-700': '#222222', 'ink-600': '#2e2e2e',
+  'ink-500': '#555555', 'ink-400': '#7d7d7d', 'ink-300': '#ababab', 'ink-200': '#d6d6d6', 'ink-100': '#f8f8f8',
   'accent-50': '#e9fff2', 'accent-100': '#c4fcdd', 'accent-200': '#86f9b8', 'accent-300': '#43f58a', 'accent-400': '#0aeb66',
   'accent-500': '#07cc55', 'accent-600': '#05a444', 'accent-700': '#047c34',
-  text: '#f0f0f4',
+  text: '#f2f2f2',
 };
 
 function toHsv(hex: string): [number, number, number] {
@@ -37,7 +38,8 @@ export function applyTheme(color: string | undefined) {
   const root = document.documentElement.style;
   for (const [name, base] of Object.entries(BASE)) {
     const [h, s, v] = toHsv(base);
-    root.setProperty(`--c-${name}`, toRgb((h + shift + 360) % 360, grey ? s * 0.08 : s, v));
+    const themed = name.startsWith('accent');
+    root.setProperty(`--c-${name}`, toRgb(themed ? (h + shift + 360) % 360 : h, themed && grey ? s * 0.08 : s, v));
   }
   // Bilder (Emblem, Schriftzug) mitfaerben
   root.setProperty('--theme-hue', `${Math.round(shift)}deg`);

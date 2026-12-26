@@ -31,7 +31,7 @@ export function LaunchBar() {
   const done = ev.stage === 'running' || ev.stage === 'done';
   return (
     <div className="animate-fade-up pointer-events-auto absolute inset-x-0 bottom-0 z-40">
-      <div className={`border-t bg-ink-850 px-9 py-4 ${error ? 'border-red-400/30' : 'border-white/[0.06]'}`}>
+      <div className={`border-t bg-black/60 px-9 py-4 backdrop-blur-xl ${error ? 'border-red-400/30' : 'border-white/[0.06]'}`}>
         <div className="mb-2.5 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${error ? 'bg-red-500/15 text-red-300' : 'bg-white/[0.07] text-accent-400'}`}>
@@ -68,9 +68,9 @@ export function Modal({ open, onClose, title, children, width = 560 }: { open: b
   if (!open) return null;
   // Portal: Modals liegen direkt im <body>, damit animierte Eltern-Elemente (transform) sie nicht einengen
   return createPortal(
-    <div className="fixed inset-0 top-9 z-[60] flex items-center justify-center bg-black/60 p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 top-9 z-[60] flex items-center justify-center bg-black/45 p-6" onMouseDown={onClose}>
       <div
-        className="animate-fade-up flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850 shadow-card"
+        className="modal animate-fade-up flex max-h-full w-full flex-col overflow-hidden"
         style={{ maxWidth: width }}
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -116,8 +116,8 @@ export function Toasts() {
           key={t.id}
           className={`animate-fade-up pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-card ${
             t.kind === 'error'
-              ? 'border-red-400/25 bg-ink-800 text-red-200'
-              : 'border-white/[0.08] bg-ink-800 text-ink-100'
+              ? 'border-red-400/25 bg-black/75 text-red-200 backdrop-blur-xl'
+              : 'border-white/[0.12] bg-black/75 text-ink-100 backdrop-blur-xl'
           }`}
         >
           <Icon name={t.kind === 'error' ? 'x' : t.kind === 'success' ? 'check' : 'sparkle'} size={16} className={`mt-0.5 shrink-0 ${t.kind === 'success' ? 'text-accent-400' : ''}`} />

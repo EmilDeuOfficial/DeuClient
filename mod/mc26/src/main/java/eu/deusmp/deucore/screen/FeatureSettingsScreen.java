@@ -185,6 +185,8 @@ public class FeatureSettingsScreen extends Screen {
         bars.clear();
         scroll.step();
         g.enableScissor(px, rowsTop() - 1, px + pw, rowsBottom());
+        g.pose().pushMatrix();
+        g.pose().translate(0f, -scroll.fraction());
         int y = rowsTop() - scroll.offset();
         for (Setting s : settings) {
             if (y + ROW_H > rowsTop() - 1 && y - 1 < rowsBottom()) {
@@ -194,6 +196,7 @@ public class FeatureSettingsScreen extends Screen {
             y += ROW_H;
         }
         scroll.draw(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
         g.disableScissor();
         if (scroll.max() > 0) {
             int track = rowsBottom() - rowsTop();

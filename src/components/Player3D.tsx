@@ -333,7 +333,7 @@ export function Player3D({ skinUrl, cape, wings, height = 230, scale = 1, bare =
     <div className="space-y-2">
       <div
         ref={boxRef}
-        className={`relative cursor-grab select-none overflow-hidden active:cursor-grabbing ${bare ? '' : 'rounded-xl bg-ink-950/60'}`}
+        className={`relative cursor-grab select-none overflow-hidden active:cursor-grabbing ${bare ? '' : 'rounded-xl border border-white/[0.07] bg-white/[0.04]'}`}
         style={{ perspective: SCENE.perspective, height }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, a: angle }; }}
         onPointerMove={(e) => { if (drag.current) setAngle(drag.current.a + (e.clientX - drag.current.x) * 0.8); }}

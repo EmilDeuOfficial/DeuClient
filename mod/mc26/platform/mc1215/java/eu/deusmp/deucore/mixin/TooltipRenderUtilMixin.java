@@ -22,7 +22,7 @@ public abstract class TooltipRenderUtilMixin {
         g.pose().pushMatrix();
         g.pose().translateDepth(depth);
         DeuRender.roundRect(g, x - 5, y - 4, w + 10, h + 8, 5, 0xF6121418);
-        DeuRender.roundOutline(g, x - 5, y - 4, w + 10, h + 8, 5, 0x802EFF7A);
+        DeuRender.roundOutline(g, x - 5, y - 4, w + 10, h + 8, 5, 0x30FFFFFF);
         g.pose().popMatrix();
         ci.cancel();
     }

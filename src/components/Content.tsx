@@ -340,7 +340,7 @@ function ProjectDetail({ inst, id, type, onClose, installed, onInstall, installi
           ) : tab === 'gallery' ? (
             <div className="grid grid-cols-2 gap-4 p-6 sm:grid-cols-3">
               {project.gallery.map((g, i) => (
-                <button key={g.url} className="group overflow-hidden rounded-xl border border-white/[0.08] bg-ink-850 text-left transition hover:border-white/20" onClick={() => setShown(i)}>
+                <button key={g.url} className="group overflow-hidden rounded-xl border border-white/[0.1] bg-white/[0.04] text-left transition hover:border-white/20" onClick={() => setShown(i)}>
                   <img src={g.url} alt={g.title ?? ''} referrerPolicy="no-referrer" onError={retryImage as never} className="aspect-video w-full object-cover transition group-hover:brightness-110" />
                   {(g.title || g.description) && (
                     <div className="p-3">

@@ -356,9 +356,9 @@ function Overview({ inst, onTab }: { inst: Instance; onTab: (t: Goto) => void })
             </div>
             <span className="badge shrink-0 bg-white/[0.08] text-ink-100">Rechts-Shift</span>
           </div>
-          <div className="grid grid-cols-2 gap-px bg-white/[0.04]">
+          <div className="grid grid-cols-2 gap-2 border-t border-white/[0.07] p-2.5">
             {managed.map((m) => (
-              <div key={m.file} className="flex items-start gap-3 bg-ink-850/80 p-4">
+              <div key={m.file} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.04] p-3.5">
                 <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${m.core ? 'bg-white/[0.07] text-accent-400' : 'bg-white/[0.07] text-ink-100'}`}>
                   <Icon name={m.core ? 'sparkle' : 'star'} size={16} />
                 </span>

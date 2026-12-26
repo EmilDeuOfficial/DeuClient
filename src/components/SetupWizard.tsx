@@ -118,7 +118,7 @@ export function SetupWizard() {
   if (!settings) return null;
   return (
     <div className="fixed inset-0 top-9 z-[70] flex items-center justify-center bg-ink-950 p-6">
-      <div className="animate-fade-up flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850">
+      <div className="animate-fade-up flex max-h-full w-full max-w-3xl flex-col overflow-hidden modal">
         <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-4">
           <div>
             <div className="font-display text-lg font-semibold text-white">Willkommen beim DeuClient</div>

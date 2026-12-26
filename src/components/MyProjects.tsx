@@ -53,10 +53,13 @@ export function SpotifyPromo() {
   }, [images.length]);
 
   return (
-    <section className="rise sheen relative min-h-[330px] overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-850" style={{ ['--i' as string]: 0 }}>
-      {/* Galerie nur auf der rechten Seite, überblendet alle paar Sekunden; links läuft sie weich in den Kartenhintergrund aus */}
+    <section className="rise sheen relative min-h-[330px] overflow-hidden rounded-2xl border border-white/[0.1] bg-white/[0.04]" style={{ ['--i' as string]: 0 }}>
+      {/* Galerie nur auf der rechten Seite, überblendet alle paar Sekunden; links wird sie durchsichtig, die Karte (Glas) hat keine eigene Farbe zum Überblenden */}
       {images.length > 0 ? (
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] overflow-hidden min-[820px]:block">
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] overflow-hidden min-[820px]:block"
+          style={{ maskImage: 'linear-gradient(to right, transparent, rgba(0,0,0,0.5) 30%, #000 60%)' }}
+        >
           {images.map((src, i) => (
             <img
               key={src}
@@ -67,7 +70,6 @@ export function SpotifyPromo() {
               style={{ opacity: i === slide ? 1 : 0, transform: i === slide ? 'scale(1.05)' : 'scale(1)', transition: `opacity 1100ms var(--ease-out), transform ${SLIDE_MS + 1500}ms linear` }}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-850 via-ink-850/50 via-35% to-transparent" />
         </div>
       ) : (
         <div className="drift-a pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.22), transparent)' }} />

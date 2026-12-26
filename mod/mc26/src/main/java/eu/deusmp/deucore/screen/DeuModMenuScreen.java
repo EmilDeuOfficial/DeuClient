@@ -319,6 +319,8 @@ public class DeuModMenuScreen extends Screen {
         scroll.step();
         int top = gridTop(), bottom = top + gridH();
         g.enableScissor(panelX(), top, panelX() + panelW(), bottom);
+        g.pose().pushMatrix();
+        g.pose().translate(0f, -scroll.fraction());
         for (int i = 0; i < list.size(); i++) {
             Feature f = list.get(i);
             int x = innerX() + (i % cols) * (cw + gap());
@@ -332,17 +334,22 @@ public class DeuModMenuScreen extends Screen {
             int strip = ch - sh2;
             int top1 = on ? DeuRender.lerpArgb(0xFF27C766, Ui.ACCENT_HOVER, t * 0.6f) : DeuRender.lerpArgb(0xFF282C36, 0xFF333845, t);
             int bottom1 = on ? DeuRender.lerpArgb(0xFF17984A, 0xFF1FB357, t) : top1;
-            // Balken oben gerade, unten rund wie die Karte: hoeher zeichnen und oben abschneiden
-            g.enableScissor(x, y + strip, x + cw, y + ch);
-            DeuRender.roundGradient(g, x, y + strip - 10, cw, sh2 + 10, 8, top1, bottom1);
-            g.disableScissor();
+            // Balken oben gerade, unten rund wie die Karte: unten eine runde Flaeche, darueber der Verlauf. Ohne
+            // Beschnitt, denn der rastet auf ganze Punkte und liesse den Balken beim Rollen zittern.
+            int round = Math.min(8, sh2 / 2);
+            DeuRender.roundRect(g, x, y + ch - 2 * round, cw, 2 * round, round, bottom1);
+            g.fillGradient(x, y + strip, x + cw, y + ch - round, top1, bottom1);
             DeuRender.roundOutline(g, x, y, cw, ch, 8, Ui.EDGE);
             int label = !on ? 0xFFD3D7DF : bright(top1) ? 0xFF0A0D0F : 0xFFFFFFFF;
             String name = Ui.ellipsize(f.name(), cw - 8);
             Ui.boldText(g, name, x + (cw - Ui.boldWidth(name)) / 2, y + strip + (sh2 - 8) / 2, label);
             // Icon in der Mitte, beim Ueberfahren leicht angehoben
             int is = Math.max(12, Math.min(34, strip * 2 / 5));
-            Ui.iconCentered(g, f.icon(), x + cw / 2, y + strip / 2 + 1 - Math.round(2 * t), is, on ? 0xFFFFFFFF : 0xFF858B97);
+            // Bruchteile statt ganzer Punkte: sonst huepft das Icon in zwei Stufen statt zu gleiten
+            g.pose().pushMatrix();
+            g.pose().translate(0f, -3f * t);
+            Ui.iconCentered(g, f.icon(), x + cw / 2, y + strip / 2 + 1, is, on ? 0xFFFFFFFF : 0xFF858B97);
+            g.pose().popMatrix();
             if (hasSettings(f)) {
                 boolean over = hover && mouseX >= x + cw - 20 && mouseY < y + 20;
                 Ui.icon(g, Ui.I_GEAR, x + cw - 16, y + 7, 9, over ? 0xFFFFFFFF : 0xFFA9AFBB);
@@ -353,6 +360,7 @@ public class DeuModMenuScreen extends Screen {
             if (hover) tipText = f.description();
         }
         scroll.draw(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
         g.disableScissor();
         rollBar(g, mouseX, mouseY, panelX() + panelW() - pad() / 2 - 2);
     }
@@ -515,6 +523,8 @@ public class DeuModMenuScreen extends Screen {
         int tw = layout.tileW(), th = layout.tileH();
         scroll.step();
         g.enableScissor(panelX(), gridTop(), innerX() + listW(), tileBottom());
+        g.pose().pushMatrix();
+        g.pose().translate(0f, -scroll.fraction());
         for (Placed p : layout.rows()) {
             Row row = p.row();
             int y = p.y() - scroll.offset();
@@ -540,7 +550,7 @@ public class DeuModMenuScreen extends Screen {
                 boolean sel = it.id().equals(selected);
                 boolean hover = scroll.inside(mouseY) && mouseX >= x && mouseX < x + tw && mouseY >= y && mouseY < y + th;
                 DeuRender.roundRect(g, x, y, tw, th, 8, hover ? Ui.CARD_HOVER : Ui.CARD);
-                DeuRender.roundOutline(g, x, y, tw, th, 8, sel ? Ui.ACCENT : Ui.EDGE);
+                DeuRender.roundOutline(g, x, y, tw, th, 8, sel ? 0xB0FFFFFF : Ui.EDGE);
                 int art = th - 16;
                 if (wingsTab) {
                     int s = Math.min((tw - 6) / 2, art - 4);
@@ -553,6 +563,7 @@ public class DeuModMenuScreen extends Screen {
             }
         }
         scroll.draw(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
         g.disableScissor();
         rollBar(g, mouseX, mouseY, innerX() + listW() - 2);
         if (wingsTab) {

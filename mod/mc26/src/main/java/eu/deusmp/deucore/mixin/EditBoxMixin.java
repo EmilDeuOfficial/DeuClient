@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Textfelder im DeuClient-Look: dunkles, abgerundetes Feld, gruener Rand beim Fokus. */
+/** Textfelder im DeuClient-Look: dunkles, abgerundetes Feld, heller Rand beim Fokus. */
 @Mixin(EditBox.class)
 public abstract class EditBoxMixin {
     @Redirect(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
@@ -23,7 +23,7 @@ public abstract class EditBoxMixin {
             return;
         }
         boolean focused = ((AbstractWidget) (Object) this).isFocused();
-        DeuRender.roundRect(g, x, y, w, h, 3, 0xE1121418);
-        DeuRender.roundOutline(g, x, y, w, h, 3, focused ? 0xFF2EFF7A : 0x602E3138);
+        DeuRender.roundRect(g, x, y, w, h, 6, 0xE1121418);
+        DeuRender.roundOutline(g, x, y, w, h, 6, focused ? 0x90FFFFFF : 0x24FFFFFF);
     }
 }

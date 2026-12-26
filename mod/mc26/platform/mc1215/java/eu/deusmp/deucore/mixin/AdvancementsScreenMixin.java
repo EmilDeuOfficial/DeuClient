@@ -29,7 +29,7 @@ public abstract class AdvancementsScreenMixin {
             return;
         }
         // Flaeche wurde schon vor dem Inhalt gezeichnet - hier nur noch der Rand ueber dem Inhalt
-        DeuRender.roundOutline(g, x, y, w, h, 6, 0x802EFF7A);
+        DeuRender.roundOutline(g, x, y, w, h, 6, 0x30FFFFFF);
     }
 
     /** Ueberschrift ueber dem Fenster in der DeuClient-Schrift */

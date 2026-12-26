@@ -24,7 +24,7 @@ public abstract class FocusableTextWidgetMixin {
     @Redirect(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;outline(IIIII)V"))
     private void deucore$outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-        if (DeuConfig.get().customButtons) DeuRender.roundOutline(g, x, y, w, h, 4, 0x802EFF7A);
+        if (DeuConfig.get().customButtons) DeuRender.roundOutline(g, x, y, w, h, 4, 0x30FFFFFF);
         else g.outline(x, y, w, h, color);
     }
 }

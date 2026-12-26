@@ -57,7 +57,7 @@ public final class Ui {
             long now = System.nanoTime();
             float dt = last == 0 ? 0f : Math.min(1f / 30f, (now - last) / 1_000_000_000f);
             last = now;
-            value += ((on ? 1f : 0f) - value) * (float) (1 - Math.exp(-dt * 16));
+            value += ((on ? 1f : 0f) - value) * (float) (1 - Math.exp(-dt * 12));
             if (value < 0.005f) value = 0f;
             else if (value > 0.995f) value = 1f;
             return value;
@@ -281,8 +281,8 @@ public final class Ui {
      */
     public static boolean selection(GuiGraphicsExtractor g, Object list, int x, int y, int w, int h, boolean focused) {
         if (!eu.deusmp.deucore.DeuConfig.get().customButtons) return false;
-        DeuRender.roundRect(g, x, y, w, h, 5, 0xD0121418);
-        DeuRender.roundOutline(g, x, y, w, h, 5, focused ? 0xFF2EFF7A : 0x902EFF7A);
+        DeuRender.roundRect(g, x, y, w, h, 7, 0x30FFFFFF);
+        DeuRender.roundOutline(g, x, y, w, h, 7, focused ? 0x70FFFFFF : 0x38FFFFFF);
         return true;
     }
 
@@ -327,7 +327,7 @@ public final class Ui {
     public static void serverMove(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean up, boolean hi) {
         int size = w / 2 - 3, bx = x + 2, by = up ? y + 2 : y + h - 2 - size;
         DeuRender.roundRect(g, bx, by, size, size, 4, hi ? 0xFF2EFF7A : 0xF0171A20);
-        if (!hi) DeuRender.roundOutline(g, bx, by, size, size, 4, 0x802EFF7A);
+        if (!hi) DeuRender.roundOutline(g, bx, by, size, size, 4, 0x40FFFFFF);
         g.pose().pushMatrix();
         g.pose().translate(bx + size / 2f, by + size / 2f);
         g.pose().rotate((float) (up ? -Math.PI / 2 : Math.PI / 2));
@@ -335,10 +335,10 @@ public final class Ui {
         g.pose().popMatrix();
     }
 
-    /** Tab-Knopf im DeuClient-Stil (selected = gruener Rand, hover = heller) */
+    /** Tab-Knopf im DeuClient-Stil (gewaehlt und beim Ueberfahren heller, nie mit farbigem Rand) */
     public static void themedTab(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean selected, boolean hover) {
-        DeuRender.roundRect(g, x + 1, y, w - 2, h, 4, selected ? 0xF220232A : hover ? 0xF21E2127 : 0xE6121418);
-        DeuRender.roundOutline(g, x + 1, y, w - 2, h, 4, selected ? 0xB02EFF7A : 0x30FFFFFF);
+        DeuRender.roundRect(g, x + 1, y, w - 2, h, 7, selected ? 0xF0353C49 : hover ? FIELD_HOVER : FIELD);
+        DeuRender.roundOutline(g, x + 1, y, w - 2, h, 7, selected ? 0x50FFFFFF : EDGE);
     }
 
     public static Font font() {

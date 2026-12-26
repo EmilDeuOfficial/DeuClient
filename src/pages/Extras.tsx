@@ -112,13 +112,13 @@ export function Extras() {
                 <Icon name={missing.length ? 'download' : 'check'} size={15} /> {missing.length ? `${t('extras.installAll')} (${missing.length})` : t('extras.allInstalled')}
               </button>
             </div>
-            <div className="stagger grid grid-cols-2 gap-px bg-white/[0.04] xl:grid-cols-3">
+            <div className="stagger grid grid-cols-2 gap-2 border-t border-white/[0.07] p-2.5 xl:grid-cols-3">
               {cat.mods.map((slug) => {
                 const p = projects[slug];
                 const isInstalled = p ? installed.has(p.id) : false;
                 const avail = available[slug];
                 return (
-                  <div key={slug} className="flex items-center gap-3 bg-ink-850/85 p-4">
+                  <div key={slug} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.04] p-3.5 transition-colors hover:border-white/[0.16] hover:bg-white/[0.08]">
                     {p ? <ModIcon url={p.icon_url} className="h-12 w-12 rounded-xl" /> : <div className="h-12 w-12 animate-pulse rounded-xl bg-ink-700" />}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold">{p?.title ?? slug}</div>
