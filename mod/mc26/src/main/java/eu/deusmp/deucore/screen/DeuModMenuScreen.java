@@ -630,13 +630,17 @@ public class DeuModMenuScreen extends Screen {
         super.extractBackground(g, mouseX, mouseY, delta); // Panorama/Deu-Hintergrund bzw. Spielwelt
     }
 
-    /** Glasfenster: Seitenleiste etwas dunkler, Logo oben links, Titel in der Kopfzeile */
+    /** Glasfenster mit abgesetzter Seitenleiste */
     private void drawWindow(GuiGraphicsExtractor g) {
         int x = winX(), y = winY(), w = winW(), h = winH();
         Ui.glass(g, x, y, w, h, 12);
         g.fill(x + railW() - 1, y + 1, x + railW(), y + h - 1, Ui.EDGE);
+    }
+
+    /** Logo oben links: eigener Schritt, weil es mit den Knoepfen der Seitenleiste laufen muss */
+    private void drawLogo(GuiGraphicsExtractor g) {
         int es = stacked() ? 30 : 20;
-        DeuRender.drawEmblem(g, x + (railW() - es) / 2, y + (stacked() ? 11 : 6), es, 255);
+        DeuRender.drawEmblem(g, winX() + (railW() - es) / 2, winY() + (stacked() ? 11 : 6), es, 255);
     }
 
     @Override
@@ -652,6 +656,7 @@ public class DeuModMenuScreen extends Screen {
         g.pose().translate(0f, windowSlide);
         drawWindow(g);
         g.pose().translate(0f, slide - windowSlide);
+        drawLogo(g);
         if (tab == Tab.MODS) drawCards(g, mouseX, mouseY, delta);
         else drawCosmetics(g, mouseX, mouseY, delta);
         Ui.boldText(g, title(), innerX() + 10, barY() + (barH() - 8) / 2, Ui.TEXT);

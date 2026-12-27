@@ -280,7 +280,8 @@ input[type='range'].deu-range::-webkit-slider-thumb {
 }
 .rise { animation-name: riseIn; }
 .slide-in { animation-name: slideIn; animation-duration: 0.55s; animation-delay: calc(var(--base, 0ms) + var(--i, 0) * 45ms); }
-.panel-in { animation-name: panelIn; animation-duration: 0.9s; }
+/* nach dem Ende keine Wirkung mehr: eine gehaltene Deckkraft-Animation schaltet jeden Weichzeichner darin ab */
+.panel-in { animation-name: panelIn; animation-duration: 0.9s; animation-fill-mode: backwards; }
 .blur-in { animation-name: blurIn; animation-duration: 0.8s; animation-delay: calc(var(--base, 0ms) + var(--i, 0) * 55ms); }
 .pop-in { animation-name: popIn; animation-duration: 0.9s; animation-timing-function: var(--ease-spring); }
 .player-in { animation-name: playerIn; animation-duration: 1s; }
@@ -309,7 +310,7 @@ input[type='range'].deu-range::-webkit-slider-thumb {
 
 /* Seitenwechsel: die alte Seite blendet aus, die neue kommt als Ganzes leicht von unten (store.tsx).
    Nur die Inhaltsflaeche bewegt sich, Leisten und Szene bleiben stehen. */
-.view-page { view-transition-name: page; }
+.paging .view-page { view-transition-name: page; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-old(page) { animation: pageOut 0.14s ease-out both; }

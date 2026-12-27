@@ -30,8 +30,8 @@ export function LaunchBar() {
   const error = ev.stage === 'error';
   const done = ev.stage === 'running' || ev.stage === 'done';
   return (
-    <div className="animate-fade-up pointer-events-auto absolute inset-x-0 bottom-0 z-40">
-      <div className={`border-t bg-black/60 px-9 py-4 backdrop-blur-xl ${error ? 'border-red-400/30' : 'border-white/[0.06]'}`}>
+    <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-40">
+      <div className={`animate-fade-up border-t bg-black/80 px-9 py-4 backdrop-blur-2xl ${error ? 'border-red-400/30' : 'border-white/[0.06]'}`}>
         <div className="mb-2.5 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${error ? 'bg-red-500/15 text-red-300' : 'bg-white/[0.07] text-accent-400'}`}>

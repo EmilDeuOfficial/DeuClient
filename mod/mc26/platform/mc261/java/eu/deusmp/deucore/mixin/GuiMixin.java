@@ -22,7 +22,8 @@ public abstract class GuiMixin {
                 && (screen instanceof TitleScreen || screen == null && Minecraft.getInstance().level == null)) {
             next = new DeuTitleScreen();
         }
-        // Menues bekommen ihre feinere Groesse schon vor dem Aufbau
+        // Menues bekommen ihre Schrift und feinere Groesse schon vor dem Aufbau (dort werden Textbreiten gemessen)
+        eu.deusmp.deucore.ClientFont.update(Minecraft.getInstance(), next);
         eu.deusmp.deucore.MenuScale.apply(Minecraft.getInstance(), next, false);
         return next;
     }

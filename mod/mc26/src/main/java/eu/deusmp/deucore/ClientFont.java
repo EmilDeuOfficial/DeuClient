@@ -19,7 +19,7 @@ import net.minecraft.util.FormattedCharSequence;
 public final class ClientFont {
     private ClientFont() {}
 
-    /** gerade tauschen? wird je Tick bestimmt, das Nachschlagen laeuft fuer jedes Zeichen */
+    /** gerade tauschen? wird beim Menuewechsel und je Tick bestimmt, das Nachschlagen laeuft fuer jedes Zeichen */
     public static boolean active;
     /** fuer die Dauer des Umbrechens von Schildtext */
     public static boolean suspended;
@@ -35,7 +35,14 @@ public final class ClientFont {
             wait = 20;
             serverFont = ServerPacks.provides("minecraft", "font/default.json");
         }
-        net.minecraft.client.gui.screens.Screen screen = mc.gui.screen();
+        update(mc, mc.gui.screen());
+    }
+
+    /**
+     * Auch direkt beim Menuewechsel (GuiMixin): erst mit dem naechsten Tick waere zu spaet, die Bilder dazwischen zeigten
+     * das neue Menue noch in der Minecraft-Schrift (und nach dem Schliessen das HUD noch in der DeuClient-Schrift).
+     */
+    public static void update(Minecraft mc, net.minecraft.client.gui.screens.Screen screen) {
         // Pause-Menue und Fortschritte (samt Einstellungen darunter) gelten bis zurueck ins Spiel als Menue
         if (screen == null) pauseFlow = false;
         else if (screen instanceof PauseScreen || screen instanceof AdvancementsScreen) pauseFlow = true;

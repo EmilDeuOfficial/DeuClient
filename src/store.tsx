@@ -52,9 +52,16 @@ export function useApp(): AppState {
 }
 
 /** Seitenwechsel als Ueberblendung von der alten zur neuen Seite (Animationen in index.css) */
+let paging = 0;
 function swapPage(change: () => void) {
-  if (!document.startViewTransition || document.documentElement.classList.contains('no-motion')) return change();
-  document.startViewTransition(() => flushSync(change));
+  const root = document.documentElement;
+  if (!document.startViewTransition || root.classList.contains('no-motion')) return change();
+  // Die Markierung gilt nur waehrend des Wechsels: dauerhaft gesetzt schaltet sie jeden Weichzeichner in der Seite ab
+  paging++;
+  root.classList.add('paging');
+  void document.startViewTransition(() => flushSync(change)).finished.finally(() => {
+    if (--paging === 0) root.classList.remove('paging');
+  });
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
