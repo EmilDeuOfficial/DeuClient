@@ -1,12 +1,13 @@
 /**
  * Splash-/Ladebildschirm beim Start des Launchers:
- * animiertes DeuClient-Logo, Fortschrittsbalken und Statustexte. Führt dabei die echten
+ * das Zeichen setzt sich aus zwei Teilen zusammen, dahinter die Huetten-Szene weich und dunkel, darunter
+ * Name, Fortschritt und Status. Am Ende fliegt das Zeichen in die Titelleiste. Führt dabei die echten
  * Initialisierungsschritte aus (Update laden, Online-Prüfung, Accounts auffrischen, Standard-Instanz anlegen).
  */
 import { useEffect, useRef, useState } from 'react';
-import emblemUrl from '../assets/emblem.png';
-import { tintedUrl } from '../tint';
-import { Emblem } from './Emblem';
+import deepUrl from '../assets/stage-deep.jpg';
+import { Layer } from './Scene';
+import { recolor, themeShift } from '../tint';
 import { api } from '../api';
 import { translate, type TKey } from '../i18n';
 import { APP_VERSION, shortVersion } from '../version';
@@ -19,19 +20,59 @@ const CHECK_MS = 8000;
 /** ohne Fortschritt beim Laden geht es nach dieser Zeit ohne Update weiter */
 const STALL_MS = 30_000;
 
-/** Kachel fuers Muster: das Logo in der Mitte mit Luft ringsum, damit die versetzten Reihen sich nicht ueberlappen */
-async function patternTile(url: string): Promise<string> {
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = reject;
-    el.src = url;
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  canvas.getContext('2d')?.drawImage(img, 72, 72, 112, 112);
-  return canvas.toDataURL('image/png');
+/** Farbe des Zeichens in der Themefarbe, gleich gerechnet wie beim Bild des Zeichens (Emblem) */
+function brandColor() {
+  const data = new ImageData(new Uint8ClampedArray([39, 216, 106, 255]), 1, 1);
+  const { hue, sat } = themeShift();
+  if (Math.abs(hue) >= 0.5 || sat < 0.99) recolor(data, hue, sat);
+  const [r, g, b] = data.data;
+  return `rgb(${r}, ${g}, ${b})`;
 }
+
+/** Kantenlaenge des grossen Zeichens und des Zeichens in der Titelleiste */
+const BIG = 128;
+const SMALL = 30;
+
+/** so lange bleibt das Intro mindestens stehen, damit es zu Ende laufen kann */
+const SHOW_MS = 2700;
+
+let art: Promise<void> | null = null;
+/** Bilder und Schrift fertig: erst dann laeuft das Intro los, sonst ruckelt der Anfang beim Dekodieren */
+function artReady(): Promise<void> {
+  const load = (src: string) => {
+    const img = new Image();
+    img.src = src;
+    return img.decode();
+  };
+  // zwei Bilder Luft, damit die Flaechen gemalt sind (setTimeout: laeuft auch bei minimiertem Fenster)
+  art ??= Promise.race([Promise.all([load(deepUrl), document.fonts.ready]), wait(900)])
+    .catch(() => undefined)
+    .then(async () => {
+      await wait(60);
+    });
+  return art;
+}
+
+/** die Prozentzahl zaehlt mit, statt zu springen */
+function useGliding(target: number) {
+  const [value, setValue] = useState(target);
+  const current = useRef(target);
+  useEffect(() => {
+    let raf = 0;
+    const step = () => {
+      current.current += (target - current.current) * 0.09;
+      if (Math.abs(target - current.current) < 0.003) current.current = target;
+      else raf = requestAnimationFrame(step);
+      setValue(current.current);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return value;
+}
+
+const BLOCK = 'M72 72h112v112H72z';
+const BODY = 'M208 72h40c112 0 192 76 192 184s-80 184-192 184H72V208h112v128h64c50 0 80-34 80-80s-30-80-80-80h-40z';
 
 export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: () => void }) {
   const leavingRef = useRef(onLeaving);
@@ -45,14 +86,35 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
   /** "Im Hintergrund laden" gedrückt */
   const skipped = useRef(false);
-  /** Kachel des Hintergrundmusters in der Themefarbe */
-  const [tile, setTile] = useState(emblemUrl);
+  const [color, setColor] = useState(brandColor);
   useEffect(() => {
-    const paint = () => void tintedUrl(emblemUrl).then(patternTile).then(setTile).catch(() => undefined);
+    const paint = () => setColor(brandColor());
     paint();
     window.addEventListener('deu-theme', paint);
     return () => window.removeEventListener('deu-theme', paint);
   }, []);
+
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void artReady().then(() => alive && setGo(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /** Ziel des Fluges: die Stelle des kleinen Zeichens in der Titelleiste */
+  const mark = useRef<HTMLDivElement>(null);
+  const [flight, setFlight] = useState('');
+  useEffect(() => {
+    if (!leaving) return;
+    const from = mark.current?.getBoundingClientRect();
+    const to = document.getElementById('brand-emblem')?.getBoundingClientRect();
+    if (!from || !to) return;
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    setFlight(`translate(${dx}px, ${dy}px) scale(${SMALL / BIG})`);
+  }, [leaving]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +152,8 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
         await Promise.all([work().catch(() => undefined), wait(minMs)]);
         if (!cancelled) setProgress(pct);
       };
+      await artReady();
+      const shownAt = Date.now();
       await step('splash.start', 0.18, async () => setLang((await api.settings.get()).language));
       await step('splash.updates', 0.45, async () => {
         setOffline(!(await api.app.checkOnline()));
@@ -97,12 +161,13 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
       }, 650);
       await step('splash.profiles', 0.72, () => api.accounts.refresh());
       await step('splash.instances', 0.94, () => api.instances.ensureDefault());
+      if (cancelled) return; // abgebrochener Lauf (Entwicklungsmodus startet doppelt) beendet das Intro nicht
       setStatus('splash.ready');
       setProgress(1);
-      await wait(450);
+      await wait(Math.max(500, SHOW_MS - (Date.now() - shownAt)));
       setLeaving(true);
       leavingRef.current?.();
-      await wait(650);
+      await wait(980);
       if (!cancelled) onDone();
     })();
     return () => {
@@ -112,72 +177,77 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
 
   const installing = update?.state === 'ready';
   const shown = update ? (installing ? 1 : (update.percent ?? 0) / 100) : progress;
+  const glide = useGliding(shown);
   const label = update
     ? `${translate(lang, installing ? 'splash.installing' : 'splash.downloading')} v${shortVersion(update.version ?? '')}`
     : translate(lang, status);
 
-  // Fortschrittsring um das Zeichen
-  const R = 58;
-  const C = 2 * Math.PI * R;
-
   return (
-    <div className={`drag fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-ink-950 ${leaving ? 'splash-out' : ''}`}>
-      {/* Hintergrund: viele kleine Logos im versetzten Muster, dunkel, wandern langsam schräg; zur Mitte hin blenden sie aus */}
-      <div
-        className="splash-pattern pointer-events-none absolute inset-0 overflow-hidden"
-        style={{ maskImage: 'radial-gradient(ellipse 62% 58% at 50% 46%, transparent 0%, rgba(0,0,0,0.5) 55%, #000 100%)', WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 46%, transparent 0%, rgba(0,0,0,0.5) 55%, #000 100%)' }}
-      >
-        <div className="absolute -inset-[30%] rotate-[-14deg]">
-          <div
-            className="splash-pattern-drift absolute inset-0"
-            style={{ backgroundImage: `url(${tile}), url(${tile})`, backgroundSize: '112px 112px, 112px 112px', backgroundPosition: '0 0, 56px 56px', opacity: 0.042 }}
-          />
+    <div data-tauri-drag-region className={`intro fixed inset-0 z-[100] overflow-hidden ${go ? 'intro-go' : ''} ${leaving ? 'intro-out' : ''}`}>
+      {/* sehr weich und dunkel, damit Zeichen und Balken allein im Vordergrund stehen; langsame Fahrt hinein */}
+      <div className="intro-bg pointer-events-none absolute inset-0 bg-ink-950">
+        <div className="intro-zoom absolute inset-0">
+          <div className="intro-far absolute inset-0"><Layer image={deepUrl} /></div>
         </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,0,0,0.8)_0%,rgba(0,0,0,0.7)_45%,rgba(0,0,0,0.62)_100%)]" />
       </div>
 
-      {/* Zeichen + Name: die einzige Ebene im Fluss, damit sie genau in der Fenstermitte steht; Lichtschein sitzt mittig darauf */}
-      <div className="relative flex flex-col items-center">
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] max-h-[90vh] max-w-[90vw] -translate-x-1/2 -translate-y-1/2">
-          <div
-            className="h-full w-full"
-            style={{ background: 'radial-gradient(closest-side, rgb(var(--c-accent-400) / 0.16), transparent)', animation: 'glowIn 1.6s var(--ease-out) both' }}
-          />
-        </div>
-        <div className="relative h-[132px] w-[132px]">
-          <svg viewBox="0 0 132 132" className="absolute inset-0 -rotate-90" style={{ animation: 'popIn 0.8s var(--ease-spring) both' }}>
-            <circle cx="66" cy="66" r={R} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="3" />
-            <circle
-              cx="66" cy="66" r={R} fill="none" stroke="rgb(var(--c-accent-400))" strokeWidth="3" strokeLinecap="round"
-              strokeDasharray={C} strokeDashoffset={C * (1 - Math.max(0.02, shown))}
-              style={{ transition: 'stroke-dashoffset 0.6s var(--ease-out)' }}
-            />
-          </svg>
-          <Emblem
-            size={76}
-            className="splash-emblem absolute inset-0 m-auto"
-            style={{ animation: 'popIn 0.9s var(--ease-spring) 0.15s both' }}
-          />
-        </div>
-
-        <h1 className="relative mt-9 flex font-display text-[34px] font-bold tracking-tight text-white" aria-label="DeuClient">
-          {'DeuClient'.split('').map((ch, i) => (
-            <span key={i} className="blur-in inline-block" style={{ ['--i' as string]: i, ['--base' as string]: '450ms' }}>
-              {ch}
-            </span>
-          ))}
-        </h1>
-
-        {/* Status unter dem Namen, außerhalb des Flusses */}
-        <div className="absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center pt-5">
-          <div className="relative flex h-5 items-center gap-3 whitespace-nowrap text-xs" style={{ animation: 'riseIn 0.7s var(--ease-out) 1s both' }}>
-            <span key={update?.state ?? status} className="animate-fade-up text-ink-200/85">{label}</span>
-            <span className="font-mono tabular-nums text-ink-200/60">{Math.round(shown * 100)}%</span>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <div ref={mark} className="intro-fly relative" style={{ width: BIG, height: BIG, transform: flight || undefined }}>
+          <div className="intro-punch relative">
+            <svg viewBox="32 32 448 448" width={BIG} height={BIG} fill={color} className="overflow-visible" role="img" aria-label="DeuClient">
+              <defs>
+                <clipPath id="intro-mark">
+                  <path d={BLOCK} />
+                  <path d={BODY} />
+                </clipPath>
+                <linearGradient id="intro-light">
+                  <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                  <stop offset="0.5" stopColor="#fff" stopOpacity="0.75" />
+                  <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Nachzieh-Spur: dieselben Teile, etwas spaeter und blasser */}
+              {[0.09, 0.045].map((late, i) => (
+                <g key={late} opacity={i === 0 ? 0.16 : 0.32}>
+                  <path className="intro-piece intro-block" style={{ animationDelay: `${0.2 + late}s` }} d={BLOCK} />
+                  <path className="intro-piece intro-body" style={{ animationDelay: `${0.2 + late}s` }} d={BODY} />
+                </g>
+              ))}
+              <path className="intro-piece intro-block" d={BLOCK} />
+              <path className="intro-piece intro-body" d={BODY} />
+              <g clipPath="url(#intro-mark)">
+                <rect className="intro-shine" x="0" y="0" width="170" height="512" fill="url(#intro-light)" />
+              </g>
+            </svg>
           </div>
-          {offline && <div className="relative mt-2 text-[11px] text-amber-300/80">{translate(lang, 'splash.offline')}</div>}
-          <div className="relative mt-3 flex h-5 justify-center whitespace-nowrap text-[11px]">
-            {installing && <span className="text-ink-100/70">{translate(lang, 'splash.restart')}</span>}
+        </div>
+
+        <div className="intro-fade mt-8 flex flex-col items-center">
+          <h1 className="flex overflow-hidden font-display text-[44px] font-bold leading-[1.2] tracking-tight text-white" aria-label="DeuClient">
+            {'DeuClient'.split('').map((ch, i) => (
+              <span key={i} className="intro-letter inline-block" style={{ ['--i' as string]: i }}>
+                {ch}
+              </span>
+            ))}
+          </h1>
+
+          <div className="intro-status intro-text mt-7 flex w-[320px] flex-col items-center">
+            <div className="intro-bar relative h-1.5 w-full overflow-hidden rounded-full bg-white/[0.09]">
+              {/* verschoben statt gestaucht, damit das runde Ende rund bleibt */}
+              <div
+                className="intro-fill absolute inset-0 overflow-hidden rounded-full"
+                style={{ background: color, transform: `translateX(${(Math.max(0.03, glide) - 1) * 100}%)` }}
+              />
+            </div>
+            <div className="mt-3.5 flex h-5 w-full items-center justify-between gap-3 text-[13px]">
+              <span key={update?.state ?? status} className="animate-fade-up truncate text-ink-100/85">{label}</span>
+              <span className="tabular-nums text-ink-100">{Math.round(glide * 100)}%</span>
+            </div>
+            {offline && <div className="mt-2 text-[11px] text-amber-300/80">{translate(lang, 'splash.offline')}</div>}
+            {installing && <div className="mt-2 text-[11px] text-ink-100/70">{translate(lang, 'splash.restart')}</div>}
             {update?.state === 'downloading' && (
-              <button className="no-drag text-ink-100/70 transition-colors hover:text-ink-100" onClick={() => (skipped.current = true)}>
+              <button className="pointer-events-auto mt-3 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-ink-100/80 transition-colors hover:bg-white/10 hover:text-white" onClick={() => (skipped.current = true)}>
                 {translate(lang, 'splash.background')}
               </button>
             )}
@@ -185,7 +255,7 @@ export function Splash({ onDone, onLeaving }: { onDone: () => void; onLeaving?: 
         </div>
       </div>
 
-      <div className="absolute bottom-7 text-[11px] text-ink-200/45" style={{ animation: 'riseIn 0.8s var(--ease-out) 1.2s both' }}>v{APP_VERSION}</div>
+      <div className="intro-fade pointer-events-none absolute inset-x-0 bottom-7 text-center text-[11px] text-ink-200/50">v{APP_VERSION}</div>
     </div>
   );
 }

@@ -15,10 +15,25 @@ let middle = 0.5;
 /** aktueller Versatz durch die Maus */
 const shift = { x: 0, y: 0 };
 
+/** Lage nach dem Layout, ohne laufende Bewegungen (transform): sonst springt die Szene beim Einblenden */
+function layoutBox(el: HTMLElement) {
+  let left = el.offsetLeft;
+  let top = el.offsetTop;
+  for (let n = el.offsetParent as HTMLElement | null; n; n = n.offsetParent as HTMLElement | null) {
+    left += n.offsetLeft + n.clientLeft;
+    top += n.offsetTop + n.clientTop;
+  }
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    left -= n.scrollLeft;
+    top -= n.scrollTop;
+  }
+  return { left, top, width: el.offsetWidth };
+}
+
 function place() {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const box = stage?.getBoundingClientRect();
+  const box = stage ? layoutBox(stage) : null;
   if (box && box.width) middle = (box.left + box.width / 2) / width;
   const x = middle * width;
   // so gross, dass auch beim Bewegen nirgends ein Rand sichtbar wird
@@ -38,7 +53,7 @@ function move(layer: HTMLElement) {
 }
 
 /** eine Ebene der Szene; alle haben dieselbe Lage im Fenster */
-function Layer({ image, sharp }: { image: string; sharp?: boolean }) {
+export function Layer({ image, sharp }: { image: string; sharp?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (ref.current) move(ref.current);
@@ -47,7 +62,7 @@ function Layer({ image, sharp }: { image: string; sharp?: boolean }) {
   const phase = useRef(`-${((performance.now() / 1000) % 3.4).toFixed(2)}s`);
   return (
     <div ref={ref} className="scene-layer">
-      <img src={image} alt="" draggable={false} className="h-full w-full" />
+      <img src={image} alt="" decoding="sync" draggable={false} className="h-full w-full" />
       <div className="scene-glow pointer-events-none absolute inset-0" style={{ animationDelay: phase.current }} />
       {sharp &&
         EMBERS.map(([left, size, time, start, drift], i) => (

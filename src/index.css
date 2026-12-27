@@ -63,13 +63,8 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* Bereiche der eigenen Titelleiste, mit denen das Fenster verschoben werden kann */
-.drag {
-  -webkit-app-region: drag;
-}
-.no-drag {
-  -webkit-app-region: no-drag;
-}
+/* Das Fenster wird ueber data-tauri-drag-region verschoben. Kein app-region: drag, sonst kommen dort
+   keine Mausbewegungen mehr an und die Szene bleibt stehen. */
 
 /* Scrollbars: schlicht, flach */
 ::-webkit-scrollbar {
@@ -230,28 +225,6 @@ input[type='range'].deu-range::-webkit-slider-thumb {
 }
 
 /* Seitenwechsel: kurzes, ruhiges Einblenden */
-.page-enter {
-  animation: pageIn 0.28s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-/* Wer in Windows Bewegungen abstellt, bekommt nur noch Ein- und Ausblenden */
-@media (prefers-reduced-motion: reduce) {
-  .page-enter {
-    animation-name: fadeOnly;
-  }
-  @keyframes fadeOnly {
-    from {
-      opacity: 0;
-    }
-  }
-}
-@keyframes pageIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 
 /* ===================== Bewegung ===================== */
@@ -288,12 +261,6 @@ input[type='range'].deu-range::-webkit-slider-thumb {
 @keyframes playerIn {
   from { opacity: 0; transform: translateX(36px) scale(0.96); }
   to { opacity: 1; transform: none; }
-}
-@keyframes splashOut {
-  to { opacity: 0; transform: scale(1.06); }
-}
-@keyframes emblemOut {
-  to { opacity: 0; transform: scale(1.35); filter: blur(6px); }
 }
 @keyframes shineSweep {
   from { transform: translateX(-120%) skewX(-18deg); }
@@ -340,184 +307,65 @@ input[type='range'].deu-range::-webkit-slider-thumb {
   .card-lift:not(:disabled):hover { transform: translateY(-3px); }
 }
 
-/* Seiten: die obersten Bloecke laufen gestaffelt hoch */
-.page-enter > * > * {
-  animation: riseIn 0.55s var(--ease-out) both;
-}
-.page-enter > * > *:nth-child(1) { animation-delay: 0ms; }
-.page-enter > * > *:nth-child(2) { animation-delay: 55ms; }
-.page-enter > * > *:nth-child(3) { animation-delay: 110ms; }
-.page-enter > * > *:nth-child(4) { animation-delay: 165ms; }
-.page-enter > * > *:nth-child(5) { animation-delay: 220ms; }
-.page-enter > * > *:nth-child(6) { animation-delay: 275ms; }
-.page-enter > * > *:nth-child(7) { animation-delay: 330ms; }
-.page-enter > * > *:nth-child(8) { animation-delay: 385ms; }
-.page-enter > * > *:nth-child(9) { animation-delay: 440ms; }
-.page-enter > * > *:nth-child(10) { animation-delay: 495ms; }
-.app-pre .page-enter > * > * { animation-play-state: paused; }
+/* Seitenwechsel: die alte Seite blendet aus, die neue kommt als Ganzes leicht von unten (store.tsx).
+   Nur die Inhaltsflaeche bewegt sich, Leisten und Szene bleiben stehen. */
+.view-page { view-transition-name: page; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { display: none; }
+::view-transition-old(page) { animation: pageOut 0.14s ease-out both; }
+::view-transition-new(page) { animation: pageUp 0.32s var(--ease-out) 0.06s both; }
+@keyframes pageOut { to { opacity: 0; } }
+@keyframes pageUp { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter > * > * { animation-name: fadeOnly; }
+  ::view-transition-new(page) { animation-name: pageFade; }
 }
+@keyframes pageFade { from { opacity: 0; } }
 
-/* Ladebildschirm */
-.splash-out { animation: splashOut 0.55s var(--ease-out) both; pointer-events: none; }
-.splash-out .splash-emblem { animation: emblemOut 0.5s var(--ease-out) both; }
+/* Inter wie im Spiel */
+@font-face { font-family: 'Inter Deu'; font-weight: 500; font-display: block; src: url('./assets/fonts/inter_medium.ttf') format('truetype'); }
 
-@media (prefers-reduced-motion: reduce) {
-  .rise, .slide-in, .panel-in, .blur-in, .pop-in, .player-in { animation-name: fadeOnly; animation-duration: 0.3s; }
-}
-
-/* Markdown aus Modrinth-Beschreibungen */
-.md h1,
-.md h2,
-.md h3 {
-  @apply mb-2 mt-4 font-display font-bold text-accent-200;
-}
-.md h1 {
-  @apply text-xl;
-}
-.md h2 {
-  @apply text-lg;
-}
-.md p {
-  @apply my-2 leading-relaxed text-ink-100;
-}
-.md a {
-  @apply text-accent-300 underline decoration-accent-400/40 hover:decoration-accent-300;
-}
-.md ul {
-  @apply my-2 list-disc pl-6 text-ink-100;
-}
-.md img {
-  @apply my-2 max-w-full rounded-lg;
-}
-.md code {
-  @apply rounded bg-black/40 px-1 py-0.5 font-mono text-xs text-accent-100;
-}
-
-/* unbestimmter Fortschritt */
-@keyframes indeterminate {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(330%);
-  }
-}
-
-/* ---------- Seitenleiste: Lichtflaeche faehrt ein, Leiste waechst, Symbol federt ---------- */
-.nav-btn {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  transition: color 200ms var(--ease-out), transform 220ms var(--ease-out);
-}
-.nav-btn::before {
+/* ---------- Intro ---------- */
+/* Block und D fliegen mit Nachzieh-Spur zusammen, rasten ein, ein Glanz laeuft darueber, der Name faehrt
+   hoch; dahinter die Huette, weich und dunkel. Zum Schluss fliegt das Zeichen in die Titelleiste.
+   Nur transform und opacity, damit es fluessig bleibt. Erst .intro-go startet alles (Bilder sind dann geladen).
+   Achtung: was vor seinem Start unsichtbar sein soll, braucht opacity 0 im ersten Schritt (fill: both). */
+.intro:not(.intro-go) *, .intro:not(.intro-go) *::after { animation-play-state: paused !important; }
+/* solange das Intro allein zu sehen ist, wird die Oberflaeche darunter nicht gemalt */
+.app-pre > :not(.intro) { visibility: hidden; }
+.intro-bg { transition: opacity 0.85s ease 0.1s, transform 0.95s cubic-bezier(0.7, 0, 0.2, 1); }
+.intro-zoom { animation: introZoom 4.2s cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform; }
+.intro-far { animation: fadeOnly 1.4s ease 0.1s both; }
+.intro-piece { transform-box: view-box; transform-origin: 128px 128px; }
+.intro-block { animation: introBlock 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+.intro-body { animation: introBody 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+.intro-punch { animation: introPunch 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
+.intro-shine { animation: introShine 1.1s cubic-bezier(0.45, 0, 0.2, 1) 1.2s both; }
+.intro-letter { animation: introLetter 1s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.95s + var(--i) * 40ms); }
+.intro-status { animation: introStatus 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.35s both; }
+.intro-text { font-family: 'Inter Deu', 'Segoe UI', sans-serif; font-weight: 500; letter-spacing: -0.005em; }
+.intro-bar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.intro-fill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.intro-fill::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(90deg, rgb(var(--c-accent-400) / 0.24), rgb(var(--c-accent-400) / 0.03) 85%);
-  transform: translateX(-101%);
-  transition: transform 420ms var(--ease-out);
+  background: linear-gradient(90deg, transparent 55%, rgba(255, 255, 255, 0.45) 80%, transparent);
+  animation: introSheen 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-.nav-btn::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 3px;
-  height: 0;
-  border-radius: 3px;
-  background: rgb(var(--c-accent-400));
-  transform: translateY(-50%);
-  transition: height 360ms var(--ease-spring), box-shadow 300ms var(--ease-out);
-}
-.nav-btn .nav-icon { transition: transform 280ms var(--ease-out), color 200ms var(--ease-out); }
-.nav-btn .nav-label { transition: transform 320ms var(--ease-out); }
-.nav-btn[data-active='true']::before { transform: translateX(0); }
-.nav-btn[data-active='true']::after { height: 56%; box-shadow: 0 0 12px rgb(var(--c-accent-400) / 0.8); }
-.nav-btn:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) {
-  .nav-btn:hover::before { transform: translateX(0); }
-  .nav-btn:hover::after { height: 38%; }
-  .nav-btn[data-active='true']:hover::after { height: 68%; }
-  .nav-btn:hover .nav-icon { transform: translateX(2px) scale(1.1); }
-  .nav-btn:hover .nav-label { transform: translateX(4px); }
-}
-
-/* ---------- Karten und Knoepfe: spuerbares Anheben ---------- */
-@media (hover: hover) and (pointer: fine) {
-  .card-hover {
-    transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
-  }
-  .card-hover:not(:disabled):hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.8);
-  }
-  .btn-accent:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgb(var(--c-accent-400) / 0.6); }
-  .btn-ghost:not(:disabled):hover, .btn-alt:not(:disabled):hover { transform: translateY(-1px); }
-  .btn-icon:not(:disabled):hover { transform: translateY(-1px); }
-}
-.btn-icon { transition: background-color 200ms var(--ease-out), transform 220ms var(--ease-out); }
-.btn-icon:active { transform: scale(0.94); }
-
-/* ---------- Ambiente Bewegung ---------- */
-@keyframes driftA { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(34px, -22px, 0) scale(1.12); } }
-@keyframes driftB { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); } 50% { transform: translate3d(-40px, 26px, 0) scale(0.94); } }
-.drift-a { animation: driftA 16s ease-in-out infinite; }
-.drift-b { animation: driftB 20s ease-in-out infinite; }
-@keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-.float-y { animation: floatY 5.5s ease-in-out infinite; }
-@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgb(var(--c-accent-400) / 0.5); } 100% { box-shadow: 0 0 0 12px rgb(var(--c-accent-400) / 0); } }
-.pulse-ring { animation: pulseRing 2.2s var(--ease-out) infinite; }
-@keyframes sheen { 0% { transform: translateX(-150%) skewX(-18deg); } 55%, 100% { transform: translateX(520%) skewX(-18deg); } }
-.sheen { position: relative; overflow: hidden; isolation: isolate; }
-.sheen::after {
-  content: '';
-  position: absolute;
-  inset: -20% auto -20% 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
-  animation: sheen 6s ease-in-out infinite;
-  pointer-events: none;
-}
-/* Listen, deren Eintraege gestaffelt hereinlaufen */
-.stagger > * { animation: riseIn 0.5s var(--ease-out) both; animation-delay: calc(var(--i, var(--n, 0)) * 50ms); }
-.stagger > *:nth-child(1) { --n: 0; }
-.stagger > *:nth-child(2) { --n: 1; }
-.stagger > *:nth-child(3) { --n: 2; }
-.stagger > *:nth-child(4) { --n: 3; }
-.stagger > *:nth-child(5) { --n: 4; }
-.stagger > *:nth-child(6) { --n: 5; }
-.stagger > *:nth-child(7) { --n: 6; }
-.stagger > *:nth-child(8) { --n: 7; }
-.stagger > *:nth-child(9) { --n: 8; }
-.stagger > *:nth-child(10) { --n: 9; }
-.stagger > *:nth-child(11) { --n: 10; }
-.stagger > *:nth-child(12) { --n: 11; }
-.stagger > *:nth-child(13) { --n: 12; }
-.stagger > *:nth-child(14) { --n: 13; }
-.stagger > *:nth-child(15) { --n: 14; }
-.stagger > *:nth-child(16) { --n: 15; }
-@media (prefers-reduced-motion: reduce) {
-  .drift-a, .drift-b, .float-y, .pulse-ring, .sheen::after { animation: none; }
-  .stagger > * { animation-name: fadeOnly; }
-}
-
-/* ---------- Druck-Feedback fuer jeden Knopf (siehe press.ts): kurzes, leises Einfedern ---------- */
-/* Haelt man gedrueckt, bleibt der Knopf leicht eingefedert */
-button:not(:disabled):not(.nav-btn):active { scale: 0.965; transition: scale 90ms var(--ease-out); }
-@media (prefers-reduced-motion: reduce) {
-  button:not(:disabled):active { scale: 1; }
-}
-
-/* Ladebildschirm: Logo-Muster im Hintergrund wandert endlos (eine Kachel = 112 px, darum nahtlos) */
-@keyframes patternDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-112px, -112px, 0); } }
-.splash-pattern { animation: fadeOnly 1.8s var(--ease-out) both; }
-.splash-pattern-drift { animation: patternDrift 9s linear infinite; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .splash-pattern-drift { animation: none; } }
+@keyframes introSheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.intro-fly { transition: transform 0.9s cubic-bezier(0.76, 0, 0.18, 1); will-change: transform; }
+.intro-fade { transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.7, 0, 0.2, 1); }
+.intro-out { pointer-events: none; }
+.intro-out .intro-bg { opacity: 0; transform: scale(1.08); }
+.intro-out .intro-fade { opacity: 0; transform: translateY(-14px); }
+.app-boot #brand-emblem { opacity: 0; }
+@keyframes introZoom { from { transform: scale(1.2); } to { transform: none; } }
+@keyframes introBlock { from { opacity: 0; transform: translate(-230px, -230px) rotate(-110deg) scale(0.5); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes introBody { from { opacity: 0; transform: translateX(300px) scale(1.15); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes introPunch { 0% { transform: none; } 30% { transform: scale(1.1); } 100% { transform: none; } }
+@keyframes introShine { from { transform: translateX(-420px) skewX(-18deg); } to { transform: translateX(640px) skewX(-18deg); } }
+@keyframes introLetter { from { opacity: 0; transform: translateY(105%); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes introStatus { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Buehnen-Szene ---------- */
 /* dieselbe Lage fuer alle Ebenen, in Fensterkoordinaten (components/Scene.tsx setzt die Werte) */

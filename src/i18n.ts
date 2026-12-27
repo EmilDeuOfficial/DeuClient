@@ -609,7 +609,7 @@ const en: Record<TKey, string> = {
   'set.minimize': 'Minimize',
   'set.close': 'Close',
   'set.console': 'Show console on launch',
-  'set.discord': 'Auf Discord zeigen, dass ich DeuClient spiele',
+  'set.discord': 'Show on Discord that I am playing DeuClient',
   'set.parallel': 'Parallel downloads',
   'set.language': 'Language',
   'set.accounts': 'Accounts',

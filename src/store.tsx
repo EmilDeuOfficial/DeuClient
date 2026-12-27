@@ -3,6 +3,7 @@
  * Start-Fortschritt und Toast-Benachrichtigungen.
  */
 import { applyTheme } from './theme';
+import { flushSync } from 'react-dom';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AccountsState, GameState, Instance, ProgressEvent, Settings, UpdateStatus } from '../shared/types';
 import { api, onEvent } from './api';
@@ -50,16 +51,26 @@ export function useApp(): AppState {
   return c;
 }
 
+/** Seitenwechsel als Ueberblendung von der alten zur neuen Seite (Animationen in index.css) */
+function swapPage(change: () => void) {
+  if (!document.startViewTransition || document.documentElement.classList.contains('no-motion')) return change();
+  document.startViewTransition(() => flushSync(change));
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [page, setPageRaw] = useState<Page>('home');
   const [packId, setPackId] = useState<string | null>(null);
   const setPage = useCallback((p: Page) => {
-    setPageRaw(p);
-    setPackId(null);
+    swapPage(() => {
+      setPageRaw(p);
+      setPackId(null);
+    });
   }, []);
   const openPack = useCallback((id: string | null) => {
-    setPageRaw('modpacks');
-    setPackId(id);
+    swapPage(() => {
+      setPageRaw('modpacks');
+      setPackId(id);
+    });
   }, []);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [update, setUpdate] = useState<UpdateStatus>({ state: 'idle' });

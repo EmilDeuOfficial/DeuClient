@@ -5,11 +5,13 @@ import { Icon } from './Icons';
 
 export function TitleBar({ title = 'DeuClient', subtitle, brand = true, right }: { title?: string; subtitle?: string; brand?: boolean; right?: React.ReactNode }) {
   return (
-    <header data-tauri-drag-region className="drag relative z-50 flex h-14 shrink-0 items-center justify-between pl-4">
-      <div className="slide-in flex items-center gap-3 pl-4" style={{ ['--i' as string]: 0 }}>
+    <header data-tauri-drag-region className="relative z-50 flex h-14 shrink-0 items-center justify-between pl-4">
+      <div className="pointer-events-none flex items-center gap-3 pl-4">
         {brand && (
           <>
-            <Emblem size={30} />
+            <span id="brand-emblem" className="flex">
+              <Emblem size={30} />
+            </span>
             <span className="ml-3 font-display text-[17px] font-bold tracking-tight text-white">{title}</span>
             {subtitle && <span className="text-xs text-ink-200/70">{subtitle}</span>}
           </>

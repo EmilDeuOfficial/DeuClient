@@ -721,35 +721,19 @@ public final class DeuRender {
 
     /** Deu-Fortschrittsbalken: gruen/dunkel, saubere runde Enden, laufender Glanz nur innerhalb der Fuellung */
     public static void progressBar(GuiGraphicsExtractor g, int x, int y, int w, int h, float progress, int alpha) {
+        // schlank und ohne Rand wie im Launcher; die Fuellung wandert in Bildschirm-Pixeln und damit stufenlos
         double k = totalScale(g);
-        int wPx = Math.max(8, (int) Math.round(w * k));
-        int hPx = Math.max(6, (int) Math.round(h * k));
-        int x0 = (int) Math.round(x * k), y0 = (int) Math.round(y * k);
-        int t = Math.max(1, (int) Math.round(k));
-        float inv = (float) (1.0 / k);
+        int hPx = Math.max(4, (int) Math.round(Math.min(h, 6) * k));
+        int wPx = Math.max(hPx, (int) Math.round(w * k));
+        int x0 = (int) Math.round(x * k), y0 = (int) Math.round((y + h / 2.0) * k - hPx / 2.0);
 
         g.pose().pushMatrix();
-        g.pose().scale(inv, inv);
-
-        // Rand und Bahn
-        capsulePx(g, x0, y0, wPx, hPx, argb(0x2EFF7A, alpha * 3 / 5), argb(0x17A84A, alpha * 3 / 5));
-        capsulePx(g, x0 + t, y0 + t, wPx - 2 * t, hPx - 2 * t, argb(0x0C130E, alpha), argb(0x070B08, alpha));
-
-        // Fuellung
-        int fx = x0 + 2 * t, fy = y0 + 2 * t, fh = hPx - 4 * t, fMax = wPx - 4 * t;
+        g.pose().scale((float) (1.0 / k), (float) (1.0 / k));
+        capsulePx(g, x0, y0, wPx, hPx, argb(0xFFFFFF, alpha / 7), argb(0xFFFFFF, alpha / 7));
         float p = Mth.clamp(progress, 0f, 1f);
-        if (fh > 1 && p > 0.001f) {
-            int fw = Math.max(fh, Math.round(fMax * p));
-            capsulePx(g, fx, fy, fw, fh, argb(0x6BFF9E, alpha), argb(0x17A84A, alpha));
-
-            // Glanz: gleiche Kapselform, bleibt komplett in der Fuellung
-            int sw = fh * 3;
-            if (fw > sw + fh) {
-                float ph = (System.currentTimeMillis() % 1800L) / 1800f;
-                int sx = fx + Math.round((fw - sw) * ph);
-                int sa = (int) (alpha * 0.28f * Mth.sin(ph * (float) Math.PI));
-                capsulePx(g, sx, fy, sw, fh, argb(0xFFFFFF, sa), argb(0xFFFFFF, sa));
-            }
+        if (p > 0.001f) {
+            int fw = Math.max(hPx, Math.round(wPx * p));
+            capsulePx(g, x0, y0, fw, hPx, argb(0x3CEB7E, alpha), argb(0x27D86A, alpha));
         }
         g.pose().popMatrix();
     }
