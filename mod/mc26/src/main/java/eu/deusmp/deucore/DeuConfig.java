@@ -54,7 +54,9 @@ public class DeuConfig {
     /** Eigenes Fadenkreuz */
     public boolean customCrosshair = true;
     public int crosshairStyle = 0;
-    public int crosshairColor = 3;
+    public int crosshairColor = Crosshair.CLIENT;
+    /** true, sobald das alte Standard-Gruen einmal auf "Client" umgestellt wurde */
+    public boolean crosshairFollowsClient = false;
     /** Eigene Form: 11x11 Zeichen aus 0/1 (Zeile fuer Zeile); leer = nichts gezeichnet */
     public String crosshairPixels = "";
     /** Eigene Farbe (RGB), wird bei crosshairColor = 6 benutzt */
@@ -335,6 +337,11 @@ public class DeuConfig {
         // entfernte Designs (alte Namen aus bestehenden Configs: "divine", "divinesmp") auf "nichts" zuruecksetzen
         if (instance.cape.equals("divine") || instance.cape.equals("divinesmp")) instance.cape = "";
         if (instance.wings.equals("divine")) instance.wings = "";
+        // frueherer Standard war fest Gruen: einmal auf die Client-Farbe umstellen
+        if (!instance.crosshairFollowsClient) {
+            if (instance.crosshairColor == 3) instance.crosshairColor = Crosshair.CLIENT;
+            instance.crosshairFollowsClient = true;
+        }
         // diese Funktionen sind fest eingebaut (keine Schalter mehr im Mod-Menue)
         instance.customTitleScreen = true;
         instance.customLoadingScreen = true;

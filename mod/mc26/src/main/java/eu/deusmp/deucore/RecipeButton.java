@@ -33,7 +33,11 @@ final class RecipeButton {
         }
     }
 
+    /** die Seitenknoepfe, die die Fabric API ueber die Kreativ-Reiter setzt, sobald Mods eigene Reiter mitbringen */
+    private static final String PAGES = "textures/gui/creative_buttons.png";
+
     static boolean applies(String namespace, String path) {
+        if (namespace.equals("fabric")) return path.equals(PAGES);
         if (!namespace.equals("minecraft") || !path.startsWith(SPRITES) || !path.endsWith(".png")) return false;
         String name = path.substring(SPRITES.length(), path.length() - 4);
         return name.equals("button") || name.equals("button_highlighted") || name.startsWith("filter_") || name.startsWith("furnace_filter_");
@@ -41,6 +45,7 @@ final class RecipeButton {
 
     /** @return die neue Grafik in vierfacher Aufloesung; unbekannte Groessen bleiben, wie sie sind */
     static NativeImage draw(NativeImage img, String path) {
+        if (path.equals(PAGES)) return pages(img);
         boolean hover = path.endsWith("highlighted.png");
         return path.contains("filter_") ? filter(img, path.contains("_enabled"), hover) : toggle(img, hover);
     }
@@ -76,6 +81,29 @@ final class RecipeButton {
             }
         }
         return image(r);
+    }
+
+    /** sechs Felder zu 10x12: zurueck, weiter, dasselbe unter der Maus, darunter beide gesperrt. Nur der Pfeil bleibt */
+    private static NativeImage pages(NativeImage img) {
+        if (img.getWidth() != 256 || img.getHeight() != 256) return img;
+        NativeImage out = new NativeImage(256 * Round.F, 256 * Round.F, true);
+        for (int i = 0; i < 6; i++) {
+            int u = i % 4 * 10, v = i < 4 ? 0 : 12;
+            boolean hover = i == 2 || i == 3, off = i >= 4;
+            Round r = new Round(10, 12);
+            r.box(0.5f, 0.5f, 9, 11, 3f, Theme.image(off ? 0xFF14161A : hover ? HOVER : FIELD),
+                    Theme.image(off ? 0xFF23262C : hover ? ACCENT : LINE), 1);
+            int background = img.getPixel(u + 2, v + 2);
+            for (int y = 3; y < 9; y++) {
+                for (int x = 2; x < 8; x++) {
+                    if (img.getPixel(u + x, v + y) != background) dot(r, x, y, off ? 0xFF4A505A : hover ? 0xFFFFFFFF : 0xFFC3CAD6);
+                }
+            }
+            for (int y = 0; y < 12 * Round.F; y++) {
+                for (int x = 0; x < 10 * Round.F; x++) out.setPixel(u * Round.F + x, v * Round.F + y, r.px[y * 10 * Round.F + x]);
+            }
+        }
+        return out;
     }
 
     /** ein Punkt der Minecraft-Grafik, unveraendert scharf */

@@ -10,8 +10,11 @@ public final class Crosshair {
     private Crosshair() {}
 
     public static final String[] STYLES = {"Kreuz", "Punkt", "Kreuz + Punkt", "Kreis", "Pfeil", "Eigene"};
-    public static final String[] COLOR_NAMES = {"Weiß", "Gold", "Violett", "Grün", "Rot", "Cyan", "Eigene"};
+    public static final String[] COLOR_NAMES = {"Weiß", "Gold", "Violett", "Grün", "Rot", "Cyan", "Eigene", "Client"};
     public static final int[] COLORS = {0xFFFFFFFF, 0xFFFFC83D, 0xFFB17BFF, 0xFF2EFF7A, 0xFFFF5C72, 0xFF4FD1FF};
+
+    /** "Client": die Farbe folgt der Themefarbe. Hinter "Eigene", damit gespeicherte Nummern gleich bleiben */
+    public static final int CLIENT = 7;
 
     /** Kantenlaenge der selbst gezeichneten Form */
     public static final int GRID = 11;
@@ -19,6 +22,7 @@ public final class Crosshair {
     /** Aktuelle Farbe (Auswahl oder eigene Farbe) */
     public static int colorOf(DeuConfig cfg) {
         int idx = Math.floorMod(cfg.crosshairColor, COLOR_NAMES.length);
+        if (idx == CLIENT) return Theme.c(0xFF2EFF7A); // das Gruen der Marke, in die Themefarbe gedreht
         return idx >= COLORS.length ? 0xFF000000 | cfg.crosshairCustomColor : COLORS[idx];
     }
 
@@ -26,7 +30,8 @@ public final class Crosshair {
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
             DeuConfig cfg = DeuConfig.get();
             Minecraft mc = Minecraft.getInstance();
-            if (!cfg.customCrosshair) {
+            // bei offenem F3 bleibt das Achsenkreuz von Minecraft
+            if (!cfg.customCrosshair || mc.debugEntries.isOverlayVisible()) {
                 original.extractRenderState(g, delta);
                 return;
             }

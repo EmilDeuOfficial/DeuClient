@@ -47,6 +47,8 @@
     "AvatarRenderStateMixin",
     "CameraMixin",
     "DebugEntryVersionMixin",
+    "DebugOverlayMixin",
+    "DebugNameColorMixin",
     "ElytraLayerMixin",
     "ItemEntityRendererMixin",
     "NameTagFontMixin",

@@ -54,3 +54,4 @@ hidden.init(this.width, this.height); => hidden.init(this.minecraft, this.width,
 # Menue neu aufbauen: bis 1.21.10 gehoert Minecraft dazu
 open.resize(window.getGuiScaledWidth(), window.getGuiScaledHeight()); => open.resize(mc, window.getGuiScaledWidth(), window.getGuiScaledHeight());
 deucore$pauseButton(this.width, this.height, ci); => deucore$pauseButton(this.minecraft, this.width, this.height, ci);
+mc.debugEntries.isOverlayVisible() => mc.debugEntries.isF3Visible()

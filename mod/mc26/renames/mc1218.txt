@@ -65,3 +65,5 @@ ItemEntityRenderer;submitMultipleFromCount => ItemEntityRenderer;renderMultipleF
 mc.services().sessionService() => mc.getMinecraftSessionService()
 
 info.getProfile().name() => info.getProfile().getName()
+
+mc.debugEntries.isF3Visible() => mc.getDebugOverlay().showDebugScreen()
